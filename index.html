@@ -5921,7 +5921,7 @@ if (typeof module !== 'undefined') module.exports = ExamParser;
 </script>
 <script>
 /* โลโก้: ภาพครูปลื้ม (ไฟล์ต้นฉบับ src/logo.svg ฝังตอน build) */
-const APP_VER = '57.0 · 28 พ.ย. 2569';
+const APP_VER = '57.1 · 30 พ.ย. 2569';
 let LOGO_N = 0;
 function logoSVG() { const k = 'L' + (++LOGO_N); return `<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 48 48"><defs><linearGradient id="lgb" x1="0" y1="0" x2="1" y2="1"><stop offset="0" stop-color="#3B9BFF"/><stop offset=".5" stop-color="#0A5BE0"/><stop offset="1" stop-color="#062C78"/></linearGradient><linearGradient id="lgs" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#FFFFFF"/><stop offset=".6" stop-color="#FFF4D6"/><stop offset="1" stop-color="#FFD978"/></linearGradient><radialGradient id="lgc" cx=".3" cy=".08" r=".75"><stop offset="0" stop-color="#fff" stop-opacity=".55"/><stop offset=".5" stop-color="#fff" stop-opacity=".08"/><stop offset="1" stop-color="#fff" stop-opacity="0"/></radialGradient></defs><rect width="48" height="48" rx="13" fill="url(#lgb)"/><rect width="48" height="48" rx="13" fill="url(#lgc)"/><rect x=".75" y=".75" width="46.5" height="46.5" rx="12.3" fill="none" stroke="#fff" stroke-opacity=".45" stroke-width="1.2"/><g fill="none" stroke="#04235F" stroke-opacity=".35" stroke-width="5" stroke-linecap="round" stroke-linejoin="round" transform="translate(0 1.2)"><path d="M21.2 17 C19.8 14.6 17.4 13.6 14.8 13.6 C11 13.6 8.6 15.6 8.6 18.5 C8.6 21.8 11.6 22.9 14.9 23.9 C18.6 25 21.6 26.4 21.6 29.8 C21.6 33 18.8 34.6 15.1 34.6 C12 34.6 9.5 33.4 8 31.1"/><path d="M26.6 14 L39.6 34.2 M39.6 14 L26.6 34.2"/></g><g fill="none" stroke="url(#lgs)" stroke-width="5" stroke-linecap="round" stroke-linejoin="round"><path d="M21.2 17 C19.8 14.6 17.4 13.6 14.8 13.6 C11 13.6 8.6 15.6 8.6 18.5 C8.6 21.8 11.6 22.9 14.9 23.9 C18.6 25 21.6 26.4 21.6 29.8 C21.6 33 18.8 34.6 15.1 34.6 C12 34.6 9.5 33.4 8 31.1"/><path d="M26.6 14 L39.6 34.2 M39.6 14 L26.6 34.2"/></g></svg>`.replace('<svg ', '<svg class="logo" aria-hidden="true" ').replace(/\b(lg[bsc])\b/g, '$1' + k); }
 /* =====================================================================
@@ -6038,7 +6038,19 @@ const ME = {
   active: () => store.me?.status === 'active',
   admin: () => store.me?.role === 'admin' && store.me?.status === 'active',
   can: p => ME.admin() || (ME.active() && !!store.me?.perms?.[p]),
+  tester: () => store.me?.role === 'tester' && store.me?.status === 'active',
 };
+/* บัญชีทดสอบ (ID test): เล่นเกมโหมดครูได้อย่างเดียว · ไม่เรียกฟังก์ชันครู/ผู้ดูแล · ไม่ออนไลน์ร่วมกับนักเรียน */
+(() => { const rpc0 = sb.rpc.bind(sb), ch0 = typeof sb.channel === 'function' ? sb.channel.bind(sb) : null;
+  sb.rpc = function (name, args) { if (store.me?.role === 'tester' && /^(teacher_|admin_)/.test(name)) return Promise.resolve({ data: Object.assign([], { ok: false, error: 'TESTER', list: [], mine: null }), error: null }); return rpc0(name, args); };
+  if (ch0) sb.channel = function () { if (store.me?.role === 'tester') { const d = { on: () => d, subscribe: () => d, send: () => Promise.resolve('ok'), track: () => Promise.resolve('ok'), untrack: () => Promise.resolve(), unsubscribe: () => Promise.resolve() }; return d; } return ch0.apply(sb, arguments); };
+})();
+function viewTester() {
+  return `<div class="stu" style="justify-content:center"><div class="card pending-card">
+    ${ART.spot(ART.SPOT_BY_EMOJI['🎮'] || 'star')}<h2>🧪 บัญชีทดสอบ</h2><p class="muted">บัญชีนี้ใช้ลองเล่นเกม SX Realm ในโหมดครูเท่านั้น<br>ไม่เห็นข้อมูลนักเรียน งาน คะแนน หรือข้อสอบ และไม่ออนไลน์ร่วมกับนักเรียน</p>
+    <div class="row" style="justify-content:center;gap:8px;flex-wrap:wrap"><button class="btn" data-act="logout">${ic('logout')}ออกจากระบบ</button><button class="btn" data-act="g3t-treset">🔄 รีเซ็ตตัวละคร</button><button class="btn primary" data-act="g3t-play">🎮 เข้าเล่น SX Realm</button></div>
+  </div></div>`;
+}
 async function fetchStudents(cid) {
   const out = [];
   for (let from = 0; ; from += 1000) {
@@ -6061,7 +6073,7 @@ async function loadAll() {
   try { store.me = await q(sb.rpc('my_profile')); }
   catch (e) { store.me = null; store.setupMissing = true; throw e; }
   if (store.me?.display_name) store.teacher.name = store.me.display_name;
-  if (!ME.active()) return;
+  if (!ME.active() || ME.tester()) return;
   store.pendingCount = ME.admin() ? await q(sb.rpc('admin_pending_count')).catch(() => 0) : 0;
   const [terms, classrooms, students, subjects, subject_classes, assignments, assignment_classes, submissions, grade_columns, grade_entries, exams, exam_classes, exam_questions, exam_attempts] = await Promise.all([
     fetchAll('terms'), fetchAll('classrooms'), fetchStudents(), fetchAll('subjects'), fetchAll('subject_classes', 'subject_id'),
@@ -6281,6 +6293,7 @@ function render() {
   if (booting) { if (!root.querySelector('.splash')) root.innerHTML = SPLASH; return; }
   splashLeave();
   if (!session) { root.innerHTML = viewLogin(); return; }
+  if (ME.tester()) { root.innerHTML = viewTester(); return; }
   if (!ME.active()) { root.innerHTML = viewPending(); return; }
   let base = ui.route.startsWith('att-') ? 'attsess' : ui.route.startsWith('grade-') ? 'grade' : ui.route.startsWith('exam-edit-') ? 'examedit' : ui.route.startsWith('exam-res-') ? 'examres' : ui.route;
   if (!TITLES[base] || !routeAllowed(base)) { ui.route = 'dashboard'; base = 'dashboard'; }
@@ -6345,7 +6358,7 @@ function viewLogin() {
         <div class="auth-back"><button class="linkbtn" data-act="auth-mode" data-m="">← เลือกใหม่ (นักเรียน / ครู)</button></div>
         <h2 class="rp-h">👩‍🏫 เข้าสู่ระบบสำหรับครู</h2>
         <form class="stack" data-form="login">
-          <label class="field"><span>อีเมล</span><input class="input" type="email" name="email" placeholder="teacher@school.ac.th" required autocomplete="username"></label>
+          <label class="field"><span>อีเมล</span><input class="input" type="text" inputmode="email" autocapitalize="none" spellcheck="false" name="email" placeholder="teacher@school.ac.th" required autocomplete="username"></label>
           <label class="field"><span>รหัสผ่าน</span><input class="input" type="password" name="password" required autocomplete="current-password"></label>
           <button class="btn primary" style="justify-content:center;padding:12px">เข้าสู่ระบบ</button>
         </form>
@@ -6895,7 +6908,8 @@ document.addEventListener('submit', async e => {
       route(); toast('สมัครเรียบร้อย รอผู้ดูแลอนุมัติ');
     }
     if (f.dataset.form === 'login') {
-      const data = await q(sb.auth.signInWithPassword({ email: String(fd.get('email')).trim(), password: fd.get('password') }));
+      let em = String(fd.get('email')).trim(); if (em && !em.includes('@')) em = em.toLowerCase() + '@comlabs.test';   // ID ทดสอบ เช่น test → test@comlabs.test
+      const data = await q(sb.auth.signInWithPassword({ email: em, password: fd.get('password') }));
       session = data.session; setTeacher(data.user);
       booting = true; render();
       try { await loadAll(); } catch (err) { console.error(err); } finally { booting = false; }
@@ -12365,6 +12379,7 @@ const RPG_VILLAGERS = [
 ];
 const RPG_CRITTERS = { town: ['🐦', '🐈', '🐕'], forest: ['🦋', '🐿️', '🦌', '🐇'], ice: ['🐧', '🦊'], desert: ['🦎', '🐫'], cave: ['🦇'], volcano: ['🦎'], castle: ['🐀', '🦇'], dungeon: ['🐀'] };
 
+function rpgTKey() { return store.me?.role === 'tester' ? 'rpg-tester' : 'rpg-teacher'; }
 /* =====================================================================
    rpg.js — แกนหลักของ "SX Realm" (2D RPG มองจากด้านบน)
    เซฟรายนักเรียน · สถานะ 4 ค่า · Lv.1–99 · แผนที่ 6 โซน · NPC · ร้านค้า · สัตว์เลี้ยง · บ้าน
@@ -12402,7 +12417,7 @@ async function rpgLoad(force) {
   if (R.sid !== v.student_id) { R.save = null; R.sid = v.student_id; }
   if (R.save && !force) return;
   R.loading = true; R.err = null;
-  if (R.teacher) { try { const l = JSON.parse(localStorage.getItem('rpg-teacher') || 'null'); R.save = rpgMigrate(l?.save); R.gold = l?.gold ?? 1000000000; } catch (e) { R.save = rpgNew(); R.gold = 1000000000; } R.loading = false; return; }
+  if (R.teacher) { try { const l = JSON.parse(localStorage.getItem(rpgTKey()) || 'null'); R.save = rpgMigrate(l?.save); R.gold = l?.gold ?? 1000000000; } catch (e) { R.save = rpgNew(); R.gold = 1000000000; } R.loading = false; return; }
   try {
     const r = await q(sb.rpc('student_rpg_load', { p_student_id: v.student_id, p_code: v.code }));
     R.save = rpgMigrate(r.data && r.data.v ? r.data : null); R.gold = +r.gold || 0; R.exToday = +r.exchanged_today || 0;
@@ -12416,7 +12431,7 @@ let RPG_SAVE_T = null;
 function rpgSave(now) {
   const v = rpgMe(), s = R.save; if (!v || !s) return;
   const pet = rpgPet(); s.cls = { j: s.job, w: rpgGear().wtier, a: rpgGear().atier, p: pet ? pet.ic : null, l: rpgSlotLook() };
-  try { localStorage.setItem(R.teacher ? 'rpg-teacher' : 'rpg-' + v.student_id, JSON.stringify({ save: s, gold: R.gold })); } catch (e) {}
+  try { localStorage.setItem(R.teacher ? rpgTKey() : 'rpg-' + v.student_id, JSON.stringify({ save: s, gold: R.gold })); } catch (e) {}
   if (R.teacher) return;
   clearTimeout(RPG_SAVE_T);
   RPG_SAVE_T = setTimeout(async () => {
@@ -16344,8 +16359,8 @@ function rpgTeacherReset(b) {
   if (!R.teacher) return;
   if (!RS.tResetAsk || performance.now() - RS.tResetAsk > 4000) { RS.tResetAsk = performance.now(); if (b) b.textContent = '⚠️ กดอีกครั้งเพื่อยืนยัน'; rpgSay('กด “รีเซ็ต” อีกครั้งเพื่อสร้างตัวละครครูใหม่'); return; }
   RS.tResetAsk = 0; try { rpgQuit(); } catch (e) {}
-  try { localStorage.removeItem('rpg-teacher'); } catch (e) {}
-  setTimeout(() => { try { localStorage.removeItem('rpg-teacher'); } catch (e) {} R.save = null; rpgEnterTeacher(); }, 80);
+  try { localStorage.removeItem(rpgTKey()); } catch (e) {}
+  setTimeout(() => { try { localStorage.removeItem(rpgTKey()); } catch (e) {} R.save = null; rpgEnterTeacher(); }, 80);
 }
 
 /* ---------- 7) ระบบเพื่อน ---------- */
@@ -25941,7 +25956,7 @@ async function g3tBankModal() {
 }
 Object.assign(ACT, {
   'g3t-play': () => rpgEnterTeacher(),
-  'g3t-treset': () => { if (!confirm('รีเซ็ตตัวละครครู? ครั้งหน้าที่เข้าเล่นจะได้สร้างตัวละครใหม่ (เลือกอาชีพใหม่ได้)')) return; try { localStorage.removeItem('rpg-teacher'); } catch (e) {} toast('รีเซ็ตตัวละครครูแล้ว · กด “เข้าเล่นโหมดครู” เพื่อสร้างใหม่'); },
+  'g3t-treset': () => { if (!confirm('รีเซ็ตตัวละครครู? ครั้งหน้าที่เข้าเล่นจะได้สร้างตัวละครใหม่ (เลือกอาชีพใหม่ได้)')) return; try { localStorage.removeItem(rpgTKey()); } catch (e) {} toast('รีเซ็ตตัวละครครูแล้ว · กด “เข้าเล่นโหมดครู” เพื่อสร้างใหม่'); },
   'g3t-sreset': async el => { const r = (G3T.saves || []).find(x => x.student_id === el.dataset.id), st = db.get('students', el.dataset.id); if (!r || !confirm(`รีเซ็ตตัวละครของ ${st?.first_name || 'นักเรียน'}?\nนักเรียนจะได้เลือกอาชีพและหน้าตาใหม่ · เลเวล ทอง ไอเทม และสัตว์เลี้ยงยังอยู่`)) return;
     try { await q(sb.rpc('teacher_rpg_set', { p_student: r.student_id, p_gold: r.gold || 0, p_lvl: r.lvl || 1, p_reset: true, p_muted: !!r.muted })); await g3TeacherLoad(true); toast('รีเซ็ตแล้ว · นักเรียนจะเลือกอาชีพใหม่เมื่อเข้าเกมครั้งถัดไป'); } catch (e) {} },
   'g3t-tab': el => { G3T.tab = el.dataset.t; render(); },
@@ -26759,7 +26774,7 @@ setInterval(titleBadge, 3000);
 var TC = { open: false, cur: null, msgs: null, tMsgs: 0 };
 function tChatSync() {
   if (!TC) return;
-  const want = !!session && ME.active() && !isStudentRoute() && !isExamTakeRoute() && !isGalleryRoute() && !isCheckinRoute() && ui.route !== 'chat' && !CHAT.missing;
+  const want = !!session && ME.active() && !ME.tester() && !isStudentRoute() && !isExamTakeRoute() && !isGalleryRoute() && !isCheckinRoute() && ui.route !== 'chat' && !CHAT.missing;
   let box = $('#t-chat');
   if (!want) { if (box) { box.remove(); $('#chat-pops')?.remove(); } return; }
   if (!box) { box = document.createElement('div'); box.id = 't-chat'; document.body.appendChild(box); loadChatThreads(); }
