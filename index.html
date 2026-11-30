@@ -5932,7 +5932,7 @@ if (typeof module !== 'undefined') module.exports = ExamParser;
 </script>
 <script>
 /* โลโก้: ภาพครูปลื้ม (ไฟล์ต้นฉบับ src/logo.svg ฝังตอน build) */
-const APP_VER = '57.2 · 30 พ.ย. 2569';
+const APP_VER = '57.3 · 30 พ.ย. 2569';
 let LOGO_N = 0;
 function logoSVG() { const k = 'L' + (++LOGO_N); return `<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 48 48"><defs><linearGradient id="lgb" x1="0" y1="0" x2="1" y2="1"><stop offset="0" stop-color="#3B9BFF"/><stop offset=".5" stop-color="#0A5BE0"/><stop offset="1" stop-color="#062C78"/></linearGradient><linearGradient id="lgs" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#FFFFFF"/><stop offset=".6" stop-color="#FFF4D6"/><stop offset="1" stop-color="#FFD978"/></linearGradient><radialGradient id="lgc" cx=".3" cy=".08" r=".75"><stop offset="0" stop-color="#fff" stop-opacity=".55"/><stop offset=".5" stop-color="#fff" stop-opacity=".08"/><stop offset="1" stop-color="#fff" stop-opacity="0"/></radialGradient></defs><rect width="48" height="48" rx="13" fill="url(#lgb)"/><rect width="48" height="48" rx="13" fill="url(#lgc)"/><rect x=".75" y=".75" width="46.5" height="46.5" rx="12.3" fill="none" stroke="#fff" stroke-opacity=".45" stroke-width="1.2"/><g fill="none" stroke="#04235F" stroke-opacity=".35" stroke-width="5" stroke-linecap="round" stroke-linejoin="round" transform="translate(0 1.2)"><path d="M21.2 17 C19.8 14.6 17.4 13.6 14.8 13.6 C11 13.6 8.6 15.6 8.6 18.5 C8.6 21.8 11.6 22.9 14.9 23.9 C18.6 25 21.6 26.4 21.6 29.8 C21.6 33 18.8 34.6 15.1 34.6 C12 34.6 9.5 33.4 8 31.1"/><path d="M26.6 14 L39.6 34.2 M39.6 14 L26.6 34.2"/></g><g fill="none" stroke="url(#lgs)" stroke-width="5" stroke-linecap="round" stroke-linejoin="round"><path d="M21.2 17 C19.8 14.6 17.4 13.6 14.8 13.6 C11 13.6 8.6 15.6 8.6 18.5 C8.6 21.8 11.6 22.9 14.9 23.9 C18.6 25 21.6 26.4 21.6 29.8 C21.6 33 18.8 34.6 15.1 34.6 C12 34.6 9.5 33.4 8 31.1"/><path d="M26.6 14 L39.6 34.2 M39.6 14 L26.6 34.2"/></g></svg>`.replace('<svg ', '<svg class="logo" aria-hidden="true" ').replace(/\b(lg[bsc])\b/g, '$1' + k); }
 /* =====================================================================
@@ -12246,7 +12246,7 @@ const RPG_STARTER = ['cat', 'dog', 'bun'];
 /* ---------- โซนและมอนสเตอร์ (ภัยไซเบอร์) ---------- */
 /* ---------- NPC ในเมือง ---------- */
 const RPG_NPCS = {
-  leon: { n: 'ครูปลื้ม', x: 23.6, y: 12.7, job: 'priest', look: { g: 'm', skin: 1, hs: 0, hc: 0, os: 2, oc: 0 }, gear: 5,
+  leon: { n: 'ครูปลื้ม', x: 23.6, y: 12.7, job: 'engineer', look: { g: 'm', skin: 1, hs: 0, hc: 0, os: 0, oc: 0, wenh: 10, pk57: 1 }, gear: 7,
     hi: ['สวัสดีจ้ะนักเรียน วันนี้พร้อมเรียนคอมพิวเตอร์หรือยัง?', 'ทุกภารกิจคือบทเรียน ทำเสร็จแล้วกลับมาส่งงานครูนะ', 'สงสัยตรงไหนถามครูได้เลย ไม่มีคำถามไหนน่าอายจ้ะ'],
     tips: ['URL คือที่อยู่ของหน้าเว็บ เช่น https://www.example.com — https คือโปรโตคอล www.example.com คือชื่อโดเมน', 'แท็ก HTML ส่วนใหญ่มีแท็กเปิดและแท็กปิด เช่น <p>ข้อความ</p> อย่าลืมเครื่องหมาย / ในแท็กปิด', 'HTML คือโครงสร้างหน้าเว็บ CSS คือการตกแต่ง ส่วน JavaScript ทำให้หน้าเว็บโต้ตอบได้', 'อัลกอริทึมที่ดีต้องมีขั้นตอนชัดเจน มีจุดเริ่มต้นและจุดจบ ทำตามแล้วได้ผลลัพธ์เหมือนเดิมทุกครั้ง', 'ผังงาน (Flowchart) ใช้รูปวงรีแทนเริ่ม/จบ สี่เหลี่ยมแทนการประมวลผล และสี่เหลี่ยมขนมเปียกปูนแทนการตัดสินใจ', 'รหัสผ่านที่ดีควรยาว 8 ตัวขึ้นไป มีทั้งตัวพิมพ์เล็ก พิมพ์ใหญ่ ตัวเลข และสัญลักษณ์', 'ลิงก์ที่บอกว่าได้รางวัลฟรี มักเป็นฟิชชิง ตรวจชื่อโดเมนก่อนกดทุกครั้ง', 'Client คือเครื่องที่ขอข้อมูล (เช่นเบราว์เซอร์ของเรา) Server คือเครื่องที่ส่งข้อมูลกลับมา', 'DNS ทำหน้าที่เหมือนสมุดโทรศัพท์ แปลชื่อเว็บให้เป็นเลข IP Address', 'สำรองข้อมูล (Backup) ไว้เสมอ ถ้าโดนแรนซัมแวร์จะได้ไม่เสียไฟล์สำคัญ', 'ข้อมูล (Data) คือข้อเท็จจริงดิบ เมื่อนำมาประมวลผลแล้วจะได้สารสนเทศ (Information) ที่นำไปใช้ได้', 'ลูป (Loop) ช่วยทำคำสั่งซ้ำโดยไม่ต้องเขียนซ้ำหลายบรรทัด'] },
   data: { n: 'พี่ดาต้า (เทเลพอร์ต)', x: 16.4, y: 12.7, job: 'hacker', look: { g: 'f', skin: 0, hs: 4, hc: 8, os: 3, oc: 5 }, gear: 3,
@@ -25925,6 +25925,9 @@ rpgNpcMark = (f => function (id) { const r = f.apply(this, arguments); if (r || 
   ['โปรเจกต์สุดท้าย', ['ทุกอย่างที่เรียนมา ทั้งอินเทอร์เน็ต อัลกอริทึม HTML CSS JavaScript ฐานข้อมูล และความปลอดภัย รวมกันเป็นเว็บแอปพลิเคชัน', 'จอมมารแรนซัมแวร์รออยู่บน Demon Throne นี่คือโปรเจกต์สุดท้าย ไปพิชิตมันซะ!']],
 ].forEach(([t, say], i) => { const Q = RPG_MAINQ[i]; if (!Q) return; Q.t = t; Q.say = Q.g === 'leon' ? say.map(rpgTeachVoice57) : say; });
 RPG_DAILYT.forEach(D => { D.t = { kill: 'ฝึกดีบั๊ก: ปราบมอนสเตอร์', quiz: 'ตอบคำถามวิชาคอมพิวเตอร์ถูกในการต่อสู้', skill: 'ทบทวนบทเรียน: ใช้สกิลในการต่อสู้', cap: 'แปลงข้อมูลเป็นสารสนเทศ: ฟักไข่ได้สัตว์เลี้ยง' }[D.k] || D.t; });
+
+/* ---------- 8) NPC ครูปลื้ม = ครูคอมเต็มยศ: ชุดปกขาวข้าราชการ (ไม่ทับด้วยเกราะเทียร์) + ไม้เรียวตำนาน +10 ---------- */
+rpgArtOpts = (f => function (L, h = {}) { const o = f.apply(this, arguments); if (L?.pk57 && o) { o.outfit = 'pakkhao'; o.armT40 = null; o.armHook = null; o.tint = null; o.bracer = '#FFFFFF'; o.armC = '#F4F5F7'; o.glove = '#F4F5F7'; } return o; })(rpgArtOpts);
 
 /* =====================================================================
    rpg-net.js — หน้าเกมของครู: จัดการตัวละคร (เลือกชั้น → ห้อง) · คำถามในเกม · ตรวจแชท · กิลด์ · โหมดครู
