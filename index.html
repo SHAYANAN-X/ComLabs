@@ -5377,6 +5377,17 @@ img.ii.jic{border-radius:22%}
 }
 #rpg .rpg-menu [data-r=eco55].on span{filter:drop-shadow(0 0 6px #7CFF9A)}
 #rpg #rpg-more .rm-card [data-r=eco55].on{border-color:#3FA24A!important;box-shadow:inset 0 0 0 2px #7CE8A0,0 2px 0 rgba(90,52,22,.4)!important}
+/* v57.2 — ข้อความไม่ล้นกรอบบนมือถือ (iPhone Safari) */
+.rpg .hd2.v35 .hd2-name{display:flex;min-width:0;max-width:100%;gap:6px}
+.rpg .hd2.v35 .hd2-name b{flex:0 1 auto;min-width:0;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.rpg .hd2.v35 .hd2-name span{display:block!important;flex:0 1 auto;min-width:0;white-space:nowrap;overflow:hidden;text-overflow:ellipsis;line-height:20px}
+.rpg .hd2.v35 .hd2-name span img.ii{vertical-align:middle;margin-right:3px}
+@media (max-width:760px){.rpg .hd2.v35 .hd2-main{width:178px}.rpg .hd2.v35 .hd2-name span{max-width:none;font-size:10px;padding:0 7px 0 3px}.rpg .hd2.v35 .hd2-name span img.ii{width:16px;height:16px}.rpg .hd2.v35 .hd2-name b{font-size:13px}}
+.rpg .rpg-mtools .mt-row button{white-space:nowrap}
+#rpg .rpg-tmode button{white-space:nowrap}
+@media (max-width:760px){#rpg .rpg-tmode button{font-size:10.5px!important;padding-left:8px!important;padding-right:8px!important}}
+.rpg .rpg-qt .qt-head2{white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+#rpg:has(.cr-body) .rpg-tmode,.rpg:has(.cr-body) .rpg-tmode{display:none!important}
 
 </style>
 </head>
@@ -5921,7 +5932,7 @@ if (typeof module !== 'undefined') module.exports = ExamParser;
 </script>
 <script>
 /* โลโก้: ภาพครูปลื้ม (ไฟล์ต้นฉบับ src/logo.svg ฝังตอน build) */
-const APP_VER = '57.1 · 30 พ.ย. 2569';
+const APP_VER = '57.2 · 30 พ.ย. 2569';
 let LOGO_N = 0;
 function logoSVG() { const k = 'L' + (++LOGO_N); return `<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 48 48"><defs><linearGradient id="lgb" x1="0" y1="0" x2="1" y2="1"><stop offset="0" stop-color="#3B9BFF"/><stop offset=".5" stop-color="#0A5BE0"/><stop offset="1" stop-color="#062C78"/></linearGradient><linearGradient id="lgs" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#FFFFFF"/><stop offset=".6" stop-color="#FFF4D6"/><stop offset="1" stop-color="#FFD978"/></linearGradient><radialGradient id="lgc" cx=".3" cy=".08" r=".75"><stop offset="0" stop-color="#fff" stop-opacity=".55"/><stop offset=".5" stop-color="#fff" stop-opacity=".08"/><stop offset="1" stop-color="#fff" stop-opacity="0"/></radialGradient></defs><rect width="48" height="48" rx="13" fill="url(#lgb)"/><rect width="48" height="48" rx="13" fill="url(#lgc)"/><rect x=".75" y=".75" width="46.5" height="46.5" rx="12.3" fill="none" stroke="#fff" stroke-opacity=".45" stroke-width="1.2"/><g fill="none" stroke="#04235F" stroke-opacity=".35" stroke-width="5" stroke-linecap="round" stroke-linejoin="round" transform="translate(0 1.2)"><path d="M21.2 17 C19.8 14.6 17.4 13.6 14.8 13.6 C11 13.6 8.6 15.6 8.6 18.5 C8.6 21.8 11.6 22.9 14.9 23.9 C18.6 25 21.6 26.4 21.6 29.8 C21.6 33 18.8 34.6 15.1 34.6 C12 34.6 9.5 33.4 8 31.1"/><path d="M26.6 14 L39.6 34.2 M39.6 14 L26.6 34.2"/></g><g fill="none" stroke="url(#lgs)" stroke-width="5" stroke-linecap="round" stroke-linejoin="round"><path d="M21.2 17 C19.8 14.6 17.4 13.6 14.8 13.6 C11 13.6 8.6 15.6 8.6 18.5 C8.6 21.8 11.6 22.9 14.9 23.9 C18.6 25 21.6 26.4 21.6 29.8 C21.6 33 18.8 34.6 15.1 34.6 C12 34.6 9.5 33.4 8 31.1"/><path d="M26.6 14 L39.6 34.2 M39.6 14 L26.6 34.2"/></g></svg>`.replace('<svg ', '<svg class="logo" aria-hidden="true" ').replace(/\b(lg[bsc])\b/g, '$1' + k); }
 /* =====================================================================
@@ -12235,13 +12246,11 @@ const RPG_STARTER = ['cat', 'dog', 'bun'];
 /* ---------- โซนและมอนสเตอร์ (ภัยไซเบอร์) ---------- */
 /* ---------- NPC ในเมือง ---------- */
 const RPG_NPCS = {
-  leon: { n: 'หัวหน้ากิลด์ลีออน', x: 23.6, y: 12.7, job: 'knight', look: { g: 'm', skin: 2, hs: 1, hc: 4, os: 2, oc: 6 }, gear: 4,
-    hi: ['ผู้กล้าหน้าใหม่สินะ! เมืองเรากำลังถูกภัยไซเบอร์รุกราน', 'ข้าคือลีออน หัวหน้ากิลด์ผู้กล้า มีงานให้เจ้าทำเยอะเลย', 'ยิ่งแกร่งขึ้นเท่าไร งานยิ่งท้าทายขึ้นนะ!'] },
+  leon: { n: 'ครูปลื้ม', x: 23.6, y: 12.7, job: 'priest', look: { g: 'm', skin: 1, hs: 0, hc: 0, os: 2, oc: 0 }, gear: 5,
+    hi: ['สวัสดีจ้ะนักเรียน วันนี้พร้อมเรียนคอมพิวเตอร์หรือยัง?', 'ทุกภารกิจคือบทเรียน ทำเสร็จแล้วกลับมาส่งงานครูนะ', 'สงสัยตรงไหนถามครูได้เลย ไม่มีคำถามไหนน่าอายจ้ะ'],
+    tips: ['URL คือที่อยู่ของหน้าเว็บ เช่น https://www.example.com — https คือโปรโตคอล www.example.com คือชื่อโดเมน', 'แท็ก HTML ส่วนใหญ่มีแท็กเปิดและแท็กปิด เช่น <p>ข้อความ</p> อย่าลืมเครื่องหมาย / ในแท็กปิด', 'HTML คือโครงสร้างหน้าเว็บ CSS คือการตกแต่ง ส่วน JavaScript ทำให้หน้าเว็บโต้ตอบได้', 'อัลกอริทึมที่ดีต้องมีขั้นตอนชัดเจน มีจุดเริ่มต้นและจุดจบ ทำตามแล้วได้ผลลัพธ์เหมือนเดิมทุกครั้ง', 'ผังงาน (Flowchart) ใช้รูปวงรีแทนเริ่ม/จบ สี่เหลี่ยมแทนการประมวลผล และสี่เหลี่ยมขนมเปียกปูนแทนการตัดสินใจ', 'รหัสผ่านที่ดีควรยาว 8 ตัวขึ้นไป มีทั้งตัวพิมพ์เล็ก พิมพ์ใหญ่ ตัวเลข และสัญลักษณ์', 'ลิงก์ที่บอกว่าได้รางวัลฟรี มักเป็นฟิชชิง ตรวจชื่อโดเมนก่อนกดทุกครั้ง', 'Client คือเครื่องที่ขอข้อมูล (เช่นเบราว์เซอร์ของเรา) Server คือเครื่องที่ส่งข้อมูลกลับมา', 'DNS ทำหน้าที่เหมือนสมุดโทรศัพท์ แปลชื่อเว็บให้เป็นเลข IP Address', 'สำรองข้อมูล (Backup) ไว้เสมอ ถ้าโดนแรนซัมแวร์จะได้ไม่เสียไฟล์สำคัญ', 'ข้อมูล (Data) คือข้อเท็จจริงดิบ เมื่อนำมาประมวลผลแล้วจะได้สารสนเทศ (Information) ที่นำไปใช้ได้', 'ลูป (Loop) ช่วยทำคำสั่งซ้ำโดยไม่ต้องเขียนซ้ำหลายบรรทัด'] },
   data: { n: 'พี่ดาต้า (เทเลพอร์ต)', x: 16.4, y: 12.7, job: 'hacker', look: { g: 'f', skin: 0, hs: 4, hc: 8, os: 3, oc: 5 }, gear: 3,
     hi: ['ยินดีต้อนรับสู่บริการเทเลพอร์ตของพี่ดาต้าค่ะ! 💫', 'จะไปที่ไหนดีคะ พี่ส่งให้ถึงที่เลย ไม่คิดเงินด้วย~', 'เดินทางปลอดภัยนะคะ อย่าลืมพกยาติดตัวด้วย!'] },
-  pluem: { n: 'ครูปลื้ม', x: 16.4, y: 18.5, job: 'priest', look: { g: 'm', skin: 1, hs: 0, hc: 0, os: 2, oc: 0 }, gear: 5,
-    hi: ['สวัสดีจ้ะ วันนี้ทบทวนบทเรียนหรือยัง?', 'ตอบคำถามถูก สกิลจะแรงขึ้นมากเลยนะ', 'มีภารกิจประจำวันมาให้ทำอีกแล้ว ไปลุยกันเลย!'],
-    tips: ['รหัสผ่านที่ดีควรยาว 8 ตัวขึ้นไป มีทั้งตัวพิมพ์เล็ก ใหญ่ ตัวเลข และสัญลักษณ์', 'ลิงก์แปลก ๆ ที่บอกว่าได้รางวัล มักเป็นฟิชชิง อย่าคลิกนะ', 'ก่อนแชร์ข่าว ตรวจสอบแหล่งที่มาก่อนทุกครั้ง', 'อย่าบอกรหัสผ่านใคร แม้แต่เพื่อนสนิท', 'อัปเดตโปรแกรมสม่ำเสมอ ช่วยปิดช่องโหว่ให้มัลแวร์', 'คิดก่อนโพสต์ ข้อมูลบนเน็ตลบยากมาก'] },
   mina: { n: 'มีน่า นักวิจัยสัตว์', x: 23.6, y: 18.5, job: 'summon', look: { g: 'f', skin: 1, hs: 3, hc: 2, os: 1, oc: 1 }, gear: 3,
     hi: ['สัตว์เลี้ยงได้จากการฟักไข่นะ! ไข่ธรรมดากับไข่หายากซื้อได้ที่ฟาร์มสัตว์', 'ส่วนไข่ตำนานต้องไปล้มบอสประจำแผนที่เท่านั้น', 'ให้อาหารสัตว์เลี้ยงบ่อย ๆ เขาจะสู้เก่งขึ้นเพราะรักเรา~'] },
 };
@@ -12595,7 +12604,7 @@ async function rpgEnter() {
   rpgClamp(); rpgScene(R.save.scene || 'town', R.save.x, R.save.y, true);
   rpgOnline();
   RS.raf = requestAnimationFrame(rpgTick);
-  if (!R.save.q.acc && R.save.q.main === 0) setTimeout(() => rpgSay('💬 ไปคุยกับหัวหน้ากิลด์ลีออน (มี ! สีเหลือง) ที่ลานน้ำพุ', 4200), 900);
+  if (!R.save.q.acc && R.save.q.main === 0) setTimeout(() => rpgSay('💬 ไปคุยกับครูปลื้ม (มี ! สีเหลือง) ที่ลานน้ำพุ', 4200), 900);
 }
 function rpgOnline() {
   rpgPresenceStart(); rpgDailyCheck(); rpgChatUI(); rpgTopLoad(); clearInterval(RS.topT); RS.topT = setInterval(rpgTopLoad, 180000); rpgGuildLoad().then(() => rpgPresenceSend());
@@ -15007,7 +15016,7 @@ function rpgQEvent(k, d = {}) {
     let hit = false;
     if (Q.k === 'kill' && k === 'kill') hit = Q.boss ? d.boss && d.map === Q.boss + '4' : Q.m ? d.n === Q.m : Q.z ? d.zone === Q.z : true;
     if (Q.k === k && k !== 'kill') hit = true;
-    if (hit) { st.prog++; if (st.prog >= Q.n) rpgSay(`📜 ภารกิจ "${Q.t}" สำเร็จ! กลับไปรายงานลีออน`, 3200); }
+    if (hit) { st.prog++; if (st.prog >= Q.n) rpgSay(`📜 ภารกิจ "${Q.t}" สำเร็จ! กลับไปรายงานครูปลื้ม`, 3200); }
   }
   (s.daily?.list || []).forEach(x => { if (x.claimed || x.prog >= x.n || x.k !== k) return; if (k === 'kill' && x.z && d.zone !== x.z) return; x.prog++; if (x.prog >= x.n) rpgSay(`✅ ภารกิจประจำวัน "${x.t}" สำเร็จ!`); });
   rpgQTrack();
@@ -15027,8 +15036,8 @@ function rpgQReward(r) {
 function rpgQuestHTML() {
   const s = R.save, Q = rpgMainQ(), st = s.q; rpgDailyCheck();
   const main = Q ? `<div class="qx main ${st.acc && st.prog >= Q.n ? 'done' : ''}"><span class="qx-ic">📜</span><div><small>ภารกิจหลัก บทที่ ${s.q.main + 1}/${RPG_MAINQ.length}</small><b>${esc(Q.t)}</b>
-      <p>${st.acc ? esc(Q.say[Q.say.length - 1]) : Q.lv && s.lvl < Q.lv ? `ต้องการ Lv.${Q.lv} · ไปคุยกับลีออนเมื่อพร้อม` : 'ไปคุยกับหัวหน้ากิลด์ลีออนที่ลานน้ำพุเพื่อรับภารกิจ'}</p>
-      ${st.acc ? rpgBar('คืบหน้า', st.prog, Q.n, 'xp', `${Math.min(st.prog, Q.n)}/${Q.n}`) : ''}${st.acc && st.prog >= Q.n ? '<em class="qx-go">✔ สำเร็จ · กลับไปรายงานลีออน</em>' : ''}</div></div>`
+      <p>${st.acc ? esc(Q.say[Q.say.length - 1]) : Q.lv && s.lvl < Q.lv ? `ต้องการ Lv.${Q.lv} · ไปคุยกับครูปลื้มเมื่อพร้อม` : 'ไปคุยกับครูปลื้มที่ลานน้ำพุเพื่อรับภารกิจ'}</p>
+      ${st.acc ? rpgBar('คืบหน้า', st.prog, Q.n, 'xp', `${Math.min(st.prog, Q.n)}/${Q.n}`) : ''}${st.acc && st.prog >= Q.n ? '<em class="qx-go">✔ สำเร็จ · กลับไปรายงานครูปลื้ม</em>' : ''}</div></div>`
     : '<div class="qx main done"><span class="qx-ic">👑</span><div><b>คุณคือวีรบุรุษแห่งโลกไซเบอร์!</b><p>ทำภารกิจหลักครบทุกบทแล้ว</p></div></div>';
   const daily = (s.daily?.list || []).map((x, i) => { const r = rpgDailyReward(x);
     return `<div class="qx ${x.claimed ? 'claimed' : x.prog >= x.n ? 'done' : ''}"><span class="qx-ic">${{ kill: '⚔️', quiz: '📖', skill: '✨', cap: '🎣' }[x.k]}</span><div><b>${x.t} ${x.n} ${x.k === 'cap' ? 'ตัว' : x.k === 'kill' ? 'ตัว' : 'ครั้ง'}</b>${x.z ? `<p>ที่ ${RPG_REGIONS[x.z].ic} ${RPG_REGIONS[x.z].n}</p>` : ''}
@@ -15045,7 +15054,7 @@ function rpgQTrack() {
   const goal = Q ? (Q.say && Q.say[1] ? Q.say[1] : Q.say?.[0] || '') : '';
   el.innerHTML = `<div class="qt-head"><b>📜 ภารกิจ</b><button data-r="qt-hide" aria-label="ซ่อนภารกิจ">ซ่อน ▸</button></div>
     ${Q ? `<button class="qt-q main ${s.q.acc && s.q.prog >= Q.n ? 'done' : ''}" data-r="quest"><small>ภารกิจหลัก</small><b>${esc(Q.t)}</b><span>${esc(goal)}</span>
-      ${s.q.acc ? `${bar(s.q.prog, Q.n)}<em>${Math.min(s.q.prog, Q.n)} / ${Q.n}${s.q.prog >= Q.n ? ' · กลับไปรายงานลีออน ✔' : ''}</em>` : `<em>💬 ไปคุยกับลีออนเพื่อรับภารกิจ</em>`}</button>` : ''}
+      ${s.q.acc ? `${bar(s.q.prog, Q.n)}<em>${Math.min(s.q.prog, Q.n)} / ${Q.n}${s.q.prog >= Q.n ? ' · กลับไปรายงานครูปลื้ม ✔' : ''}</em>` : `<em>💬 ไปคุยกับครูปลื้มเพื่อรับภารกิจ</em>`}</button>` : ''}
     ${d.length ? `<div class="qt-q"><small>ภารกิจประจำวัน</small>${d.map(x => `<div class="qt-d ${x.prog >= x.n ? 'ok' : ''}"><span>${esc(String(x.t).replace('{n}', x.n))}</span>${bar(x.prog, x.n)}<em>${Math.min(x.prog, x.n)}/${x.n}${x.prog >= x.n ? ' ✔' : ''}</em></div>`).join('')}</div>` : ''}`;
 }
 function rpgNpcMark(id) {
@@ -16513,7 +16522,7 @@ rpgCharAt = function (x, c) {
   } else y += 4;
   if (c.name) {
     const emb = c.guild ? String(c.guild).split(' ')[0] : '', nm = c.name, f = `${c.npc ? 800 : 700} ${c.npc ? 8.6 : 8.2}px Sarabun, "Noto Sans Thai", sans-serif`;
-    x.font = f; const tw = x.measureText(nm).width, ew = emb ? 12 : 0, w = tw + ew + 10;
+    x.font = f; const tw = x.measureText(nm).width, ew = emb ? 12 : 0, w = tw + ew + 12;
     if (c.npc) { x.fillStyle = 'rgba(60,30,0,.82)'; rr(x, px - w / 2, y - 6, w, 12, 6); x.fill(); x.strokeStyle = '#F6C343'; x.lineWidth = 1; x.stroke(); }
     const col = isT ? '#FFE27A' : c.npc ? '#FFE7A3' : c.me ? '#FFFFFF' : c.party ? '#7DF5A8' : c.villager ? '#E4F0DA' : '#FFFFFF';
     if (emb) { x.font = '10px sans-serif'; x.textAlign = 'center'; x.textBaseline = 'middle'; x.fillText(emb, px - w / 2 + 9, y + .5); }
@@ -16837,7 +16846,7 @@ Object.assign(RPG_NPCS, {
   aldric: { n: 'จอมอัศวินอัลดริก', scene: 'ember', slot: 4, job: 'knight', look: { g: 'm', skin: 2, hs: 1, hc: 0, os: 2, oc: 6 }, gear: 7, master: 4, hi: ['คลาสสุดท้ายมีไว้สำหรับวีรบุรุษตัวจริง', 'เมื่อถึง Lv.75 มาพิสูจน์ตัวเอง', 'ไฟของ Emberfall หลอมนักรบชั้นยอด'] },
 });
 [['tp_frost', 'frost'], ['tp_sun', 'sun'], ['tp_ember', 'ember'], ['tp_valor', 'valor']].forEach(([id, sc]) => { RPG_NPCS[id] = { ...RPG_NPCS.data, n: 'พี่ดาต้า (เทเลพอร์ต)', scene: sc, slot: 0, tele: 1 }; });
-RPG_NPCS.data.tele = 1; RPG_NPCS.data.slot = 0; RPG_NPCS.leon.slot = 1; RPG_NPCS.leon.giver = 1; RPG_NPCS.pluem.slot = 2; RPG_NPCS.mina.slot = 3;
+RPG_NPCS.data.tele = 1; RPG_NPCS.data.slot = 0; RPG_NPCS.leon.slot = 1; RPG_NPCS.leon.giver = 1; RPG_NPCS.mina.slot = 3;
 // ผู้มอบภารกิจหลักแต่ละบท
 const RPG_QGIVER = ['leon', 'leon', 'leon', 'leon', 'ivy', 'ivy', 'ivy', 'brann', 'brann', 'zara', 'zara', 'kael', 'kael', 'seraph', 'seraph'];
 RPG_MAINQ.forEach((Q, i) => { Q.g = RPG_QGIVER[i] || 'leon'; Q.say = Q.say.map(t => t.replace('ทุ่งหญ้าทางตะวันออก', 'Bug Meadow ทางตะวันออกของ Aurelia').replace('ป่าลึกราชาบั๊ก', 'Bugking Depths').replace('รังโทรจัน', 'Trojan Nest').replace('ถ้ำน้ำแข็งบอตเน็ต', 'Botnet Ice Cave').replace('หุบเขาพายุทราย', 'Sandstorm Valley').replace('รังมังกร', 'Dragon Lair').replace('บัลลังก์จอมมาร', 'Demon Throne').replace('ทางเหนือของเมือง', 'ทางเหนือของ Aurelia').replace('ให้พี่ดาต้าส่งไปก็ได้', 'ผ่านเมือง Frosthold')); });
@@ -19568,7 +19577,7 @@ rpgDoor = function (d) { if (d?.k === 'gacha' && RPG_ZONES.shop_gacha) { if (RS.
    ===================================================================== */
 const RPG_TUT = [
   { k: 'move', t: 'เดินสำรวจเมือง', d: 'แตะค้างแล้วลากบนจอ (จอยสติ๊กลอย) · คอมใช้ W A S D หรือปุ่มลูกศร · หรือคลิกพื้นเพื่อเดินไปตรงนั้น', sel: null },
-  { k: 'talk', t: 'คุยกับหัวหน้ากิลด์ลีออน', d: 'เดินตามลูกศรสีทองไปหาลีออนที่ลานน้ำพุ แล้วกดปุ่ม 💬 คุย (หรือ Space) เมื่ออยู่ใกล้ เพื่อรับภารกิจแรก', sel: '[data-r=act-talk]' },
+  { k: 'talk', t: 'คุยกับครูปลื้ม', d: 'เดินตามลูกศรสีทองไปหาครูปลื้มที่ลานน้ำพุ แล้วกดปุ่ม 💬 คุย (หรือ Space) เมื่ออยู่ใกล้ เพื่อรับภารกิจแรก', sel: '[data-r=act-talk]' },
   { k: 'stat', t: 'ดูสถานะตัวละคร', d: 'ปุ่ม 📊 สถานะ ดูค่าพลัง และใช้แต้มสถานะที่ได้ตอนเลเวลอัป', sel: '.rpg-menu [data-r=stat], [data-r=stat]' },
   { k: 'bag', t: 'เปิดกระเป๋า', d: 'ปุ่ม 🎒 กระเป๋า เก็บไอเทมทั้งหมด · แตะรูปไอเทมเพื่ออ่านว่าใช้ทำอะไร ใช้ที่ไหน', sel: '[data-r=bag]' },
   { k: 'equip', t: 'สวมใส่อุปกรณ์', d: 'ปุ่ม 🛡️ สวมใส่ เปลี่ยนอาวุธ ชุดเกราะ หมวก รองเท้า เครื่องประดับ', sel: '[data-r=equip]' },
@@ -19602,7 +19611,7 @@ function rpgTutEvent(k, v) {
   if (!s.tutReplay) { R.gold += 200; rpgHud(); }
   if (s.tut >= RPG_TUT.length) {
     s.tut = 'done'; rpgTutHL(null);
-    if (!s.tutReplay) { const got = rpgQReward(RPG_TUT_REWARD); rpgSay(`🎓 จบบทแนะนำแล้ว! รางวัล ${got.join(' · ')} · ต่อไปทำภารกิจหลักกับลีออนได้เลย`, 5200); }
+    if (!s.tutReplay) { const got = rpgQReward(RPG_TUT_REWARD); rpgSay(`🎓 จบบทแนะนำแล้ว! รางวัล ${got.join(' · ')} · ต่อไปทำภารกิจหลักกับครูปลื้มได้เลย`, 5200); }
     else rpgSay('🎓 ทบทวนบทแนะนำครบแล้ว', 3000);
     delete s.tutReplay; rpgSave(); return rpgQTrack();
   }
@@ -25836,6 +25845,86 @@ function rpgDrawDummy57(x, mo, now) {
     x.save(); x.font = '700 9px Sarabun, sans-serif'; x.textAlign = 'center'; const tw = x.measureText(txt).width + 10; x.fillStyle = 'rgba(20,14,6,.72)'; x.beginPath(); x.roundRect(px - tw / 2, py - 66, tw, 13, 6); x.fill(); x.fillStyle = '#FFE08A'; x.fillText(txt, px, py - 56.5); x.restore(); }
 }
 rpgDrawMon = (f => function (x, mo, now) { if (mo?.dummy) return rpgDrawDummy57(x, mo, performance.now()); return f.apply(this, arguments); })(rpgDrawMon);
+
+/* ---------- 4) ข้อความไทยบนแคนวาสกึ่งกลางตรงทุกเบราว์เซอร์ ----------
+   Safari บน iPhone วัดความกว้างภาษาไทยในแคนวาสคลาดเคลื่อน ทำให้ป้ายชื่อเยื้องออกนอกกรอบ
+   วิธีแก้: วัด "หมึกจริง" ของข้อความครั้งเดียว (วาดชิดซ้ายลงแคนวาสนอกจอแล้วสแกนพิกเซล) เก็บแคชไว้
+   แล้ววาดชิดซ้ายทุกครั้ง โดยเลื่อนตำแหน่งเองแทน textAlign center/right · measureText คืนความกว้างหมึกจริง */
+(() => {
+  const P = CanvasRenderingContext2D.prototype, f0 = P.fillText, s0 = P.strokeText, m0 = P.measureText, TH = /[฀-๿]/;
+  const C = new Map(); let g = null;
+  function ink(font, t) {
+    const k = font + '|' + t; let v = C.get(k); if (v) return v;
+    if (!g) { const c = document.createElement('canvas'); g = c.getContext('2d'); }
+    g.font = font; const adv = m0.call(g, t).width, fs = parseFloat((/([\d.]+)px/.exec(font) || [0, 12])[1]), S = 2, pad = Math.ceil(fs * 1.5 + 4);
+    const W = Math.min(4000, Math.ceil((adv * 1.6 + pad * 2) * S)), H = Math.ceil(fs * 3 * S), c = g.canvas; c.width = W; c.height = H;
+    g.setTransform(S, 0, 0, S, 0, 0); g.font = font; g.textAlign = 'left'; g.textBaseline = 'middle'; g.fillStyle = '#000'; f0.call(g, t, pad, H / S / 2);
+    v = { a: 0, w: adv };
+    try { const d = g.getImageData(0, 0, W, H).data; let a = -1, z = -1;
+      for (let i = 0; i < W && a < 0; i++) for (let j = 0; j < H; j += 2) if (d[(j * W + i) * 4 + 3] > 8) { a = i; break; }
+      for (let i = W - 1; i >= 0 && z < 0; i--) for (let j = 0; j < H; j += 2) if (d[(j * W + i) * 4 + 3] > 8) { z = i; break; }
+      if (a >= 0 && z >= a) v = { a: a / S - pad, w: (z + 1 - a) / S }; } catch (e) {}
+    if (C.size > 1500) C.clear(); C.set(k, v); return v;
+  }
+  const fix = (ctx, t, x) => { const al = ctx.textAlign; if (al !== 'center' && al !== 'right' && al !== 'end') return null;
+    const v = ink(ctx.font, t), nx = al === 'center' ? x - v.a - v.w / 2 : x - v.a - v.w; return nx; };
+  P.fillText = function (t, x, y, ...r) { if (typeof t === 'string' && TH.test(t)) { const nx = fix(this, t, x); if (nx != null) { const al = this.textAlign; this.textAlign = 'left'; f0.call(this, t, nx, y, ...r); this.textAlign = al; return; } } return f0.call(this, t, x, y, ...r); };
+  P.strokeText = function (t, x, y, ...r) { if (typeof t === 'string' && TH.test(t)) { const nx = fix(this, t, x); if (nx != null) { const al = this.textAlign; this.textAlign = 'left'; s0.call(this, t, nx, y, ...r); this.textAlign = al; return; } } return s0.call(this, t, x, y, ...r); };
+  P.measureText = function (t) { const m = m0.call(this, t); if (typeof t !== 'string' || !TH.test(t)) return m; const v = ink(this.font, t), w = v.w + Math.max(0, v.a) * 2;
+    try { return new Proxy(m, { get: (o, k) => k === 'width' ? w : (typeof o[k] === 'function' ? o[k].bind(o) : o[k]) }); } catch (e) { return { width: w }; } };
+})();
+
+/* ---------- 5) คำอธิบายอาชีพตอนสร้างตัว/เปลี่ยนอาชีพ ให้ตรงกับอาชีพปัจจุบัน ---------- */
+(() => {
+  const D = {
+    sword: ['ฟันคลื่นจันทร์เสี้ยวได้ระยะกลาง เรียกพระจันทร์ยักษ์ถล่มศัตรู', 'ดาเมจระยะกลาง · ตีแรง ป้องกันต่ำ'],
+    ninja: ['ปาดาวกระจายและคุไนระยะไกล ฟาดโซ่ เรียกฝูงอีกามารุมจิก', 'ลอบสังหารระยะไกล · หลบสูง คริสูง บาง'],
+    engineer: ['ก้าวฟาดไม้เรียวระยะกลาง สอนเขียนเว็บ อัลกอริทึม และเทคโนโลยี EV', 'ครูคอมพิวเตอร์ · ตีระยะกลาง ทนดี'],
+  };
+  Object.entries(D).forEach(([j, [d, r]]) => { if (RPG_ROLE55[j]) RPG_ROLE55[j].r = r; if (RPG_JOBS[j]) RPG_JOBS[j].d = `${d} · บทบาท: ${r}`; });
+  const PRE = { warrior: 'สายประชิดตัว', scout: 'สายคล่องแคล่ว', mage: 'สายเวทมนตร์', scholar: 'สายสนับสนุน' };
+  Object.entries(RPG_BASE).forEach(([b, L]) => { const J = RPG_JOBS[b]; if (!J) return;
+    J.d = `${PRE[b]} ถึง Lv.25 เลือกเป็น ${L.map(j => RPG_JOBS[j]?.n).filter(Boolean).join(' · ')} · บทบาท: ${RPG_ROLE55[b]?.r || ''}`; });
+})();
+
+/* ---------- 6) ครูปลื้มแทนหัวหน้ากิลด์ลีออน (ให้ภารกิจหลัก + รับส่งภารกิจประจำวัน + เกร็ดความรู้) ---------- */
+const rpgTeachVoice57 = t => String(t).replace(/ผู้กล้า/g, 'นักเรียน').replace(/(?<!เ)ข้า(?![งมว])/g, 'ครู').replace(/เจ้า(?!ของ)/g, 'นักเรียน');
+rpgGiverNodes = (f => function (id, N) {
+  const nodes = f.apply(this, arguments); if (id !== 'leon') return nodes;
+  const s = R.save, close = { l: 'ไว้คุยกันใหม่', f: () => rpgDlgClose() }, tip = () => N.tips[Math.floor(Math.random() * N.tips.length)];
+  nodes.forEach(n => { n.t = rpgTeachVoice57(n.t); });
+  try { rpgDailyCheck(); } catch (e) {}
+  const ready = (s.daily?.list || []).filter(x => !x.claimed && x.prog >= x.n);
+  const extra = [
+    ...(ready.length ? [{ l: `🎁 ส่งภารกิจประจำวัน (${ready.length})`, f: () => { const got = []; ready.forEach(x => { x.claimed = true; got.push(...rpgQReward(rpgDailyReward(x))); }); rpgQTrack(); rpgSave(); rpgDlg(id, [{ t: `เก่งมากจ้ะ! ได้รับ ${got.join(' · ')}`, ch: [close] }]); } }] : []),
+    { l: '📜 ดูภารกิจประจำวัน', f: () => { rpgDlgClose(); rpgPanel('quest'); } },
+    { l: '💡 ขอเกร็ดความรู้คอมพิวเตอร์', f: () => rpgDlg(id, [{ t: `💡 ${tip()}`, ch: [{ l: '💡 ขออีกข้อ', f: () => rpgDlg(id, [{ t: `💡 ${tip()}`, ch: [close] }]) }, close] }]) }];
+  const last = nodes[nodes.length - 1];
+  if (last.ch) { const i = last.ch.findIndex(c => c.l === 'ไว้คุยกันใหม่'); last.ch.splice(i < 0 ? last.ch.length : i, 0, ...extra.filter(e => !(last.ch.some(c => /รับภารกิจ|รับรางวัล/.test(c.l)) && /ดูภารกิจ|เกร็ด/.test(e.l)))); }
+  else last.ch = [...extra, close];
+  return nodes;
+})(rpgGiverNodes);
+rpgNpcMark = (f => function (id) { const r = f.apply(this, arguments); if (r || id !== 'leon') return r; return (R.save?.daily?.list || []).some(x => !x.claimed && x.prog >= x.n) ? '?' : ''; })(rpgNpcMark);
+
+/* ---------- 7) ภารกิจหลักเป็นบทเรียนวิชาคอมพิวเตอร์ (เป้าหมาย/สถานที่/รางวัลเหมือนเดิม) ---------- */
+[
+  ['บทที่ 1 · รู้จักอินเทอร์เน็ต', ['ยินดีต้อนรับสู่ห้องเรียนของครูนะ! อินเทอร์เน็ตคือเครือข่ายที่เชื่อมคอมพิวเตอร์ทั่วโลกเข้าด้วยกัน', 'ตอนนี้มีบั๊กมาป่วนเครือข่ายที่ Bug Meadow ทางตะวันออกของ Aurelia ไปปราบมา 3 ตัวนะ ถ้าเจ็บกลับมาฟื้นพลังที่น้ำพุได้']],
+  ['บทที่ 2 · ดีบั๊กหาจุดผิด', ['บั๊ก (Bug) คือจุดผิดพลาดในโปรแกรม ส่วนการดีบั๊ก (Debug) คือการค้นหาและแก้ไขจุดผิดนั้นทีละขั้น', 'ฝึกดีบั๊กด้วยการปราบหนอนบั๊ก 5 ตัว แล้วกลับมาส่งงานครูนะ']],
+  ['บทที่ 3 · ข้อมูลกับสารสนเทศ', ['ข้อมูล (Data) คือข้อเท็จจริงดิบ เหมือนไข่ที่ยังไม่ฟัก พอผ่านการประมวลผลจึงกลายเป็นสารสนเทศ (Information) ที่ใช้งานได้', 'ไปซื้อไข่ที่ฟาร์มสัตว์มหัศจรรย์ แล้วฝากลุงฟาร์มฟักให้ได้สัตว์เลี้ยง 1 ตัว']],
+  ['บทที่ 4 · อัลกอริทึมพิชิตบอส', ['อัลกอริทึมคือขั้นตอนแก้ปัญหาที่เรียงลำดับชัดเจน: รับข้อมูล → ประมวลผล → แสดงผล วางแผนก่อนลงมือเสมอ', 'วางแผนให้ดีแล้วไปล้มราชาบั๊กยักษ์ที่ Bugking Depths ลึกสุดของป่า ชวนเพื่อนตั้งทีมไปด้วยก็ได้นะ']],
+  ['Client กับ Server', ['เวลาเปิดเว็บ เบราว์เซอร์ของเรา (Client) จะส่งคำขอ (Request) ไปที่ Server แล้ว Server ส่งหน้าเว็บกลับมา (Response)', 'มัลแวร์แอบดักคำขอระหว่างทาง ลงไปปราบมันในถ้ำทางเหนือของ Aurelia 8 ตัว']],
+  ['อ่าน URL จับฟิชชิง', ['ก่อนกดลิงก์ให้อ่าน URL เสมอ ต้องขึ้นต้นด้วย https:// และชื่อโดเมนต้องสะกดถูก เช่น g00gle.com ไม่ใช่ google.com', 'ผีฟิชชิงหลอกชาวเมืองให้กดลิงก์ปลอม ไปปราบมัน 5 ตัว']],
+  ['IP กับ DNS', ['ทุกเครื่องในอินเทอร์เน็ตมีเลข IP Address ส่วน DNS ทำหน้าที่แปลชื่อเว็บให้เป็นเลข IP เหมือนสมุดโทรศัพท์', 'แม่มดโทรจันปลอม DNS พาคนไปเว็บปลอม! มันอยู่ใน Trojan Nest แผนที่สุดท้ายของถ้ำ']],
+  ['แท็ก HTML ละลายสแปม', ['หน้าเว็บสร้างจาก HTML ใช้แท็กครอบเนื้อหา เช่น <h1>หัวข้อ</h1> และ <p>ย่อหน้า</p> แท็กเปิดต้องมีแท็กปิดเสมอ', 'สแปมแช่แข็งกล่องจดหมายทุกคนจนเต็ม ไปทุ่งน้ำแข็งผ่านเมือง Frosthold แล้วปราบ 10 ตัว']],
+  ['CSS ตกแต่งเว็บ', ['HTML คือโครงสร้าง ส่วน CSS คือการตกแต่ง เช่น h1 { color: blue; } ทำให้หัวข้อเป็นสีน้ำเงิน', 'บอตเน็ตคือเครื่องจำนวนมากที่ถูกยึดไปสั่งการพร้อมกัน มันรวมร่างเป็นแมมมอธอยู่ใน Botnet Ice Cave']],
+  ['คุกกี้กับความเป็นส่วนตัว', ['คุกกี้ (Cookie) คือไฟล์เล็ก ๆ ที่เว็บเก็บไว้ในเบราว์เซอร์ บางตัวช่วยจำการล็อกอิน บางตัวใช้ติดตามพฤติกรรมเรา', 'คุกกี้ติดตามตัวกระจายเต็มทะเลทรายทางใต้ ไปปราบ 12 ตัว แล้วระวังแร้งฟิชชิงด้วย']],
+  ['JavaScript ทำให้เว็บมีชีวิต', ['JavaScript ทำให้หน้าเว็บโต้ตอบได้ เช่น กดปุ่มแล้วมีข้อความขึ้น หรือตรวจคำตอบในแบบฟอร์มทันที', 'นักล่าแร้งไซเบอร์บินวนอยู่เหนือ Sandstorm Valley ล้มมันได้ เส้นทางสู่ภูเขาไฟจะเปิด']],
+  ['สำรองข้อมูลสู้แรนซัมแวร์', ['แรนซัมแวร์ล็อกไฟล์แล้วเรียกค่าไถ่ วิธีป้องกันที่ดีที่สุดคือสำรองข้อมูล (Backup) ไว้เสมอ และไม่เปิดไฟล์แนบแปลก ๆ', 'ไปภูเขาไฟแล้วปราบแรนซัมแวร์ 12 ตัว']],
+  ['ฐานข้อมูลในรังมังกร', ['ฐานข้อมูล (Database) เก็บข้อมูลเป็นตาราง แต่ละแถวคือหนึ่งระเบียน แต่ละคอลัมน์คือหนึ่งฟิลด์ และค้นข้อมูลด้วยภาษา SQL', 'มังกรดาร์กเว็บขโมยฐานข้อมูลของเมืองไปซ่อนใน Dragon Lair ไปชิงคืนมา!']],
+  ['ลูปบุกปราสาท', ['ลูป (Loop) คือการทำคำสั่งซ้ำ เช่น "ปราบลูกน้อง แล้วทำซ้ำจนครบ 15 ตัว" แทนการเขียนคำสั่งเดิม 15 บรรทัด', 'ทุกเส้นทางชี้ไปที่ปราสาทดาร์กเว็บ บุกเข้าไปปราบลูกน้องจอมมาร 15 ตัว']],
+  ['โปรเจกต์สุดท้าย', ['ทุกอย่างที่เรียนมา ทั้งอินเทอร์เน็ต อัลกอริทึม HTML CSS JavaScript ฐานข้อมูล และความปลอดภัย รวมกันเป็นเว็บแอปพลิเคชัน', 'จอมมารแรนซัมแวร์รออยู่บน Demon Throne นี่คือโปรเจกต์สุดท้าย ไปพิชิตมันซะ!']],
+].forEach(([t, say], i) => { const Q = RPG_MAINQ[i]; if (!Q) return; Q.t = t; Q.say = Q.g === 'leon' ? say.map(rpgTeachVoice57) : say; });
+RPG_DAILYT.forEach(D => { D.t = { kill: 'ฝึกดีบั๊ก: ปราบมอนสเตอร์', quiz: 'ตอบคำถามวิชาคอมพิวเตอร์ถูกในการต่อสู้', skill: 'ทบทวนบทเรียน: ใช้สกิลในการต่อสู้', cap: 'แปลงข้อมูลเป็นสารสนเทศ: ฟักไข่ได้สัตว์เลี้ยง' }[D.k] || D.t; });
 
 /* =====================================================================
    rpg-net.js — หน้าเกมของครู: จัดการตัวละคร (เลือกชั้น → ห้อง) · คำถามในเกม · ตรวจแชท · กิลด์ · โหมดครู
