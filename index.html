@@ -5388,6 +5388,20 @@ img.ii.jic{border-radius:22%}
 @media (max-width:760px){#rpg .rpg-tmode button{font-size:10.5px!important;padding-left:8px!important;padding-right:8px!important}}
 .rpg .rpg-qt .qt-head2{white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
 #rpg:has(.cr-body) .rpg-tmode,.rpg:has(.cr-body) .rpg-tmode{display:none!important}
+/* v57.5 — หน้าเล่นเกมบุคคลทั่วไป (#play) */
+.role-card.rc-play{color:#fff;background:radial-gradient(120% 120% at 0% 0%,rgba(255,255,255,.3),transparent 50%),linear-gradient(140deg,#8A5CFF,#4B2BB8);box-shadow:0 14px 30px -16px #4B2BB8}
+.role-card.rc-play small{color:rgba(255,255,255,.85)}
+.role-card.rc-play .rc-ic{background:rgba(255,255,255,.18)}
+.stu.pub .pub-bar{width:min(680px,100%);margin-bottom:16px}
+.stu.pub .pub-card{width:min(460px,100%)}
+.stu.pub .pub-wrap{width:min(680px,100%);display:flex;flex-direction:column;gap:14px}
+.stu.pub .pub-me{background:var(--card,#fff);border-radius:18px;padding:14px 16px;box-shadow:0 8px 24px -16px rgba(0,0,0,.4)}
+.stu.pub .pub-me h2{font-size:20px;margin:2px 0}
+.pub-hero{text-align:center;margin-bottom:6px}.pub-hero h2{font-size:26px;margin:6px 0 2px}.pub-hero p{margin:0}
+.pub-hero-ic{font-size:40px;width:72px;height:72px;margin:0 auto;border-radius:22px;display:grid;place-items:center;background:linear-gradient(140deg,#8A5CFF,#4B2BB8);box-shadow:0 12px 26px -14px #4B2BB8}
+.pub-seg{display:flex;gap:4px;padding:4px;border-radius:14px;background:var(--fill,#EEF1F6);margin:10px 0 14px}
+.pub-seg button{flex:1;border:0;background:transparent;padding:10px;border-radius:10px;font:inherit;font-weight:700;color:var(--muted);cursor:pointer}
+.pub-seg button.on{background:var(--card,#fff);color:var(--ink);box-shadow:0 2px 8px -4px rgba(0,0,0,.3)}
 
 </style>
 </head>
@@ -5932,7 +5946,7 @@ if (typeof module !== 'undefined') module.exports = ExamParser;
 </script>
 <script>
 /* โลโก้: ภาพครูปลื้ม (ไฟล์ต้นฉบับ src/logo.svg ฝังตอน build) */
-const APP_VER = '57.4 · 30 พ.ย. 2569';
+const APP_VER = '57.5 · 1 ธ.ค. 2569';
 let LOGO_N = 0;
 function logoSVG() { const k = 'L' + (++LOGO_N); return `<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 48 48"><defs><linearGradient id="lgb" x1="0" y1="0" x2="1" y2="1"><stop offset="0" stop-color="#3B9BFF"/><stop offset=".5" stop-color="#0A5BE0"/><stop offset="1" stop-color="#062C78"/></linearGradient><linearGradient id="lgs" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#FFFFFF"/><stop offset=".6" stop-color="#FFF4D6"/><stop offset="1" stop-color="#FFD978"/></linearGradient><radialGradient id="lgc" cx=".3" cy=".08" r=".75"><stop offset="0" stop-color="#fff" stop-opacity=".55"/><stop offset=".5" stop-color="#fff" stop-opacity=".08"/><stop offset="1" stop-color="#fff" stop-opacity="0"/></radialGradient></defs><rect width="48" height="48" rx="13" fill="url(#lgb)"/><rect width="48" height="48" rx="13" fill="url(#lgc)"/><rect x=".75" y=".75" width="46.5" height="46.5" rx="12.3" fill="none" stroke="#fff" stroke-opacity=".45" stroke-width="1.2"/><g fill="none" stroke="#04235F" stroke-opacity=".35" stroke-width="5" stroke-linecap="round" stroke-linejoin="round" transform="translate(0 1.2)"><path d="M21.2 17 C19.8 14.6 17.4 13.6 14.8 13.6 C11 13.6 8.6 15.6 8.6 18.5 C8.6 21.8 11.6 22.9 14.9 23.9 C18.6 25 21.6 26.4 21.6 29.8 C21.6 33 18.8 34.6 15.1 34.6 C12 34.6 9.5 33.4 8 31.1"/><path d="M26.6 14 L39.6 34.2 M39.6 14 L26.6 34.2"/></g><g fill="none" stroke="url(#lgs)" stroke-width="5" stroke-linecap="round" stroke-linejoin="round"><path d="M21.2 17 C19.8 14.6 17.4 13.6 14.8 13.6 C11 13.6 8.6 15.6 8.6 18.5 C8.6 21.8 11.6 22.9 14.9 23.9 C18.6 25 21.6 26.4 21.6 29.8 C21.6 33 18.8 34.6 15.1 34.6 C12 34.6 9.5 33.4 8 31.1"/><path d="M26.6 14 L39.6 34.2 M39.6 14 L26.6 34.2"/></g></svg>`.replace('<svg ', '<svg class="logo" aria-hidden="true" ').replace(/\b(lg[bsc])\b/g, '$1' + k); }
 /* =====================================================================
@@ -6299,6 +6313,7 @@ function render() {
   if (typeof isParentRoute === 'function' && isParentRoute()) { document.getElementById('stu-chat')?.remove(); document.getElementById('t-chat')?.remove(); root.innerHTML = viewParent(); return; }
   if (isCheckinRoute()) { root.innerHTML = viewCheckin(); return; }
   if (isExamTakeRoute()) { root.innerHTML = viewExamTake(); return; }
+  if (ui.route === 'play' || (isStudentRoute() && stuState.verified?.pub)) { document.getElementById('stu-chat')?.remove(); root.innerHTML = viewPlay(); return; }
   stuChatSync(); tChatSync();
   if (isStudentRoute()) { root.innerHTML = viewStudent(); stuChatSync(); return; }
   if (booting) { if (!root.querySelector('.splash')) root.innerHTML = SPLASH; return; }
@@ -6349,6 +6364,7 @@ function viewLogin() {
           <h2 class="rp-h">เข้าใช้งานในฐานะ</h2>
           <a href="#student" class="role-card rc-stu"><span class="rc-ic">🎒</span><span class="rc-tx"><b>นักเรียน</b><small>ส่งงาน · ดูคะแนน · ทำข้อสอบ · Ranking</small></span><i class="rc-go" aria-hidden="true"></i></a>
           <button class="role-card rc-tch" data-act="auth-mode" data-m="login"><span class="rc-ic">👩‍🏫</span><span class="rc-tx"><b>ครูผู้สอน</b><small>เข้าสู่ระบบด้วยอีเมล · ตรวจงาน · จัดการคะแนน</small></span><i class="rc-go" aria-hidden="true"></i></button>
+          <a href="#play" class="role-card rc-play"><span class="rc-ic">🎮</span><span class="rc-tx"><b>บุคคลทั่วไป</b><small>สมัครสมาชิกฟรี · เล่นเกม SX Realm</small></span><i class="rc-go" aria-hidden="true"></i></a>
         </div>`
         : ui.authMode === 'sent' ? `<div class="signup-done"><div style="font-size:44px">📬</div><b>สมัครเรียบร้อย!</b><p class="muted small">ส่งคำขอของ <b>${esc(ui.signupEmail)}</b> ถึงผู้ดูแลแล้ว รอผู้ดูแลกดอนุมัติ แล้วกลับมาเข้าสู่ระบบด้วยอีเมลและรหัสผ่านที่สมัครไว้</p>
           <button class="btn primary" data-act="auth-mode" data-m="login" style="justify-content:center">ไปหน้าเข้าสู่ระบบ</button></div>`
@@ -10375,7 +10391,7 @@ async function loadStudentGame(force) {
   stuState.gameLoading = true;
   try { stuState.game = await q(sb.rpc('student_game', { p_student_id: v.student_id, p_code: v.code })); }
   catch (e) { stuState.game = { missing: true }; }
-  stuState.gameLoading = false; try { rankUpCheck(); } catch (e) {} if (isStudentRoute() || isExamTakeRoute()) render();
+  stuState.gameLoading = false; try { rankUpCheck(); } catch (e) {} if (isStudentRoute() || isExamTakeRoute() || ui.route === 'play') render();
 }
 function stuFirst(v) { return v.full_name.replace(/^(เด็กชาย|เด็กหญิง|นางสาว|นาย|นาง|ด\.ช\.|ด\.ญ\.|น\.ส\.)\s*/, ''); }
 function myGameCard(v, g) {
@@ -12434,7 +12450,7 @@ async function rpgLoad(force) {
     R.err = /student_rpg_load|function/i.test(e.message || '') ? 'need-sql' : 'load';
     try { const l = JSON.parse(localStorage.getItem('rpg-' + v.student_id) || 'null'); R.save = rpgMigrate(l?.save); R.gold = l?.gold || 0; } catch (x) { R.save = rpgNew(); }
   }
-  R.loading = false; if (isStudentRoute()) render();
+  R.loading = false; if (isStudentRoute() || ui.route === 'play') render();
 }
 let RPG_SAVE_T = null;
 function rpgSave(now) {
@@ -25973,6 +25989,96 @@ rpgArtOpts = (f => function (L, h = {}) { const o = f.apply(this, arguments);
   Object.entries(N).forEach(([b, [n]]) => { if (RPG_CLASS[b]) RPG_CLASS[b] = [[n, EN[b]]]; if (RPG_ROLE55[b]) RPG_ROLE55[b].r = RPG_ROLE55[b].r.replace(/^[^·]*·/, 'นักเรียนพื้นฐาน ·'); });
   Object.entries(N).forEach(([b]) => { const J = RPG_JOBS[b]; J.d = J.d.replace(/บทบาท: .*$/, 'บทบาท: ' + RPG_ROLE55[b].r); });
 })();
+
+/* play57.js — หน้าเล่นเกมสำหรับบุคคลทั่วไป (#play): สมัครสมาชิก · เข้าสู่ระบบด้วยชื่อผู้ใช้ · เปิดเฉพาะเกม SX Realm
+   ผู้เล่นทั่วไปถูกเก็บเป็นนักเรียนในห้อง "ผู้เล่นทั่วไป (SX Realm)" จึงใช้ระบบเกมเดิมทั้งหมด (phase30.sql)
+   + เหรียญกาชา 🟡 จากภารกิจ: ส่งภารกิจหลัก/ประจำวันสำเร็จ ได้ภารกิจละ 2 เหรียญ (ทั้งนักเรียนและผู้เล่นทั่วไป) */
+const PUB = { tab: 'login', err: '', busy: false };
+const PUB_ERR = {
+  NOT_FOUND: 'ไม่พบชื่อผู้ใช้นี้', WRONG_PASSWORD: 'รหัสผ่านไม่ถูกต้อง', LOGIN_LOCKED: 'ใส่รหัสผิดหลายครั้ง รอสักครู่แล้วลองใหม่',
+  USER_EXISTS: 'ชื่อผู้ใช้นี้มีคนใช้แล้ว ลองชื่ออื่น', BAD_USERNAME: 'ชื่อผู้ใช้ใช้ได้เฉพาะ a-z 0-9 และ _ ยาว 4–20 ตัว',
+  BAD_NAME: 'ชื่อในเกมต้องยาว 1–20 ตัวอักษร', SHORT_PASSWORD: 'รหัสผ่านต้องมีอย่างน้อย 6 ตัว', CLOSED: 'ตอนนี้ปิดรับสมัครชั่วคราว',
+  TOO_MANY: 'มีคนสมัครเยอะมาก รอสักครู่แล้วลองใหม่', MISMATCH: 'รหัสผ่านทั้งสองช่องไม่ตรงกัน', NEED_SQL: 'ระบบยังไม่พร้อม (ผู้ดูแลต้องรัน phase30.sql)',
+};
+function viewPlay() {
+  const v = stuState.verified, theme = document.documentElement.dataset.theme;
+  const bar = `<div class="row pub-bar"><div class="brand" style="padding:0"><div class="brand-mark">${logoSVG()}</div><div><b>SX Realm</b><small style="color:var(--muted)">เกมผจญภัยของห้องเรียนครูปลื้ม</small></div></div><span class="spacer"></span>
+    <button class="btn ghost icon" data-act="theme" aria-label="สลับธีม">${ic(theme === 'dark' ? 'sun' : 'moon')}</button></div>`;
+  if (v?.pub) return `<div class="stu pub">${bar}<div class="pub-wrap">
+      <div class="row pub-me"><div><small class="muted">เข้าสู่ระบบเป็น</small><h2>🎮 ${esc(v.full_name)}</h2><small class="muted">@${esc(v.username || '')}</small></div><span class="spacer"></span><button class="btn" data-act="pub-out">${ic('logout')}ออกจากระบบ</button></div>
+      ${studentGameHTML()}
+    </div><div class="credit stu-credit">${devCreditHTML()}</div></div>`;
+  if (v && !v.pub) return `<div class="stu pub">${bar}<div class="card stu-card pub-card"><h2>คุณเข้าสู่ระบบเป็นนักเรียนอยู่</h2><p class="muted">นักเรียนเล่น SX Realm ได้จากหน้าของนักเรียน แท็บเกม</p><a class="btn primary" href="#student" style="justify-content:center">ไปหน้านักเรียน</a></div></div>`;
+  const t = PUB.tab, err = PUB.err ? `<div class="hint warn">${esc(PUB.err)}</div>` : '';
+  return `<div class="stu pub">${bar}<div class="card stu-card pub-card">
+    <div class="pub-hero"><div class="pub-hero-ic">⚔️</div><h2>เข้าเล่น SX Realm</h2><p class="muted">เกม RPG ฝึกความรู้คอมพิวเตอร์ เล่นฟรีบนมือถือและคอม</p></div>
+    <div class="seg pub-seg"><button class="${t === 'login' ? 'on' : ''}" data-act="pub-tab" data-t="login">เข้าสู่ระบบ</button><button class="${t === 'reg' ? 'on' : ''}" data-act="pub-tab" data-t="reg">สมัครสมาชิก</button></div>
+    ${t === 'login' ? `<form class="stack" data-form="pub-login">
+        <label class="field"><span>👤 ชื่อผู้ใช้</span><input class="input big" name="user" required autocomplete="username" autocapitalize="none" spellcheck="false" placeholder="เช่น hero_2569"></label>
+        <label class="field"><span>🔑 รหัสผ่าน</span><input class="input big" type="password" name="pw" required autocomplete="current-password"></label>
+        ${err}<button class="btn primary big" style="justify-content:center" ${PUB.busy ? 'disabled' : ''}>เข้าเล่นเลย 🚀</button>
+        <p class="small muted" style="text-align:center;margin:0">ยังไม่มีบัญชี? <button type="button" class="linkish" data-act="pub-tab" data-t="reg">สมัครสมาชิกฟรี</button></p></form>`
+    : `<form class="stack" data-form="pub-reg">
+        <label class="field"><span>👤 ชื่อผู้ใช้ (ใช้เข้าสู่ระบบ)</span><input class="input big" name="user" required minlength="4" maxlength="20" pattern="[A-Za-z0-9_]{4,20}" autocomplete="username" autocapitalize="none" spellcheck="false" placeholder="a-z 0-9 _ ยาว 4–20 ตัว"></label>
+        <label class="field"><span>🏷️ ชื่อในเกม</span><input class="input big" name="name" required maxlength="20" placeholder="ชื่อที่คนอื่นเห็นบนหัวตัวละคร"></label>
+        <div class="grid2"><label class="field"><span>🔑 รหัสผ่าน</span><input class="input big" type="password" name="pw" required minlength="6" autocomplete="new-password" placeholder="อย่างน้อย 6 ตัว"></label>
+          <label class="field"><span>🔑 ยืนยันรหัสผ่าน</span><input class="input big" type="password" name="pw2" required minlength="6" autocomplete="new-password"></label></div>
+        <p class="small muted" style="margin:0">ไม่ต้องใช้อีเมล · อย่าใช้ชื่อจริงหรือข้อมูลส่วนตัวเป็นชื่อในเกม · จำรหัสผ่านไว้ให้ดี</p>
+        ${err}<button class="btn primary big" style="justify-content:center" ${PUB.busy ? 'disabled' : ''}>สมัครและเริ่มเล่น ✨</button></form>`}
+    </div>
+    <a href="#dashboard" class="small" style="margin-top:16px">← นักเรียนหรือครู เข้าสู่ระบบที่นี่</a>
+    <div class="credit stu-credit">${devCreditHTML()}</div></div>`;
+}
+function pubSignIn(row, pw) {
+  stuState.verified = { student_id: row.student_id, full_name: row.full_name, classroom_name: row.classroom_name, number: row.number, username: row.username, code: pw, pub: true };
+  try { sessionStorage.setItem('cr-student', JSON.stringify(stuState.verified)); localStorage.setItem('cr-pub-keep', JSON.stringify(stuState.verified)); } catch (e) {}
+  stuState.game = null; PUB.err = ''; render();
+}
+document.addEventListener('submit', async e => {
+  const f = e.target.closest('form[data-form=pub-login],form[data-form=pub-reg]'); if (!f) return;
+  e.preventDefault(); e.stopImmediatePropagation(); if (PUB.busy) return;
+  const fd = new FormData(f), user = String(fd.get('user') || '').trim().toLowerCase(), pw = String(fd.get('pw') || '');
+  PUB.err = ''; PUB.busy = true; render();
+  try {
+    let r;
+    if (f.dataset.form === 'pub-reg') {
+      if (pw !== String(fd.get('pw2') || '')) throw new Error('MISMATCH');
+      r = await q(sb.rpc('public_register', { p_username: user, p_name: String(fd.get('name') || '').trim(), p_password: pw }));
+    } else r = await q(sb.rpc('public_login', { p_username: user, p_password: pw }));
+    if (!r?.ok) throw new Error(r?.error || 'NOT_FOUND');
+    PUB.busy = false; pubSignIn(r, pw); return;
+  } catch (err) { const m = String(err.message || ''); PUB.err = PUB_ERR[m] || (/public_(login|register)|function|schema cache/i.test(m) ? PUB_ERR.NEED_SQL : (m || 'เกิดข้อผิดพลาด ลองใหม่อีกครั้ง')); }
+  PUB.busy = false; render();
+}, true);
+Object.assign(ACT, {
+  'pub-tab': el => { PUB.tab = el.dataset.t; PUB.err = ''; render(); },
+  'pub-out': () => { stuState.verified = null; stuState.game = null; try { sessionStorage.removeItem('cr-student'); localStorage.removeItem('cr-pub-keep'); } catch (e) {} try { R.save = null; R.sid = null; } catch (e) {} PUB.tab = 'login'; render(); },
+});
+// จำผู้เล่นทั่วไปไว้ในเครื่อง (เปิดเว็บใหม่ไม่ต้องล็อกอินซ้ำ)
+if (!stuState.verified) { try { const k = JSON.parse(localStorage.getItem('cr-pub-keep')); if (k?.pub) stuState.verified = k; } catch (e) {} }
+
+/* ---------- เหรียญกาชา 🟡 จากภารกิจ (ภารกิจละ 2) ---------- */
+const QC57 = { busy: false, t: 0, off: 0 };
+function rpgBkkDay57(off = 0) { return new Date(Date.now() + 7 * 3600e3 - off * 864e5).toISOString().slice(0, 10); }
+async function rpgQCoinTick57() {
+  const s = R.save, v = rpgMe?.(); if (!s || R.teacher || !v?.code || !v.student_id || QC57.busy || Date.now() < QC57.off) return;
+  if (!s.qc57) { s.qc57 = { m: s.q?.main || 0, d: rpgToday(), di: (s.daily?.list || []).map((x, i) => x.claimed ? i : -1).filter(i => i >= 0) }; return; }   // เริ่มนับจากตอนนี้ (ไม่ย้อนหลัง)
+  let key = null;
+  if (s.qc57.m < (s.q?.main || 0)) key = 'm:' + s.qc57.m;
+  else if (s.daily?.d) { if (s.qc57.d !== s.daily.d) { s.qc57.d = s.daily.d; s.qc57.di = []; }
+    const i = (s.daily.list || []).findIndex((x, k) => x.claimed && !s.qc57.di.includes(k)); if (i >= 0) key = 'd:' + rpgBkkDay57() + ':' + i; }
+  if (!key) return;
+  QC57.busy = true;
+  try { const r = await q(sb.rpc('student_rpg_qcoin', { p_student_id: v.student_id, p_code: v.code, p_key: key }));
+    if (r?.ok || r?.error === 'BAD_KEY') {
+      if (key[0] === 'm') s.qc57.m++; else s.qc57.di.push(+key.split(':')[2]);
+      if (r?.added) { rpgSay(`🟡 +2 เหรียญกาชาจากภารกิจ (มี ${r.coins})`, 2600); if (stuState.game) stuState.game.coins = r.coins; }
+      try { rpgSave(); } catch (e) {}
+    }
+  } catch (e) { QC57.off = Date.now() + 60000; }   // ยังไม่ได้รัน phase30.sql หรือเน็ตหลุด → ลองใหม่ใน 1 นาที
+  QC57.busy = false;
+}
+setInterval(() => { try { if (R?.save && RS?.raf) rpgQCoinTick57(); } catch (e) {} }, 2500);
 
 /* =====================================================================
    rpg-net.js — หน้าเกมของครู: จัดการตัวละคร (เลือกชั้น → ห้อง) · คำถามในเกม · ตรวจแชท · กิลด์ · โหมดครู
