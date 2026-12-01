@@ -5946,7 +5946,7 @@ if (typeof module !== 'undefined') module.exports = ExamParser;
 </script>
 <script>
 /* โลโก้: ภาพครูปลื้ม (ไฟล์ต้นฉบับ src/logo.svg ฝังตอน build) */
-const APP_VER = '57.5 · 1 ธ.ค. 2569';
+const APP_VER = '57.6 · 1 ธ.ค. 2569';
 let LOGO_N = 0;
 function logoSVG() { const k = 'L' + (++LOGO_N); return `<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 48 48"><defs><linearGradient id="lgb" x1="0" y1="0" x2="1" y2="1"><stop offset="0" stop-color="#3B9BFF"/><stop offset=".5" stop-color="#0A5BE0"/><stop offset="1" stop-color="#062C78"/></linearGradient><linearGradient id="lgs" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#FFFFFF"/><stop offset=".6" stop-color="#FFF4D6"/><stop offset="1" stop-color="#FFD978"/></linearGradient><radialGradient id="lgc" cx=".3" cy=".08" r=".75"><stop offset="0" stop-color="#fff" stop-opacity=".55"/><stop offset=".5" stop-color="#fff" stop-opacity=".08"/><stop offset="1" stop-color="#fff" stop-opacity="0"/></radialGradient></defs><rect width="48" height="48" rx="13" fill="url(#lgb)"/><rect width="48" height="48" rx="13" fill="url(#lgc)"/><rect x=".75" y=".75" width="46.5" height="46.5" rx="12.3" fill="none" stroke="#fff" stroke-opacity=".45" stroke-width="1.2"/><g fill="none" stroke="#04235F" stroke-opacity=".35" stroke-width="5" stroke-linecap="round" stroke-linejoin="round" transform="translate(0 1.2)"><path d="M21.2 17 C19.8 14.6 17.4 13.6 14.8 13.6 C11 13.6 8.6 15.6 8.6 18.5 C8.6 21.8 11.6 22.9 14.9 23.9 C18.6 25 21.6 26.4 21.6 29.8 C21.6 33 18.8 34.6 15.1 34.6 C12 34.6 9.5 33.4 8 31.1"/><path d="M26.6 14 L39.6 34.2 M39.6 14 L26.6 34.2"/></g><g fill="none" stroke="url(#lgs)" stroke-width="5" stroke-linecap="round" stroke-linejoin="round"><path d="M21.2 17 C19.8 14.6 17.4 13.6 14.8 13.6 C11 13.6 8.6 15.6 8.6 18.5 C8.6 21.8 11.6 22.9 14.9 23.9 C18.6 25 21.6 26.4 21.6 29.8 C21.6 33 18.8 34.6 15.1 34.6 C12 34.6 9.5 33.4 8 31.1"/><path d="M26.6 14 L39.6 34.2 M39.6 14 L26.6 34.2"/></g></svg>`.replace('<svg ', '<svg class="logo" aria-hidden="true" ').replace(/\b(lg[bsc])\b/g, '$1' + k); }
 /* =====================================================================
@@ -25527,7 +25527,11 @@ rpgCharAt = (f => function (x, c) {
     x.restore(); }
 })(rpgCharAt);
 // ระหว่างออกท่า: ล็อกการเดิน (ตำแหน่งขยับตามท่าเท่านั้น)
-rpgUpdate = (f => function () { const A = RS.act55, s = R.save; if (!A || !s) return f.apply(this, arguments); const x0 = s.x, y0 = s.y, d0 = s.dir, d80 = s.d8; const r = f.apply(this, arguments); if (RS.act55 && performance.now() < A.t0 + A.dur * .9) { s.x = x0; s.y = y0; s.dir = d0; s.d8 = d80; } return r; })(rpgUpdate);
+rpgUpdate = (f => function () { const A = RS.act55, s = R.save; if (!A || !s) return f.apply(this, arguments);
+  // ผู้เล่นกดเดินอยู่ → ไม่ล็อกตัว (เดินไปใช้สกิลไปได้) · ท่าตีธรรมดาถูกยกเลิกทันที · ท่าสกิลจบเมื่อถึงจังหวะโดนเป้า
+  const manual = (RS.keys && Object.values(RS.keys).some(Boolean)) || (RS.joy && (Math.abs(RS.joy.x || 0) + Math.abs(RS.joy.y || 0) > .2));
+  if (manual) { const now = performance.now(); if ((A.type === 'step' && A.rank <= 1) || now >= A.t0 + A.dur * A.hit + (A.hs || 0)) RS.act55 = null; return f.apply(this, arguments); }
+  const x0 = s.x, y0 = s.y, d0 = s.dir, d80 = s.d8; const r = f.apply(this, arguments); if (RS.act55 && performance.now() < A.t0 + A.dur * .9) { s.x = x0; s.y = y0; s.dir = d0; s.d8 = d80; } return r; })(rpgUpdate);
 // ร่ายสกิล: เริ่มท่า → ดาเมจ/เอฟเฟกต์เกิดตรงจังหวะกระทบ
 rpgFcCast49 = (f => function (i, k, lv, mo, rank) {
   const j = rpgJob(), sg = rpgSig55(k), type = rpgActOf55(k, j, rank), col = sg?.c || rpgSkCol49(k[5], j);
