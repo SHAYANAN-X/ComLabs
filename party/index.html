@@ -173,6 +173,12 @@ body.tugmode #pq{top:auto;bottom:10px;transform:translateX(-50%)}body.tugmode #j
 #mgRes.on{display:block}#mgRes h2{font-size:28px;margin:0 0 4px}#mgRes p{margin:0 0 10px;font-weight:600}
 #mgRes ol{list-style:none;padding:0;margin:0 0 14px;text-align:left;counter-reset:r}#mgRes li{display:flex;justify-content:space-between;padding:7px 12px;border-radius:10px;font-weight:700;counter-increment:r}#mgRes li span::before{content:counter(r) ". ";color:#8FA0D8}#mgRes li.me{background:#FFF4C2}
 #mgRes .btn{width:100%}
+#coopUI{display:none;position:fixed;z-index:5;left:0;right:0;bottom:max(18px,env(safe-area-inset-bottom));padding:0 max(18px,env(safe-area-inset-left));justify-content:space-between;pointer-events:none}
+body.motomode #coopUI{display:flex}body.motomode #joy,body.motomode #knobBase,body.motomode #run,body.motomode #jump{display:none!important}
+.cSide{display:flex;gap:14px;pointer-events:auto}#coopUI button{width:104px;height:104px;border-radius:50%;border:4px solid rgba(255,255,255,.9);font:600 22px Mitr,Kanit,sans-serif;color:#fff;box-shadow:0 6px 0 rgba(0,0,0,.28);touch-action:none;-webkit-user-select:none;user-select:none}
+#cL,#cR{background:#7C6CF0;font-size:34px!important}#cThr{background:#2FCB7A}#cBrk{background:#FF4D6D}#coopUI button.down{transform:translateY(4px);box-shadow:0 2px 0 rgba(0,0,0,.28);filter:brightness(1.1)}
+body[data-role="0"] #cL,body[data-role="0"] #cR,body[data-role="1"] #cThr,body[data-role="1"] #cBrk{visibility:hidden}
+@media (orientation:portrait){#coopUI button{width:86px;height:86px;font-size:18px}}
 #mgQuit{display:none;position:fixed;z-index:6;left:max(12px,env(safe-area-inset-left));top:62px;height:40px;padding:0 16px;border:0;border-radius:14px;background:rgba(26,35,80,.82);color:#fff;font:600 15px Kanit,sans-serif;box-shadow:0 3px 0 rgba(0,0,0,.25);cursor:pointer}#mgQuit.sure{background:#FF4D6D}body.ingame #mgQuit{display:block}body.specmode #mgQuit{display:none}
 body.ingame #toast{top:auto;bottom:130px;font-size:18px}
 body.ingame #hint,body.ingame #tr,body.ingame #enter{display:none!important}
@@ -201,6 +207,7 @@ body.ingame #hint,body.ingame #tr,body.ingame #enter{display:none!important}
 <body>
 <div id="load"><b>ต้นแบบโลกกลาง 3D</b><span>กำลังโหลดฉาก…</span></div>
 <canvas id="c"></canvas>
+<div id="coopUI" aria-label="ปุ่มขับมอไซค์"><div class="cSide"><button id="cL" aria-label="เลี้ยวซ้าย">◀</button><button id="cR" aria-label="เลี้ยวขวา">▶</button></div><div class="cSide"><button id="cBrk" aria-label="เบรก">เบรก</button><button id="cThr" aria-label="เร่ง">เร่ง</button></div></div>
 <button id="mgQuit" type="button" aria-label="ออกจากเกม">ออกจากเกม</button>
 <div class="hud" id="tl"><span class="pill" id="me">ผู้เล่น</span><span class="pill netp off" id="netPill">กำลังเชื่อมต่อ…</span><span class="pill" id="coin"><svg width="18" height="18" viewBox="0 0 16 16" aria-hidden="true"><circle cx="8" cy="8" r="7" fill="#F2A900" stroke="#8A5A00" stroke-width="1.4"/><rect x="6.5" y="4" width="3" height="8" rx="1" fill="#FFE27A"/></svg><span id="coinN">0</span></span></div>
 <div class="hud pill" id="hint">เดินเข้าประตูวาร์ปเพื่อหาคู่เล่น · ร้านแต่งตัวอยู่ทางขวาของลาน</div>
@@ -1185,7 +1192,7 @@ function mgEnd() { const M = MG; M.ph = 'result'; const rank = M.players.slice()
   const want = 4 + (meP.cq || 0) + (place === 1 && M.players.length > 1 ? 15 : 0), gain = payOnce(want, meP.pts); $('coinN').textContent = coins; drawBoard();
   $('mgRes').innerHTML = `<h2>${M.players.length === 1 ? 'จบเกม!' : place === 1 ? 'คุณได้ที่ 1!' : `คุณได้ที่ ${place}`}</h2><p>ตอบถูก ${meP.ok}/${M.qs.length} ข้อ · ได้ ${gain} เหรียญ และ ${meP.pts} คะแนน</p>${gain < want ? '<p style="color:#B5541B">วันนี้รับเหรียญจากมินิเกมครบโควตาแล้ว · คะแนนยังนับตามปกติ</p>' : ''}<ol>${rank.map(p => `<li${p.me ? ' class="me"' : ''}><span>${p.name}${p.me ? ' (คุณ)' : ''}</span><b>${p.pts}</b></li>`).join('')}</ol><div class="drow"><button class="btn w" id="mgSel">เลือกเกมอื่น</button><button class="btn" id="mgBack" style="background:#2FCB7A;color:#06381D">เล่นเกมนี้ต่อ</button></div>`;
   $('mgRes').classList.add('on'); $('mg').classList.remove('on'); $('mgBack').onclick = () => mgExit(); $('mgSel').onclick = () => mgExit(true); M.t = 12; }
-function mgExit(toSel) { if (!MG || MG.exiting) return; MG.exiting = 1; document.body.classList.remove('lightmode'); $('dead').classList.remove('on'); $('spec').classList.remove('on'); document.body.classList.remove('specmode'); $('flash').style.opacity = 1; netMatchEnd(); setTimeout(() => { MG.players.forEach(p => { if (!p.me && !p.net) scene.remove(p.av); }); (MG.pads || []).forEach(d => scene.remove(d)); MG = null; $('mg').classList.remove('on', 'race', 'tug', 'lg', 'lr', 'cb'); [bridgeW, lightW, tugW, ...Object.values(W3)].forEach(w => w.visible = false); me.visible = true; pqHide(); document.body.classList.remove('tugmode'); me.userData.body.rotation.x = 0; me.rotation.z = 0; $('tugHud').classList.remove('on'); delete document.body.dataset.light; $('vote').classList.remove('on'); arena.visible = false; course.visible = false; document.body.classList.remove('ingame'); $('mgRes').classList.remove('on'); $('toast').style.background = '';
+function mgExit(toSel) { if (!MG || MG.exiting) return; MG.exiting = 1; document.body.classList.remove('lightmode'); $('dead').classList.remove('on'); $('spec').classList.remove('on'); document.body.classList.remove('specmode'); $('flash').style.opacity = 1; netMatchEnd(); setTimeout(() => { MG.players.forEach(p => { if (!p.me && !p.net) scene.remove(p.av); }); (MG.pads || []).forEach(d => scene.remove(d)); MG = null; $('mg').classList.remove('on', 'race', 'tug', 'lg', 'lr', 'cb'); [bridgeW, lightW, tugW, ...Object.values(W3)].forEach(w => w.visible = false); me.visible = true; document.body.classList.remove('coopmode', 'motomode'); delete document.body.dataset.role; if (me.userData.meTag) me.userData.meTag.visible = true; me.rotation.set(0, me.rotation.y, 0); pqHide(); document.body.classList.remove('tugmode'); me.userData.body.rotation.x = 0; me.rotation.z = 0; $('tugHud').classList.remove('on'); delete document.body.dataset.light; $('vote').classList.remove('on'); arena.visible = false; course.visible = false; document.body.classList.remove('ingame'); $('mgRes').classList.remove('on'); $('toast').style.background = '';
   me.position.set((Math.random() - .5) * 10, 0, 5 + Math.random() * 3); Object.assign(me.userData, { y: 0, vy: 0, fall: 0 }); yaw = 0; pitch = .38; $('flash').style.opacity = 0; if (Q) { qp.classList.remove('on'); Q = null; } me.visible = true; playSong(CUR_GAME); if (toSel === true) openGsel(); else toast('กลับมาที่สนาม ' + GINFO[CUR_GAME].n); }, 400); }
 function mgTick(dt) { if (MG.ph === 'intro') { const sc = Math.ceil(MG.t); if (sc !== MG.lastBeep && sc > 0 && sc <= 3) { MG.lastBeep = sc; sfx('beep'); } } else if (MG.lastBeep && MG.ph !== 'vote' && MG.ph !== 'voted') { MG.lastBeep = 0; sfx('start'); } if (MG.ph === 'vote') return voteTick(dt); if (MG.ph === 'voted') { MG.t -= dt; if (MG.t <= 0) voteDone(); return; } if (MG.type !== 'tug' && MG.type !== 'light' && MG.ph !== 'result') deathCheck(); if (MG.tick) { if (MG.ph === 'result') { MG.t -= dt; if (MG.t <= 0) mgExit(); return; } return MG.tick(dt); } if (MG.type === 'race') return raceTick(dt); const M = MG; M.t -= dt;
   if (M.ph === 'ask') { $('mgBar').style.width = Math.max(0, M.t / M.T * 100) + '%'; $('mgSec').textContent = Math.ceil(Math.max(0, M.t)); { const sc = Math.ceil(Math.max(0, M.t * 2)) / 2; if (sc !== M.bsec) { M.bsec = sc; const q0 = M.qs[M.r]; drawBoard2(`${M.lv} · ${q0.topic} · ข้อ ${M.r + 1}/${M.qs.length} · คะแนน ${M.players[0].pts}`, q0.q, Math.ceil(sc), M.t / M.T); } } { const P0 = M.players[0], k = onTile(me.position); if (k !== P0.lastTile) { P0.lastTile = k; P0.enterRem = Math.max(0, M.t); } }
@@ -1781,8 +1788,141 @@ function meteorTick(dt) { const M = MG; M.t -= dt;
 function meteorEnd() { const M = MG, rank = w3Rank(p => p.pts); pqHide(); meteorIsle(MT_R0); rank.forEach(p => { if (!p.dead) p.pts += 100; }); const P = M.players[0]; me.visible = true;
   showResult(rank, p => p.dead ? 'คลื่น ' + (p.row || 1) : 'รอด!', `ตอบถูก ${P.ok} ข้อ · เหลือหัวใจ ${Math.max(0, M.hp)}`, 6 + (P.cq || 0)); }
 
+// ================= เกมคู่หู 2 คน (เกมพิเศษ) =================
+// 1) มอไซค์คู่หู: คนที่ 1 เร่ง/เบรก คนที่ 2 เลี้ยว · ขับผ่านประตูคำตอบที่ถูก
+// 2) ยกกล่องคู่หู: สองคนช่วยกันแบกกล่องข้ามสะพาน ไปส่งลงถังคำตอบที่ถูก
+const COOP = new Set(['moto', 'carry']);
+const CI = { thr: 0, brk: 0, l: 0, r: 0 }; // ปุ่มบนจอ
+function coopInput() { const k = keys; let thr = (CI.thr || k.KeyW || k.ArrowUp ? 1 : 0) - (CI.brk || k.KeyS || k.ArrowDown ? 1 : 0), st = (CI.r || k.KeyD || k.ArrowRight ? 1 : 0) - (CI.l || k.KeyA || k.ArrowLeft ? 1 : 0);
+  if (Math.abs(joy.x) > .15) st = Math.max(-1, Math.min(1, st + joy.x)); if (Math.abs(joy.y) > .3 && !thr) thr = joy.y < 0 ? 1 : -1; return { thr, st }; }
+[['cThr', 'thr'], ['cBrk', 'brk'], ['cL', 'l'], ['cR', 'r']].forEach(([id, k]) => { const b = $(id); if (!b) return; const on = e => { e.preventDefault(); CI[k] = 1; b.classList.add('down'); }, off = () => { CI[k] = 0; b.classList.remove('down'); };
+  b.addEventListener('pointerdown', on); b.addEventListener('pointerup', off); b.addEventListener('pointercancel', off); b.addEventListener('pointerleave', off); });
+function coopRoles() { const M = MG, ids = M.ids || [NET.id]; M.roleOf = id => ids.indexOf(id); const mine = ids.indexOf(NET.id); M.myRole = mine < 0 ? 0 : mine; M.partner = M.players.find(p => p.net && !p.gone); }
+
+// ---------- 1) มอไซค์คู่หู ----------
+const MOX = -600, MOZ = 0, MO_W = 11;
+const MO_PTS = (() => { const P = []; let x = 0, z = 0, h = Math.PI; for (let i = 0; i < 240; i++) { P.push([x, z]); const bend = Math.sin(i * .045) * .055 + Math.sin(i * .013 + 1) * .03; h += bend; x += Math.sin(h) * 7; z += Math.cos(h) * 7; } return P; })();
+const MO_LEN = (MO_PTS.length - 1) * 7, MO_GATES = Array.from({ length: 12 }, (_, i) => 18 + i * 18);
+function moNear(x, z, i0) { let best = i0 || 0, bd = 1e9; const a = Math.max(0, (i0 || 0) - 8), b = Math.min(MO_PTS.length - 1, (i0 || 0) + 14); for (let i = a; i <= b; i++) { const d = (MO_PTS[i][0] - x) ** 2 + (MO_PTS[i][1] - z) ** 2; if (d < bd) { bd = d; best = i; } } return [best, Math.sqrt(bd)]; }
+function moHead(i) { const a = MO_PTS[Math.max(0, i - 1)], b = MO_PTS[Math.min(MO_PTS.length - 1, i + 1)]; return Math.atan2(b[0] - a[0], b[1] - a[1]); }
+function startMoto(m) { const W = w3('moto', MOX, MOZ);
+  arenaStart('moto', m, W, { camDist: 9, pitch: .28, spawn: g => [MO_PTS[2][0] + (g ? 1 : -1) * .1, MO_PTS[2][1]], intro: 'คนแรกกดเร่ง/เบรก คนที่สองเลี้ยว ขับผ่านช่องคำตอบที่ถูก!',
+    pre: () => { MG.sharedCh = 0; document.body.classList.add('coopmode', 'motomode'); MG.localPos = 1; setRun(false); }, frozen: () => true,
+    ground: null, build: motoBuild, hud: motoHud, tick: motoTick, extra: { bk: { x: MO_PTS[2][0], z: MO_PTS[2][1], h: moHead(2), v: 0, st: 0, i: 2, lean: 0, pen: 0 }, gi: 0, pts: 0, ok: 0, inThr: 0, inSt: 0, sendT: 0 } });
+  MG.camAt = () => new T.Vector3(MOX + MG.bk.x, 1.2, MOZ + MG.bk.z); }
+function makeBike() { const g = new T.Group(), body = Mc('#E8323C'), dark = Mc('#1D1F26'), chrome = Mc('#D5DAE5');
+  const wheel = z => { const w = new T.Group(); w.position.set(0, .55, z); g.add(w); const t = new T.Mesh(new T.TorusGeometry(.45, .14, 10, 24), dark); t.rotation.y = Math.PI / 2; w.add(t); const hub = new T.Mesh(new T.CylinderGeometry(.16, .16, .22, 12), chrome); hub.rotation.z = Math.PI / 2; w.add(hub); for (let i = 0; i < 6; i++) { const s = new T.Mesh(new T.BoxGeometry(.04, .8, .04), chrome); s.rotation.x = i / 6 * Math.PI; w.add(s); } return w; };
+  const fw = wheel(1.05), rw = wheel(-1.05);
+  const tank = new T.Mesh(new T.BoxGeometry(.55, .45, 1.2), body); tank.position.set(0, 1.15, .15); g.add(tank); const seat = new T.Mesh(new T.BoxGeometry(.5, .16, 1.3), dark); seat.position.set(0, 1.32, -.55); g.add(seat);
+  const fork = new T.Mesh(new T.CylinderGeometry(.06, .06, 1.1, 8), chrome); fork.position.set(0, 1.0, .95); fork.rotation.x = -.35; g.add(fork); const bar = new T.Mesh(new T.CylinderGeometry(.04, .04, 1.1, 8), dark); bar.rotation.z = Math.PI / 2; bar.position.set(0, 1.55, .75); g.add(bar);
+  const lamp = new T.Mesh(new T.SphereGeometry(.16, 12, 10), new T.MeshBasicMaterial({ color: '#FFF4C2' })); lamp.position.set(0, 1.3, 1.18); g.add(lamp); const ex = new T.Mesh(new T.CylinderGeometry(.08, .1, 1.1, 10), chrome); ex.rotation.x = Math.PI / 2; ex.position.set(.32, .7, -.9); g.add(ex);
+  const tail = new T.Mesh(new T.BoxGeometry(.4, .1, .2), new T.MeshBasicMaterial({ color: '#FF3D3D' })); tail.position.set(0, 1.2, -1.25); g.add(tail); g.userData = { fw, rw, bar }; g.traverse && 0; return g; }
+function motoBuild(seed) { const W = W3.moto, M = MG, R = mulberry(seed); w3Clear(W); coopRoles();
+  const grassT = tex(128, 128, g => { g.fillStyle = '#7CC95A'; g.fillRect(0, 0, 128, 128); for (let i = 0; i < 400; i++) { g.fillStyle = ['#6DBA4C', '#8BD568', '#5FA843'][i % 3]; g.fillRect(Math.random() * 128, Math.random() * 128, 2, 4); } }); grassT.wrapS = grassT.wrapT = T.RepeatWrapping; if (grassT.repeat) grassT.repeat.set(60, 60);
+  const gr = new T.Mesh(new T.PlaneGeometry(1400, 1400), new T.MeshLambertMaterial({ map: grassT })); gr.rotation.x = -Math.PI / 2; gr.position.set(MO_PTS[120][0], -.05, MO_PTS[120][1]); W.add(gr);
+  const roadM = Mc('#3A3D4A'), lineM = Mc('#FFFFFF'), curbA = Mc('#E8323C'), curbB = Mc('#FFFFFF');
+  for (let i = 0; i < MO_PTS.length - 1; i++) { const [x0, z0] = MO_PTS[i], [x1, z1] = MO_PTS[i + 1], h = Math.atan2(x1 - x0, z1 - z0), cx = (x0 + x1) / 2, cz = (z0 + z1) / 2;
+    const seg = new T.Mesh(new T.BoxGeometry(MO_W, .1, 7.6), roadM); seg.position.set(cx, 0, cz); seg.rotation.y = h; seg.receiveShadow = true; W.add(seg);
+    if (i % 2 === 0) { const ln = new T.Mesh(new T.BoxGeometry(.25, .12, 3), lineM); ln.position.set(cx, .01, cz); ln.rotation.y = h; W.add(ln); }
+    [-1, 1].forEach(sd => { const c = new T.Mesh(new T.BoxGeometry(.7, .18, 7.2), i % 2 ? curbA : curbB); c.position.set(cx + Math.cos(h) * sd * (MO_W / 2 + .3), .03, cz - Math.sin(h) * sd * (MO_W / 2 + .3)); c.rotation.y = h; W.add(c); });
+    if (i % 3 === 0) [-1, 1].forEach(sd => { const d = MO_W / 2 + 4 + R() * 10, tx = cx + Math.cos(h) * sd * d, tz = cz - Math.sin(h) * sd * d; const tr = new T.Group(); tr.position.set(tx, 0, tz); W.add(tr); const k = R(); add3(tr, new T.CylinderGeometry(.25, .35, 2.2, 7), Mc('#8A5A3A'), 0, 1.1, 0); if (k < .5) { add3(tr, new T.ConeGeometry(1.6, 3.4, 9), Mc('#2F8F45'), 0, 3.6, 0); add3(tr, new T.ConeGeometry(1.2, 2.6, 9), Mc('#3FA34D'), 0, 4.9, 0); } else add3(tr, new T.SphereGeometry(1.7, 12, 10), Mc(['#4CB85A', '#FF9EC7', '#FFC14D'][(k * 3) | 0]), 0, 3.4, 0); });
+    if (i % 9 === 4) [-1, 1].forEach(sd => { const px = cx + Math.cos(h) * sd * (MO_W / 2 + 1.6), pz = cz - Math.sin(h) * sd * (MO_W / 2 + 1.6); add3(W, new T.CylinderGeometry(.1, .12, 5, 8), Mc('#8E97AB'), px, 2.5, pz); add3(W, new T.SphereGeometry(.3, 10, 8), gl3('#FFF4C2', .9), px, 5.1, pz); }); }
+  // ภูเขาไกล ๆ และเมฆ
+  for (let i = 0; i < 16; i++) { const a = i / 16 * 6.28, r = 420; add3(W, new T.ConeGeometry(60 + (i % 4) * 15, 90 + (i % 3) * 40, 7), Mc(i % 2 ? '#7FA8C9' : '#93B8D6'), MO_PTS[120][0] + Math.cos(a) * r, 30, MO_PTS[120][1] + Math.sin(a) * r); }
+  // ประตูคำตอบ: ซ้าย-ขวา
+  M.gates = MO_GATES.map((pi, gi) => { const q = M.qs[gi % M.qs.length], wrong = q.ch.filter((c, i) => i !== q.ans)[Math.floor(R() * 3)], side = R() < .5 ? 0 : 1, [x, z] = MO_PTS[pi], h = moHead(pi), gg = new T.Group(); gg.position.set(x, 0, z); gg.rotation.y = h; W.add(gg);
+    [-1, 0, 1].forEach(k => add3(gg, new T.BoxGeometry(.5, 5.2, .5), Mc('#1A2350'), k * (MO_W / 2), 2.6, 0)); add3(gg, new T.BoxGeometry(MO_W + .5, .5, .6), Mc('#1A2350'), 0, 5.2, 0);
+    const labels = side ? [wrong, q.ch[q.ans]] : [q.ch[q.ans], wrong]; [0, 1].forEach(s2 => { const c = document.createElement('canvas'); c.width = 256; c.height = 200; const t = new T.CanvasTexture(c), g = c.getContext('2d'); g.fillStyle = s2 ? 'rgba(61,123,255,.9)' : 'rgba(255,77,141,.9)'; g.fillRect(0, 0, 256, 200); g.fillStyle = '#fff'; fitText(g, labels[s2], 128, 100, 236, 46); t.needsUpdate = true;
+      const pl = new T.Mesh(new T.PlaneGeometry(MO_W / 2 - .6, 3.4), new T.MeshBasicMaterial({ map: t, transparent: true, opacity: .92, side: T.DoubleSide })); pl.position.set((s2 ? 1 : -1) * MO_W / 4 * -1, 2.6, 0); pl.rotation.y = Math.PI; gg.add(pl); });
+    return { pi, q, good: side, g: gg, done: 0 }; });
+  const fin = new T.Group(); fin.position.set(...[MO_PTS[MO_PTS.length - 3][0], 0, MO_PTS[MO_PTS.length - 3][1]]); fin.rotation.y = moHead(MO_PTS.length - 3); W.add(fin); [-1, 1].forEach(k => add3(fin, new T.BoxGeometry(.8, 7, .8), Mc('#FFD23D'), k * (MO_W / 2 + .4), 3.5, 0)); const fl = label(['เส้นชัย'], { w: 8, bg: 'rgba(47,203,122,.95)', ink: '#06381D' }); fl.position.y = 7.4; fin.add(fl);
+  const st = label(['เริ่ม!'], { w: 5, bg: 'rgba(255,77,141,.95)' }); st.position.set(MO_PTS[6][0], 6, MO_PTS[6][1]); W.add(st);
+  M.bike = makeBike(); W.add(M.bike); motoSeat(); document.body.dataset.role = !M.partner ? 'both' : String(M.myRole); }
+function motoSeat() { const M = MG, B = M.bike, b = M.bk; if (me.userData.meTag) me.userData.meTag.visible = false; B.position.set(b.x, 0, b.z); B.rotation.set(0, b.h, -b.lean); B.userData.bar.rotation.y = b.st * .5;
+  const rpos = (back, p) => { const off = back ? -.75 : .1, A = p.av; A.position.set(MOX + b.x + Math.sin(b.h) * off, 1.0, MOZ + b.z + Math.cos(b.h) * off); A.rotation.set(0, b.h, -b.lean); A.userData.y = 1; A.userData.vy = 0; const U = A.userData; if (U.legs) { U.legs[0].rotation.x = -1.2; U.legs[1].rotation.x = -1.2; } if (U.arms) U.arms.forEach(r => { r.rotation.x = back ? -.6 : -1.3; }); };
+  M.players.forEach(p => { if (p.gone) return; const role = M.roleOf(p.me ? NET.id : p.id); rpos(role === 1, p); });
+  if (B.userData.fw) { B.userData.fw.rotation.x += b.v * .016 * 2; B.userData.rw.rotation.x = B.userData.fw.rotation.x; } }
+function motoHud() { const M = MG, g = M.gates && M.gates[M.gi], role = M.players.length < 2 || !M.partner ? 'ทั้งเร่งและเลี้ยว' : M.myRole === 0 ? 'คุณคุมคันเร่ง/เบรก' : 'คุณคุมการเลี้ยว';
+  $('mgTop').textContent = M.ph === 'intro' ? `${M.m.name} · มอไซค์คู่หู · ${role}` : `${M.lv} · ประตู ${Math.min(M.gi + 1, MO_GATES.length)}/${MO_GATES.length} · ถูก ${M.ok} · ${Math.round(M.bk.v * 3.6)} กม./ชม. · ${role}`;
+  $('mgQ').textContent = M.ph === 'intro' ? 'ขับให้ผ่านช่องที่เป็นคำตอบถูก ผิดแล้วรถเสียหลัก!' : M.fin ? 'ถึงเส้นชัยแล้ว!' : g ? g.q.q : 'ไปให้ถึงเส้นชัย!'; }
+function motoSim(dt, thr, st) { const M = MG, b = M.bk; const [i, off] = moNear(b.x, b.z, b.i); b.i = i; const offroad = off > MO_W / 2 + .2;
+  if (b.pen > 0) { b.pen -= dt; thr = Math.min(thr, 0); st += Math.sin(M.el * 20) * .6; }
+  b.v += (thr > 0 ? thr * 9 : thr * 18) * dt; b.v -= b.v * (offroad ? 1.2 : .18) * dt; b.v = Math.max(0, Math.min(offroad ? 9 : 30 + (M.boost > 0 ? 8 : 0), b.v)); if (M.boost > 0) M.boost -= dt;
+  b.st += (st - b.st) * Math.min(1, dt * 8); b.h -= b.st * dt * Math.min(1.6, .25 + b.v * .09); b.lean += ((b.st * Math.min(1, b.v / 15) * .45) - b.lean) * Math.min(1, dt * 6);
+  b.x += Math.sin(b.h) * b.v * dt; b.z += Math.cos(b.h) * b.v * dt;
+  // ประตูคำตอบ
+  const G = M.gates[M.gi]; if (G && b.i >= G.pi) { const h = moHead(G.pi), [gx, gz] = MO_PTS[G.pi], lat = (b.x - gx) * Math.cos(h) - (b.z - gz) * Math.sin(h), side = lat > 0 ? 0 : 1, ok = side === G.good; motoGate(M.gi, ok); if (M.mid) netAll({ t: 'mgate', mid: M.mid, gi: M.gi, ok }, true); }
+  if (!M.fin && b.i >= MO_PTS.length - 4) { M.fin = M.el; if (M.mid) netAll({ t: 'mfin', mid: M.mid, el: M.el }, true); motoFin(); } }
+function motoGate(gi, ok) { const M = MG; if (M.gates[gi].done) return; M.gates[gi].done = 1; M.gi = gi + 1; const q = M.gates[gi].q; qRecord(q, ok); const P = M.players[0];
+  if (ok) { M.ok++; P.ok = M.ok; P.pts += 60; P.cq = (P.cq || 0) + 3; M.boost = 2.5; sfx('power'); toast('ถูกต้อง! บูสต์! · ' + q.ex); $('toast').style.background = '#2FCB7A'; } else { M.bk.pen = 1.6; sfx('wrong'); toast(`ผิด! รถเสียหลัก · คำตอบคือ "${q.ch[q.ans]}"`); $('toast').style.background = '#FF9A62'; } motoHud(); }
+function motoFin() { const M = MG, P = M.players[0]; M.fin = M.fin || M.el; P.fin = M.fin; P.pts += Math.max(50, Math.round(300 - M.fin)); sfx('win'); toast(`ถึงเส้นชัย! เวลา ${M.fin.toFixed(1)} วินาที`); $('toast').style.background = '#2FCB7A'; M.done = 1; M.endIn = 3; }
+function motoTick(dt) { const M = MG; M.t -= dt;
+  if (M.ph === 'intro') { motoSeat(); return w3Intro(dt, 240); }
+  M.el += dt; w3Timer(); const inp = coopInput(), host = netIsHost(), solo = !M.partner || M.partner.gone;
+  M.sendT -= dt; if (M.mid && M.sendT <= 0) { M.sendT = 1 / 15; if (host) netAll({ t: 'bk', mid: M.mid, b: M.bk, gi: M.gi }, false); else netAll({ t: 'min', mid: M.mid, thr: inp.thr, st: inp.st }, false); }
+  if (host) { const thr = solo || M.myRole === 0 ? inp.thr : M.inThr, st = solo || M.myRole === 1 ? inp.st : M.inSt; if (!M.fin) motoSim(dt, thr, st); else { M.bk.v *= Math.max(0, 1 - dt * 2); } }
+  else if (M.rb) { const b = M.bk, r = M.rb, k = Math.min(1, dt * 10); b.x += (r.x - b.x) * k; b.z += (r.z - b.z) * k; let dh = r.h - b.h; dh = Math.atan2(Math.sin(dh), Math.cos(dh)); b.h += dh * k; b.v = r.v; b.st = r.st; b.lean = r.lean; b.i = r.i; b.pen = r.pen; }
+  motoSeat(); yaw = M.bk.h + Math.PI; pitch = .28;
+  if (M.el % .25 < dt) { motoHud(); document.body.dataset.role = solo ? 'both' : String(M.myRole); }
+  if (M.done) { M.endIn -= dt; if (M.endIn <= 0) motoEnd(); } else if (M.t <= 0) motoEnd(); }
+function motoEnd() { const M = MG, P = M.players[0]; pqHide(); if (!P.fin) P.pts += M.gi * 10; M.players.forEach(p => { if (p.net) { p.pts = P.pts; p.ok = P.ok; p.fin = P.fin; } });
+  showResult(M.players.slice(), p => p.fin ? p.fin.toFixed(1) + ' วิ' : 'ไม่ถึงเส้นชัย', `ทีมตอบถูก ${M.ok}/${MO_GATES.length} ประตู${M.fin ? ` · เวลา ${M.fin.toFixed(1)} วินาที` : ''}`, 6 + (P.cq || 0), M.fin ? 'ทีมถึงเส้นชัย!' : 'หมดเวลา!'); }
+
+// ---------- 2) ยกกล่องคู่หู ----------
+const CAX = 0, CAZ = 900, CA_ROUNDS = 8;
+const CA_RECT = [[-9, 12, 9, 4], [-2.5, 4, 2.5, -8], [-2.5, -8, 12, -12.5], [7.5, -12.5, 12, -24], [-12, -20, 12, -24.5], [-12, -24.5, -7.5, -34], [-16, -34, 16, -46]]; // x0,z0,x1,z1 พื้นที่เดินได้
+const CA_BINS = [-11, -4, 3.5, 11];
+function carryGround(x, z) { for (const [x0, z0, x1, z1] of CA_RECT) if (x >= Math.min(x0, x1) - .3 && x <= Math.max(x0, x1) + .3 && z <= Math.max(z0, z1) + .3 && z >= Math.min(z0, z1) - .3) return 0; return null; }
+function startCarry(m) { const W = w3('carry', CAX, CAZ);
+  arenaStart('carry', m, W, { camDist: 15, pitch: .62, spawn: g => [g ? 2 : -2, 8], intro: 'ช่วยกันแบกกล่องข้ามสะพาน ไปส่งลงถังคำตอบที่ถูก! ห้ามห่างกันเกินไป ไม่งั้นกล่องหล่น',
+    pre: () => { MG.sharedCh = 1; document.body.classList.add('coopmode', 'lightmode'); $('mg').classList.add('cb'); setRun(false); MG.noRun = 1; },
+    clamp: p => { const M = MG; if (M.partner && !M.partner.gone && M.partner.av.visible) { const q = M.partner.av.position, dx = p.x - q.x, dz = p.z - q.z, d = Math.hypot(dx, dz); if (d > 4.4) { p.x = q.x + dx / d * 4.4; p.z = q.z + dz / d * 4.4; } } },
+    ground: (x, z) => carryGround(x - CAX, z - CAZ), build: carryBuild, hud: carryHud, tick: carryTick, extra: { r: -1, rt: 0, ok: 0, cph: 'wait', ct: 1 } }); }
+function carryBuild(seed) { const W = W3.carry, M = MG; w3Clear(W); coopRoles();
+  const plank = Mc('#C8955A'), plank2 = Mc('#B07E48'), rail = Mc('#8A5A3A');
+  CA_RECT.forEach(([x0, z0, x1, z1], i) => { const w = Math.abs(x1 - x0), d = Math.abs(z1 - z0), cx = (x0 + x1) / 2, cz = (z0 + z1) / 2, big = i === 0 || i === CA_RECT.length - 1;
+    const m = add3(W, new T.BoxGeometry(w, .5, d), big ? Mc(i ? '#E3ECFF' : '#FFE9C7') : plank, cx, -.25, cz); if (!big) { for (let k = 0; k < Math.max(w, d) / 1.2; k++) { const s = add3(W, new T.BoxGeometry(w > d ? .08 : w, .02, w > d ? d : .08), plank2, w > d ? Math.min(x0, x1) + k * 1.2 : cx, .01, w > d ? cz : Math.max(z0, z1) - k * 1.2); s.castShadow = false; } }
+    rockUnder(W, cx, cz, w, d); });
+  seaPlane(W, 260, 260, -16);
+  // โกดัง: ลังไม้ สายพาน รถบรรทุก
+  for (let i = 0; i < 10; i++) add3(W, new T.BoxGeometry(1.3, 1.3, 1.3), Mc(i % 2 ? '#C8955A' : '#D9A86A'), -8 + (i % 5) * 1.4, .65 + Math.floor(i / 5) * 1.3, 11);
+  const belt = add3(W, new T.BoxGeometry(6, .6, 1.6), Mc('#2A2D3A'), 5, .3, 10.5); for (let i = 0; i < 6; i++) add3(W, new T.CylinderGeometry(.25, .25, 1.7, 10), Mc('#8E97AB'), 2.5 + i, .55, 10.5).rotation.x = Math.PI / 2;
+  const truck = new T.Group(); truck.position.set(0, 0, -44); W.add(truck); add3(truck, new T.BoxGeometry(10, 4, 3.4), Mc('#3D7BFF'), 0, 2.4, -1); add3(truck, new T.BoxGeometry(3, 3, 3.2), Mc('#FFD23D'), 6.4, 1.9, -1); [-3.5, 3.5, 6.4].forEach(x => [-2.6, .6].forEach(z => add3(truck, new T.CylinderGeometry(.7, .7, .5, 16), Mc('#1D1F26'), x, .7, z - 1).rotation.x = Math.PI / 2));
+  const tl = label(['ส่งของ ห้องเรียนครูปลื้ม'], { w: 7, bg: 'rgba(26,35,80,.9)' }); tl.position.set(0, 5.4, -42.6); truck.parent.add(tl);
+  // ถังคำตอบ 4 ใบ
+  M.bins = CA_BINS.map((x, i) => { const g = new T.Group(); g.position.set(x, 0, -40); W.add(g); add3(g, new T.CylinderGeometry(2.4, 2.1, 2.2, 24, 1, true), new T.MeshLambertMaterial({ color: TC4[i][1], side: T.DoubleSide }), 0, 1.1, 0); add3(g, new T.TorusGeometry(2.4, .14, 8, 32), Mc('#FFFFFF'), 0, 2.2, 0).rotation.x = Math.PI / 2;
+    const lb = label([TC4[i][0], ''], { w: 3.6, bg: 'rgba(26,35,80,.9)', sub: '#FFD23D' }); lb.position.y = 4.2; g.add(lb); return { g, lb, x }; });
+  // กล่อง
+  M.box = new T.Group(); W.add(M.box); const bx2 = add3(M.box, new T.BoxGeometry(1, 1.1, 1.1), Mc('#C8955A'), 0, 0, 0); add3(M.box, new T.BoxGeometry(1.02, .2, 1.12), Mc('#E8D2A8'), 0, 0, 0); M.boxLab = label(['?'], { tag: 1, w: 2.2, stroke: '#1A2350' }); M.boxLab.position.y = 1.2; M.box.add(M.boxLab); M.boxMesh = bx2;
+  [-1, 1].forEach(s => { const r = add3(W, new T.BoxGeometry(.12, .9, 12), rail, s * 2.6, .45, -2); r.castShadow = false; }); }
+function carryHud() { const M = MG, q = M.qs[M.r], role = M.partner && !M.partner.gone ? 'แบกคู่กับ ' + M.partner.name : 'แบกคนเดียว';
+  $('mgTop').textContent = M.ph === 'intro' || M.r < 0 ? `${M.m.name} · ยกกล่องคู่หู · ${role}` : `${M.lv} · กล่อง ${M.r + 1}/${CA_ROUNDS} · ส่งถูก ${M.ok} · ${role}`;
+  $('mgQ').textContent = q && M.r >= 0 ? q.q : 'เตรียมตัว…'; $('mgCh').innerHTML = q && M.r >= 0 ? q.ch.map((c, i) => `<span class="ch" style="--c:${TC4[i][1]}"><b>${TC4[i][0]}</b>${esc(c)}</span>`).join('') : ''; }
+function carryNext() { const M = MG; M.r++; if (M.r >= CA_ROUNDS) { M.done = 1; M.endIn = 2; return; } const q = M.qs[M.r]; M.rt = 50; M.bins.forEach((b, i) => b.lb.userData.redraw([TC4[i][0], q.ch[i]])); M.boxLab.userData.redraw([`กล่อง ${M.r + 1}`]); M.dropped = 0; sfx('ding'); carryHud(); }
+function carryHome() { const M = MG, g = M.players[0].g || 0; me.position.set(CAX + (g ? 2 : -2), 0, CAZ + 8); Object.assign(me.userData, { y: 0, vy: 0, onG: 1 }); }
+function carryResult(r, bin) { const M = MG; if (r !== M.r) return; const q = M.qs[r], ok = bin === q.ans, P = M.players[0]; qRecord(q, ok);
+  if (ok) { M.ok++; P.ok = M.ok; P.pts += 80; P.cq = (P.cq || 0) + 4; sfx('correct'); toast('ส่งถูกถัง! ' + q.ex); $('toast').style.background = '#2FCB7A'; for (let i = 0; i < 6; i++) puff(CAX + CA_BINS[bin], 2, CAZ - 40, 1); }
+  else if (bin >= 0) { sfx('wrong'); toast(`ผิดถัง! คำตอบคือ ${TC4[q.ans][0]} ${q.ch[q.ans]}`); $('toast').style.background = '#FF9A62'; } else { sfx('wrong'); toast('หมดเวลา! ไปกล่องต่อไป'); $('toast').style.background = '#FF9A62'; }
+  carryHome(); carryNext(); }
+function carryTick(dt) { const M = MG; M.t -= dt;
+  if (M.ph === 'intro') return w3Intro(dt, 999, () => carryNext());
+  M.el += dt; coopRoles(); const host = netIsHost(); M.rt -= dt; $('mgSec').textContent = Math.ceil(Math.max(0, M.rt)); $('mgBar').style.width = Math.max(0, M.rt / 50 * 100) + '%';
+  // กล่องอยู่ตรงกลางระหว่างสองคน (เล่นคนเดียวกล่องอยู่หน้าตัว)
+  const a = me.position, pr = M.partner && !M.partner.gone && M.partner.av.visible ? M.partner.av.position : null; let bxp, h;
+  if (pr) { bxp = new T.Vector3((a.x + pr.x) / 2, Math.max(a.y, pr.y) + 1.9, (a.z + pr.z) / 2); h = Math.atan2(pr.x - a.x, pr.z - a.z); M.box.scale.set(1, 1, Math.max(1, Math.hypot(pr.x - a.x, pr.z - a.z) - .6)); }
+  else { bxp = new T.Vector3(a.x + Math.sin(me.rotation.y) * 1.2, a.y + 1.6, a.z + Math.cos(me.rotation.y) * 1.2); h = me.rotation.y; M.box.scale.set(1, 1, 1); }
+  M.box.position.set(bxp.x - CAX, bxp.y, bxp.z - CAZ); M.box.rotation.y = h; [me, pr && M.partner.av].forEach(A => { if (A && A.userData.arms) A.userData.arms.forEach(r => { r.rotation.x = -1.4; }); });
+  // ส่งลงถัง (หัวห้องตัดสิน)
+  if (host && M.r >= 0 && M.r < CA_ROUNDS && !M.sentR) { const lz = bxp.z - CAZ; if (lz < -37) { const bin = CA_BINS.findIndex(x => Math.abs(bxp.x - CAX - x) < 2.4); if (bin >= 0) { M.sentR = 1; if (M.mid) netAll({ t: 'cdl', mid: M.mid, r: M.r, bin }, true); carryResult(M.r, bin); setTimeout(() => { if (MG) MG.sentR = 0; }, 300); } } }
+  if (host && M.r >= 0 && M.r < CA_ROUNDS && M.rt <= 0 && !M.sentR) { M.sentR = 1; if (M.mid) netAll({ t: 'cdl', mid: M.mid, r: M.r, bin: -1 }, true); carryResult(M.r, -1); setTimeout(() => { if (MG) MG.sentR = 0; }, 300); }
+  // ตกน้ำ: กลับจุดเริ่ม
+  if (me.userData.y < -8) { carryHome(); sfx('whoosh'); toast('ตกน้ำ! กลับไปเริ่มใหม่ กล่องยังอยู่'); $('toast').style.background = '#FF9A62'; }
+  w3Done(dt, carryEnd, () => M.r >= CA_ROUNDS); }
+function carryEnd() { const M = MG, P = M.players[0]; M.players.forEach(p => { if (p.net) { p.pts = P.pts; p.ok = P.ok; } });
+  showResult(M.players.slice(), p => `ส่งถูก ${M.ok}`, `ทีมส่งกล่องถูก ${M.ok}/${CA_ROUNDS} กล่อง`, 6 + (P.cq || 0), M.ok >= CA_ROUNDS / 2 ? 'ทีมเยี่ยมมาก!' : 'จบเกม!'); }
+
 // ---------- สุ่มเกมแบบวนให้ครบทุกเกม ----------
-const GAMES = { quiz: m => startMG(m), race: m => startRace(m), bridge: startBridge, light: startLight, tug: startTug, tower: startTower, lava: startLava, color: startColor, floor: startFloor, meteor: startMeteor };
+const GAMES = { moto: startMoto, carry: startCarry, quiz: m => startMG(m), race: m => startRace(m), bridge: startBridge, light: startLight, tug: startTug, tower: startTower, lava: startLava, color: startColor, floor: startFloor, meteor: startMeteor };
 function startGame(m, net) { NETM = net || null; sfx('portal'); playSong(CUR_GAME, true); GAMES[CUR_GAME](m); netMatchBegin(); }
 
 // ---------- ตกแล้วตกรอบ: ไม่ได้เล่นต่อ ----------
@@ -1962,6 +2102,8 @@ function sfx(n) { if (!SND.ctx || !SND.on || !SFX[n]) return; try { SFX[n](); } 
 const SCALE = { maj: [0, 2, 4, 5, 7, 9, 11], min: [0, 2, 3, 5, 7, 8, 10], dor: [0, 2, 3, 5, 7, 9, 10], mix: [0, 2, 4, 5, 7, 9, 10], hm: [0, 2, 3, 5, 7, 8, 11], pen: [0, 2, 4, 7, 9, 12, 14] };
 const _ = null;
 const SONGS = {
+  moto:   { bpm: 150, key: 64, sc: 'mix', ch: [[0, 'M'], [10, 'M'], [5, 'M'], [7, 'M']], A: [0, 0, 4, _, 7, _, 4, 2, 0, _, 2, 4, 5, _, 4, _], B: [7, 7, 9, _, 10, 9, 7, _, 5, 4, 2, _, 4, _, 0, _], wave: 'sawtooth', arp: 'pulse', bass: 'octave', drum: 'break' },
+  carry:  { bpm: 112, key: 60, sc: 'maj', ch: [[0, 'M'], [5, 'M'], [7, 'M'], [0, 'M']], A: [0, _, 2, _, 4, 4, 2, _, 5, _, 4, _, 2, _, 0, _], B: [4, _, 5, _, 7, 7, 5, _, 4, _, 2, 4, 0, _, _, _], wave: 'triangle', arp: 'up', bass: 'walk', drum: 'march', bell: 1 },
   menu:   { bpm: 98,  key: 60, sc: 'maj', ch: [[0, 'M'], [9, 'm'], [5, 'M'], [7, 'M']], A: [4, _, 2, _, 4, 5, 4, _, 2, _, 0, _, 1, 2, _, _], B: [7, _, 6, 4, 5, _, 4, 2, 4, _, 2, 1, 0, _, _, _], wave: 'triangle', arp: 'up', bass: 'root', drum: 'pop', bell: 1 },
   bridge: { bpm: 84,  key: 57, sc: 'hm',  ch: [[0, 'm'], [8, 'M'], [3, 'M'], [7, 'M']], A: [7, _, _, 6, 4, _, 2, _, 4, _, 6, _, 4, 2, _, _], B: [9, _, 8, 7, _, 6, 7, _, 4, _, _, 3, 4, _, _, _], wave: 'sine', arp: 'updown', bass: 'octave', drum: 'half', pad: 1, bell: 1 },
   light:  { bpm: 122, key: 62, sc: 'mix', ch: [[0, 'M'], [10, 'M'], [5, 'M'], [0, 'M']], A: [0, 2, 4, _, 4, _, 2, 4, 5, _, 4, _, 2, _, 0, _], B: [4, 4, 6, _, 7, _, 6, 4, 2, _, 4, _, 5, 4, 2, _], wave: 'square', arp: 'pulse', bass: 'syncop', drum: 'four' },
@@ -2094,7 +2236,7 @@ function netTick(dt) {
     const show = MG ? !!(pl && !pl.dead && !pl.gone && MG.mid && p.mid === MG.mid) : !p.mid && !!p.tgt && p.tgt.g === CUR_GAME;
     a.visible = show && !!p.tgt && p.tgt.v !== 0;
     if (!a.visible) { p.placed = 0; continue; }
-    if (MG && MG.type === 'tug') continue; // ชักเย่อ: ตำแหน่งตามเชือกในเครื่องเราเอง
+    if (MG && (MG.type === 'tug' || MG.localPos)) continue; // ชักเย่อ/มอไซค์: ตำแหน่งคำนวณในเครื่องเราเอง
     const T0 = p.tgt, k = Math.min(1, dt * 12);
     if (!p.placed || Math.hypot(T0.x - a.position.x, T0.z - a.position.z) > 8) { a.position.set(T0.x, T0.y, T0.z); a.rotation.y = T0.r; p.placed = 1; }
     else { a.position.x += (T0.x - a.position.x) * k; a.position.y += (T0.y - a.position.y) * k; a.position.z += (T0.z - a.position.z) * k; let dr = T0.r - a.rotation.y; dr = Math.atan2(Math.sin(dr), Math.cos(dr)); a.rotation.y += dr * Math.min(1, dt * 10); }
@@ -2125,7 +2267,12 @@ function netGame(p, d) { const M = MG, pl = M.players.find(x => x.net === p); if
     case 'lv': if (M.ph === 'vote') voteApply(d.k, d.qs, d.seed); break;
     case 'light': if (M.type === 'light' && !netIsHost()) lightSet(d.st); break;
     case 'pull': if (M.type === 'tug' && ['voted', 'intro', 'run'].includes(M.ph)) tugPull(d.team, tugAmt(d.team), pl.name); break;
-    case 'tugwin': if (M.type === 'tug' && ['intro', 'run'].includes(M.ph)) tugWin(d.win); break; }
+    case 'tugwin': if (M.type === 'tug' && ['intro', 'run'].includes(M.ph)) tugWin(d.win); break;
+    case 'bk': if (M.type === 'moto' && !netIsHost()) { M.rb = d.b; } break;
+    case 'min': if (M.type === 'moto') { M.inThr = d.thr; M.inSt = d.st; } break;
+    case 'mgate': if (M.type === 'moto' && !netIsHost() && M.gates) motoGate(d.gi, d.ok); break;
+    case 'mfin': if (M.type === 'moto' && !M.fin) { M.fin = d.el; motoFin(); } break;
+    case 'cdl': if (M.type === 'carry' && !netIsHost()) carryResult(d.r, d.bin); break; }
 }
 function matchPlayers() { const ids = NETM ? NETM.ids : [NET.id], ps = [];
   ids.forEach((id, g) => { if (id === NET.id) ps.unshift({ av: me, name: ME.name, me: 1, pts: 0, ok: 0, g }); else { const p = NET.peers.get(id); if (!p || !p.av) return; ps.push({ av: p.av, name: p.name, net: p, id, pts: 0, ok: 0, g }); } });
@@ -2250,6 +2397,8 @@ const THEMES = {
 };
 const propTheme = (base, over, prop) => ({ ...THEMES[base], ...over, build(g) { return prop(g); } });
 Object.assign(THEMES, {
+  moto: propTheme('race', { plaza: '#FFE9C7' }, g => { const b = makeBike(); b.position.set(0, 0, -13); b.rotation.y = .6; g.add(b); const sg = label(['มอไซค์คู่หู', 'คนหนึ่งเร่ง อีกคนเลี้ยว'], { w: 4.6, bg: 'rgba(255,106,31,.92)' }); sg.position.set(0, 4.6, -13); g.add(sg); return (dt, t) => { b.rotation.y = .6 + Math.sin(t * .5) * .3; }; }),
+  carry: propTheme('tug', { plaza: '#FFE9C7' }, g => { for (let i = 0; i < 8; i++) addTo(g, new T.BoxGeometry(1.2, 1.2, 1.2), Mc(i % 2 ? '#C8955A' : '#D9A86A'), -3 + (i % 4) * 1.3, .6 + Math.floor(i / 4) * 1.2, -14); const sg = label(['ยกกล่องคู่หู', 'แบกด้วยกันห้ามห่าง'], { w: 4.6, bg: 'rgba(200,149,90,.95)' }); sg.position.set(0, 4.6, -13); g.add(sg); return () => {}; }),
   tower: propTheme('bridge', { plaza: '#D9CCFF' }, g => { const ps = []; for (let i = 0; i < 9; i++) { const a = i * .8, m = addTo(g, new T.BoxGeometry(2.2, .4, 2.2), Mc(RAIN[i % 7]), Math.cos(a) * 3.2, .4 + i * 1.3, -13 + Math.sin(a) * 3.2); m.userData.o = i; ps.push(m); } addTo(g, new T.CylinderGeometry(1, 1.2, 13, 12), Mc('#4B3FA0'), 0, 6.5, -13); const sg = label(['ซ้อมปีน', 'กระโดดขึ้นแท่นรอบเสา'], { w: 4.2, bg: 'rgba(181,92,255,.92)' }); sg.position.set(0, 14.5, -13); g.add(sg); return (dt, t) => ps.forEach(p => p.rotation.y = Math.sin(t + p.userData.o) * .2); }),
   lava: propTheme('light', { sk: ['#2B1238', '#7A2E4A', '#FF9A62', '#5A2A3A'], sky: '#FFB38A', hill: ['#5A3A4A', '#6E4A5A'], plaza: '#F2D2C4', ground: 'dusk' }, g => { const pool = addTo(g, new T.CylinderGeometry(5, 5, .3, 32), gl3('#FF5A1F', .9), 0, .1, -13); const sg = label(['ระวังลาวา!', 'ลาวาจริงอยู่ในเกม'], { w: 4.2, bg: 'rgba(255,90,31,.92)' }); sg.position.set(0, 4.6, -13); g.add(sg); return (dt, t) => { pool.material.emissiveIntensity = .7 + Math.sin(t * 3) * .2; }; }),
   color: propTheme('quiz', { plaza: '#4A4F8A' }, g => { const ts = []; for (let i = 0; i < 16; i++) { const m = addTo(g, new T.BoxGeometry(2.3, .2, 2.3), gl3(TC4[i % 4][1], .4), (i % 4 - 1.5) * 2.5, .12, -15 + Math.floor(i / 4) * 2.5); ts.push(m); } return (dt, t) => { const k = Math.floor(t * 1.5); ts.forEach((m, i) => m.material.color.set(TC4[(i + k) % 4][1])); }; }),
@@ -2267,6 +2416,8 @@ const GINFO = {
   tug: { n: 'ชักเย่อ', d: 'ตอบถูกทีมเราดึงเชือก ทีมที่โดนดึงตกเหว', p: '2–8 คน · ทีม', c: '#FF4D8D' },
   quiz: { n: 'ยืนให้ถูกช่อง', d: 'วิ่งไปยืนช่องคำตอบที่ถูก ช่องผิดถล่ม ตกรอบทันที', p: '1–8 คน', c: '#2FCB7A' },
   race: { n: 'วิ่งผ่านประตูคำตอบ', d: 'วิ่งเข้าประตูที่ถูก 10 ประตู กระโดดข้ามช่อง ตกเหวคือตกรอบ', p: '1–8 คน', c: '#3D7BFF' },
+  moto: { n: 'มอไซค์คู่หู', d: 'เกมพิเศษ 2 คน คนหนึ่งเร่ง อีกคนเลี้ยว ขับผ่านช่องคำตอบที่ถูกถึงเส้นชัย', p: 'คู่หู 2 คน', c: '#FF6A1F' },
+  carry: { n: 'ยกกล่องคู่หู', d: 'เกมพิเศษ 2 คน ช่วยกันแบกกล่องข้ามสะพาน ส่งลงถังคำตอบที่ถูก', p: 'คู่หู 2 คน', c: '#C8955A' },
   tower: { n: 'ปีนหอคอย', d: 'กระโดดขึ้นแท่น 72 ขั้นถึงยอด ตอบถูกที่เช็กพอยต์เพื่อเซฟจุดเกิด', p: '1–8 คน', c: '#B55CFF' },
   lava: { n: 'ลาวาขึ้น', d: 'ลาวาไหลขึ้นเร็วขึ้นเรื่อย ๆ ปีน 40 แท่นหนีให้รอด ตอบถูกกระโดดสูง', p: '1–8 คน', c: '#FF6A1F' },
   color: { n: 'บล็อกสี', d: 'ยืนบนสีของคำตอบที่ถูก สีอื่นหายไป 15 รอบ เร็วขึ้นทุกรอบ', p: '1–8 คน', c: '#FFC21A' },
@@ -2277,6 +2428,8 @@ const GART = {
   light: '<rect width="160" height="90" fill="#EED9A8"/><rect y="0" width="160" height="30" fill="#8FD3FF"/><rect x="62" y="10" width="36" height="28" rx="4" fill="#5FC3E4"/><rect x="66" y="14" width="28" height="18" rx="3" fill="#10163A"/><circle cx="74" cy="23" r="4" fill="#FF4D6D"/><circle cx="86" cy="23" r="4" fill="#FF4D6D"/><rect x="66" y="38" width="28" height="26" rx="4" fill="#5FC3E4"/><rect x="128" y="18" width="16" height="40" rx="5" fill="#1A2350"/><circle cx="136" cy="28" r="5" fill="#FF4D6D"/><circle cx="136" cy="44" r="5" fill="#2FCB7A" opacity=".35"/><g fill="#F2C9A0"><circle cx="30" cy="70" r="5"/><circle cx="52" cy="76" r="5"/><circle cx="112" cy="74" r="5"/></g>',
   tug: '<rect width="160" height="90" fill="#7C6CF0"/><rect x="0" y="52" width="66" height="12" fill="#FFE3EE"/><rect x="94" y="52" width="66" height="12" fill="#E3ECFF"/><line x1="10" y1="44" x2="150" y2="44" stroke="#A8763E" stroke-width="3"/><rect x="78" y="38" width="4" height="12" fill="#FF4D6D"/><g fill="#FF4D8D"><circle cx="20" cy="40" r="5"/><circle cx="34" cy="40" r="5"/><circle cx="48" cy="40" r="5"/></g><g fill="#3D7BFF"><circle cx="112" cy="40" r="5"/><circle cx="126" cy="40" r="5"/><circle cx="140" cy="40" r="5"/></g>',
   quiz: '<rect width="160" height="90" fill="#7C6CF0"/><g font-family="Kanit" font-weight="800" font-size="16" fill="#fff" text-anchor="middle"><rect x="38" y="8" width="40" height="34" rx="4" fill="#FF4D6D"/><text x="58" y="31">ก</text><rect x="82" y="8" width="40" height="34" rx="4" fill="#3D7BFF"/><text x="102" y="31">ข</text><rect x="38" y="46" width="40" height="34" rx="4" fill="#FFC21A"/><text x="58" y="69">ค</text><rect x="82" y="46" width="40" height="34" rx="4" fill="#2FCB7A" opacity=".35"/><text x="102" y="69">ง</text></g>',
+  moto: '<rect width="160" height="90" fill="#8FD3FF"/><path d="M40 90 70 40h20l30 50z" fill="#3A3D4A"/><circle cx="68" cy="62" r="7" fill="#1D1F26"/><circle cx="92" cy="62" r="7" fill="#1D1F26"/><rect x="66" y="50" width="28" height="8" rx="3" fill="#E8323C"/>',
+  carry: '<rect width="160" height="90" fill="#7EC8F5"/><rect x="40" y="58" width="80" height="10" fill="#C8955A"/><circle cx="56" cy="34" r="6" fill="#F2C9A0"/><circle cx="104" cy="34" r="6" fill="#F2C9A0"/><rect x="66" y="30" width="28" height="18" fill="#C8955A" stroke="#8A5A3A" stroke-width="2"/>',
   tower: '<rect width="160" height="90" fill="#2A1F6B"/><rect x="72" y="0" width="16" height="90" fill="#4B3FA0"/>' + [0, 1, 2, 3, 4, 5, 6].map(i => `<rect x="${i % 2 ? 92 : 44}" y="${78 - i * 12}" width="24" height="6" rx="2" fill="${['#FF4D6D', '#FF9A62', '#FFD23D', '#2FCB7A', '#3DC9F5', '#3D7BFF', '#B55CFF'][i]}"/>`).join('') + '<rect x="58" y="2" width="44" height="7" rx="2" fill="#2FCB7A"/>',
   lava: '<rect width="160" height="90" fill="#3B2F55"/><rect x="20" y="58" width="30" height="6" fill="#FF9A62"/><rect x="62" y="40" width="30" height="6" fill="#FFD23D"/><rect x="104" y="22" width="30" height="6" fill="#2FCB7A"/><circle cx="118" cy="16" r="5" fill="#F2C9A0"/><path d="M0 72 Q20 64 40 72 T80 72 T120 72 T160 72V90H0z" fill="#FF5A1F"/><path d="M0 78 Q20 72 40 78 T80 78 T120 78 T160 78V90H0z" fill="#FFB800"/>',
   color: '<rect width="160" height="90" fill="#1D1A4A"/>' + Array.from({ length: 24 }, (_, i) => `<rect x="${32 + (i % 6) * 16}" y="${10 + Math.floor(i / 6) * 18}" width="15" height="17" rx="2" fill="${['#FF4D6D', '#3D7BFF', '#FFC21A', '#2FCB7A'][(i * 7 + (i >> 2)) % 4]}"/>`).join(''),
@@ -2288,10 +2441,10 @@ const plazaSign = label(['', ''], { w: 9, bg: 'rgba(26,35,80,.88)', sub: '#FFD23
 // ---------- ภาพตัวอย่างเกม: ถ่ายจากฉากจริงในเกม ----------
 const GPREV = {};
 const PVCAM = { quiz: [[0, 16, -238], [0, 1, -262]], race: [[300, 9, 14], [300, 0, -30]], bridge: [[-300, 9, 13], [-300, -1, -26]], light: [[0, 12, 600], [0, 3, 545]], tug: [[300, 9, -282], [300, 1, -300]],
-  tower: [[-272, 36, -272], [-300, 26, -300]], lava: [[-287, 30, 314], [-300, 9, 298]], color: [[300, 22, 327], [300, 0, 300]], floor: [[0, 14, -571], [0, -5, -600]], meteor: [[600, 28, 44], [600, 0, 0]] };
+  moto: [[-600 + MO_PTS[2][0] - 6, 6, MO_PTS[2][1] + 14], [-600 + MO_PTS[8][0], 1, MO_PTS[8][1]]], carry: [[0, 20, 922], [0, 0, 890]], tower: [[-272, 36, -272], [-300, 26, -300]], lava: [[-287, 30, 314], [-300, 9, 298]], color: [[300, 22, 327], [300, 0, 300]], floor: [[0, 14, -571], [0, -5, -600]], meteor: [[600, 28, 44], [600, 0, 0]] };
 function gPreviews() { if (gPreviews.done || MG) return; gPreviews.done = 1; try {
-    const B = { tower: [TWX, TWZ, s => towerBuild(s)], lava: [LVX, LVZ, s => lavaBuild(s)], color: [CBX, CBZ, () => colorBuild()], floor: [FFX, FFZ, () => floorBuild()], meteor: [MTX, MTZ, s => meteorBuild(s)] };
-    Object.entries(B).forEach(([k, [x, z, f]]) => { const W = w3(k, x, z); if (!W.userData.decor && DECO[k]) DECO[k](); MG = { seed: 4242, el: 30, players: [], type: k, mtR: MT_R0, open: 0 }; try { f(4242); } catch (e) { console.warn('preview build', k, e); } MG = null; });
+    const B = { moto: [MOX, MOZ, s => motoBuild(s)], carry: [CAX, CAZ, s => carryBuild(s)], tower: [TWX, TWZ, s => towerBuild(s)], lava: [LVX, LVZ, s => lavaBuild(s)], color: [CBX, CBZ, () => colorBuild()], floor: [FFX, FFZ, () => floorBuild()], meteor: [MTX, MTZ, s => meteorBuild(s)] };
+    Object.entries(B).forEach(([k, [x, z, f]]) => { const W = w3(k, x, z); if (!W.userData.decor && DECO[k]) DECO[k](); MG = { seed: 4242, el: 30, players: [], type: k, mtR: MT_R0, open: 0, qs: pickQsRaw('m3', 30), ids: [NET.id], bk: { x: MO_PTS[2][0], z: MO_PTS[2][1], h: moHead(2), v: 0, st: 0, i: 2, lean: 0 } }; try { f(4242); } catch (e) { console.warn('preview build', k, e); } MG = null; });
     const worlds = { quiz: arena, race: course, bridge: bridgeW, light: lightW, tug: tugW, ...W3 }, all = Object.values(worlds), hv = hills.visible;
     renderer.setSize(480, 300, false); cam.aspect = 1.6; cam.fov = 50; cam.updateProjectionMatrix(); hills.visible = clouds.visible = false; me.visible = false;
     Object.keys(GINFO).forEach(k => { const w = worlds[k], P = PVCAM[k]; if (!w || !P) return; all.forEach(x => x.visible = x === w); applyTheme(k); hubProps[k] && (hubProps[k].visible = false);
@@ -2303,7 +2456,7 @@ function gPreviews() { if (gPreviews.done || MG) return; gPreviews.done = 1; try
 function drawGsel() { $('gCoins').textContent = coins; $('gCards').innerHTML = Object.entries(GINFO).map(([k, g]) => `<button class="gcard${k === CUR_GAME ? ' cur' : ''}" data-g="${k}" style="--c:${g.c}">${GPREV[k] ? `<img class="gimg" src="${GPREV[k]}" alt="">` : `<svg viewBox="0 0 160 90" preserveAspectRatio="xMidYMid slice" aria-hidden="true">${GART[k]}</svg>`}<b>${g.n}</b><span class="gd">${g.d}</span><i class="gcnt" data-cnt="${k}" hidden></i><span class="gfoot"><i>${g.p}</i><em>เข้าสนาม</em></span></button>`).join(''); }
 function openGsel() { setTimeout(() => frDraw(), 0); playSong('menu'); drawGsel(); $('gsel').classList.add('on'); document.body.classList.add('gsel'); }
 function setPlaza(k) { playSong(k); netJoin(k); CUR_GAME = k; if (typeof FR !== 'undefined') rosterTrack(); save('proto3d-game', k); applyTheme(k); BOARD_GAME = k; BOARD_NAME = GINFO[k].n; drawBoard(); plazaSign.userData.redraw([GINFO[k].n, 'เดินเข้าวาร์ปเพื่อหาผู้เล่น']);
-  MODES.forEach(m => { m.g.visible = !(k === 'tug' && m.max < 2); }); MODES.forEach(m => m.sign.userData.redraw([m.name, k === 'tug' && m.max < 2 ? 'ต้องมี 2 คนขึ้นไป' : `${GINFO[k].n} · ${m.max} คน`])); $('gName').textContent = GINFO[k].n; }
+  const cp = typeof COOP !== 'undefined' && COOP.has(k); MODES.forEach(m => { m.g.visible = !(k === 'tug' && m.max < 2) && !(cp && m.max > 2); }); MODES.forEach(m => m.sign.userData.redraw([cp && m.max === 2 ? 'คู่หู 2 คน' : m.name, k === 'tug' && m.max < 2 ? 'ต้องมี 2 คนขึ้นไป' : cp ? (m.max === 1 ? 'เล่นคนเดียว คุมทุกอย่างเอง' : 'ช่วยกันเล่นเป็นคู่') : `${GINFO[k].n} · ${m.max} คน`])); $('gName').textContent = GINFO[k].n; }
 $('gCards').addEventListener('click', e => { const b = e.target.closest('[data-g]'); if (!b) return; $('flash').style.opacity = 1; setTimeout(() => { setPlaza(b.dataset.g); $('gsel').classList.remove('on'); document.body.classList.remove('gsel'); me.position.set(0, 0, 6); yaw = 0; $('flash').style.opacity = 0; toast(`เข้าสนาม ${GINFO[b.dataset.g].n} แล้ว · เดินเข้าวาร์ปเพื่อเริ่ม`); $('toast').style.background = ''; }, 350); });
 $('gameBtn').addEventListener('click', () => { sfx('back'); openGsel(); }); $('gShop').addEventListener('click', openShop);
 setPlaza(CUR_GAME);
