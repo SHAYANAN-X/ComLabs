@@ -5403,6 +5403,16 @@ img.ii.jic{border-radius:22%}
 .pub-seg button{flex:1;border:0;background:transparent;padding:10px;border-radius:10px;font:inherit;font-weight:700;color:var(--muted);cursor:pointer}
 .pub-seg button.on{background:var(--card,#fff);color:var(--ink);box-shadow:0 2px 8px -4px rgba(0,0,0,.3)}
 
+.party-card{display:grid;grid-template-columns:minmax(140px,240px) 1fr;gap:22px;align-items:center;padding:22px}
+.party-art{position:relative;aspect-ratio:1;border-radius:28px;background:linear-gradient(160deg,#7FD3FF,#3D7BFF 60%,#2A4FD6);overflow:hidden;display:grid;place-items:center}
+.party-art b{font-size:72px;filter:drop-shadow(0 6px 0 rgba(0,0,0,.18));position:relative}
+.party-art i{position:absolute;border-radius:50%;background:#FFD23D;width:38%;height:38%;left:-8%;bottom:-10%}
+.party-art i:nth-child(2){background:#FF4D8D;left:auto;right:-10%;top:-8%;bottom:auto;width:44%;height:44%}
+.party-art i:nth-child(3){background:#2BD46B;width:22%;height:22%;left:62%;bottom:8%}
+.party-tx h2{margin:0 0 6px;font-size:26px}.party-tx p{margin:0 0 10px;line-height:1.6}
+.party-me{font-size:16px}.party-go{display:inline-flex;justify-content:center;min-width:220px;margin:4px 0 8px;font-size:18px}
+@media (max-width:640px){.party-card{grid-template-columns:1fr;text-align:center}.party-art{max-width:180px;margin:0 auto}.party-go{width:100%}}
+
 </style>
 </head>
 <body>
@@ -6204,7 +6214,7 @@ const NAV = [
   { group: 'การสอน', key: 'teach', icon: 'inbox' },
   { id: 'assignments', label: 'งานและตรวจงาน', short: 'งาน', icon: 'inbox' },
   { id: 'calendar', label: 'ปฏิทินงานและสอบ', short: 'ปฏิทิน', icon: 'calendar' },
-  { id: 'games', label: 'เกม SX Realm', short: 'เกม', icon: 'game' },
+  { id: 'games', label: 'เกมโลกกลาง', short: 'เกม', icon: 'game' },
   { id: 'exams', label: 'ข้อสอบ', short: 'ข้อสอบ', icon: 'quiz' },
   { id: 'qbank', label: 'คลังข้อสอบ', short: 'คลังข้อสอบ', icon: 'bank' },
   { id: 'attendance', label: 'เช็คชื่อ', short: 'เช็คชื่อ', icon: 'attend' },
@@ -6228,7 +6238,7 @@ function navItems() {
   const items = NAV.filter(n => n.group || (n.admin ? ME.admin() : routeAllowed(n.id)));
   return items.filter((n, i) => !n.group || (items[i + 1] && !items[i + 1].group));
 }
-const TITLES = { games: 'เกม SX Realm', calendar: 'ปฏิทินงานและสอบ', chat: 'ข้อความจากนักเรียน', ranking: 'Ranking', dashboard: 'แดชบอร์ด', subjects: 'วิชา', classes: 'ห้องเรียนและรายชื่อ', assignments: 'งานและตรวจงาน', grade: 'ตรวจงาน', examedit: 'แก้ไขข้อสอบ', examres: 'ผลสอบ', gradebook: 'ตารางคะแนน', exams: 'ข้อสอบ', settings: 'ตั้งค่า', users: 'ผู้ใช้และสิทธิ์', attendance: 'เช็คชื่อ', attsess: 'เช็คชื่อ', reports: 'รายงานและสำรองข้อมูล', risk: 'ติดตามนักเรียน', qbank: 'คลังข้อสอบ', announce: 'ประกาศ', works: 'แกลเลอรีผลงาน' };
+const TITLES = { games: 'เกมโลกกลาง', calendar: 'ปฏิทินงานและสอบ', chat: 'ข้อความจากนักเรียน', ranking: 'Ranking', dashboard: 'แดชบอร์ด', subjects: 'วิชา', classes: 'ห้องเรียนและรายชื่อ', assignments: 'งานและตรวจงาน', grade: 'ตรวจงาน', examedit: 'แก้ไขข้อสอบ', examres: 'ผลสอบ', gradebook: 'ตารางคะแนน', exams: 'ข้อสอบ', settings: 'ตั้งค่า', users: 'ผู้ใช้และสิทธิ์', attendance: 'เช็คชื่อ', attsess: 'เช็คชื่อ', reports: 'รายงานและสำรองข้อมูล', risk: 'ติดตามนักเรียน', qbank: 'คลังข้อสอบ', announce: 'ประกาศ', works: 'แกลเลอรีผลงาน' };
 
 function navSecToggle(el) {
   const k = el.dataset.k, sec = el.closest('.nav-sec'), st = navOpenState();
@@ -6364,7 +6374,7 @@ function viewLogin() {
           <h2 class="rp-h">เข้าใช้งานในฐานะ</h2>
           <a href="#student" class="role-card rc-stu"><span class="rc-ic">🎒</span><span class="rc-tx"><b>นักเรียน</b><small>ส่งงาน · ดูคะแนน · ทำข้อสอบ · Ranking</small></span><i class="rc-go" aria-hidden="true"></i></a>
           <button class="role-card rc-tch" data-act="auth-mode" data-m="login"><span class="rc-ic">👩‍🏫</span><span class="rc-tx"><b>ครูผู้สอน</b><small>เข้าสู่ระบบด้วยอีเมล · ตรวจงาน · จัดการคะแนน</small></span><i class="rc-go" aria-hidden="true"></i></button>
-          <a href="#play" class="role-card rc-play"><span class="rc-ic">🎮</span><span class="rc-tx"><b>บุคคลทั่วไป</b><small>สมัครสมาชิกฟรี · เล่นเกม SX Realm</small></span><i class="rc-go" aria-hidden="true"></i></a>
+          <a href="#play" class="role-card rc-play"><span class="rc-ic">🎮</span><span class="rc-tx"><b>บุคคลทั่วไป</b><small>สมัครสมาชิกฟรี · เล่นเกมโลกกลาง</small></span><i class="rc-go" aria-hidden="true"></i></a>
         </div>`
         : ui.authMode === 'sent' ? `<div class="signup-done"><div style="font-size:44px">📬</div><b>สมัครเรียบร้อย!</b><p class="muted small">ส่งคำขอของ <b>${esc(ui.signupEmail)}</b> ถึงผู้ดูแลแล้ว รอผู้ดูแลกดอนุมัติ แล้วกลับมาเข้าสู่ระบบด้วยอีเมลและรหัสผ่านที่สมัครไว้</p>
           <button class="btn primary" data-act="auth-mode" data-m="login" style="justify-content:center">ไปหน้าเข้าสู่ระบบ</button></div>`
@@ -7765,7 +7775,7 @@ function stuTabBadges(groups) {
 }
 function stuTabsHTML(groups) {
   const cur = stuState.tab || 'work', b = stuTabBadges(groups);
-  const T = [['work', '📝', 'งาน', b.work], ['exam', '🧪', 'ข้อสอบ', b.exam], ['cal', '📅', 'ปฏิทิน', b.cal], ['game', '🎮', 'ผจญภัย', 0], ['score', '📊', 'คะแนน', b.score], ['rank', '🏆', 'Ranking', b.quest], ['shop', '🛒', 'ร้านค้า', b.shop], ['gallery', '🌟', 'ผลงาน', 0]];
+  const T = [['work', '📝', 'งาน', b.work], ['exam', '🧪', 'ข้อสอบ', b.exam], ['cal', '📅', 'ปฏิทิน', b.cal], ['game', '🎮', 'เกม', 0], ['score', '📊', 'คะแนน', b.score], ['rank', '🏆', 'Ranking', b.quest], ['shop', '🛒', 'ร้านค้า', b.shop], ['gallery', '🌟', 'ผลงาน', 0]];
   return `<nav class="stu-tabs2" role="tablist" aria-label="เมนูนักเรียน">${T.map(([k, e, l, n]) => `
     <button class="st2 ${cur === k ? 'on' : ''}" role="tab" aria-selected="${cur === k}" data-act="stu-tab" data-t="${k}">
       <span class="st2-ic">${e}${n ? `<i class="st2-badge" aria-label="${n} รายการใหม่">${n > 99 ? '99+' : n}</i>` : ''}${k === 'rank' && b.rankPos && b.rankPos <= 99 ? `<i class="st2-pos">#${b.rankPos}</i>` : ''}</span>
@@ -25994,8 +26004,8 @@ rpgArtOpts = (f => function (L, h = {}) { const o = f.apply(this, arguments);
   Object.entries(N).forEach(([b]) => { const J = RPG_JOBS[b]; J.d = J.d.replace(/บทบาท: .*$/, 'บทบาท: ' + RPG_ROLE55[b].r); });
 })();
 
-/* play57.js — หน้าเล่นเกมสำหรับบุคคลทั่วไป (#play): สมัครสมาชิก · เข้าสู่ระบบด้วยชื่อผู้ใช้ · เปิดเฉพาะเกม SX Realm
-   ผู้เล่นทั่วไปถูกเก็บเป็นนักเรียนในห้อง "ผู้เล่นทั่วไป (SX Realm)" จึงใช้ระบบเกมเดิมทั้งหมด (phase30.sql)
+/* play57.js — หน้าเล่นเกมสำหรับบุคคลทั่วไป (#play): สมัครสมาชิก · เข้าสู่ระบบด้วยชื่อผู้ใช้ · เปิดเฉพาะเกม เกมโลกกลาง
+   ผู้เล่นทั่วไปถูกเก็บเป็นนักเรียนในห้อง "ผู้เล่นทั่วไป (เกมโลกกลาง)" จึงใช้ระบบเกมเดิมทั้งหมด (phase30.sql)
    + เหรียญกาชา 🟡 จากภารกิจ: ส่งภารกิจหลัก/ประจำวันสำเร็จ ได้ภารกิจละ 2 เหรียญ (ทั้งนักเรียนและผู้เล่นทั่วไป) */
 const PUB = { tab: 'login', err: '', busy: false };
 const PUB_ERR = {
@@ -26006,16 +26016,16 @@ const PUB_ERR = {
 };
 function viewPlay() {
   const v = stuState.verified, theme = document.documentElement.dataset.theme;
-  const bar = `<div class="row pub-bar"><div class="brand" style="padding:0"><div class="brand-mark">${logoSVG()}</div><div><b>SX Realm</b><small style="color:var(--muted)">เกมผจญภัยของห้องเรียนครูปลื้ม</small></div></div><span class="spacer"></span>
+  const bar = `<div class="row pub-bar"><div class="brand" style="padding:0"><div class="brand-mark">${logoSVG()}</div><div><b>เกมโลกกลาง</b><small style="color:var(--muted)">มินิเกมของห้องเรียนครูปลื้ม</small></div></div><span class="spacer"></span>
     <button class="btn ghost icon" data-act="theme" aria-label="สลับธีม">${ic(theme === 'dark' ? 'sun' : 'moon')}</button></div>`;
   if (v?.pub) return `<div class="stu pub">${bar}<div class="pub-wrap">
       <div class="row pub-me"><div><small class="muted">เข้าสู่ระบบเป็น</small><h2>🎮 ${esc(v.full_name)}</h2><small class="muted">@${esc(v.username || '')}</small></div><span class="spacer"></span><button class="btn" data-act="pub-out">${ic('logout')}ออกจากระบบ</button></div>
       ${studentGameHTML()}
     </div><div class="credit stu-credit">${devCreditHTML()}</div></div>`;
-  if (v && !v.pub) return `<div class="stu pub">${bar}<div class="card stu-card pub-card"><h2>คุณเข้าสู่ระบบเป็นนักเรียนอยู่</h2><p class="muted">นักเรียนเล่น SX Realm ได้จากหน้าของนักเรียน แท็บเกม</p><a class="btn primary" href="#student" style="justify-content:center">ไปหน้านักเรียน</a></div></div>`;
+  if (v && !v.pub) return `<div class="stu pub">${bar}<div class="card stu-card pub-card"><h2>คุณเข้าสู่ระบบเป็นนักเรียนอยู่</h2><p class="muted">นักเรียนเล่น เกมโลกกลาง ได้จากหน้าของนักเรียน แท็บเกม</p><a class="btn primary" href="#student" style="justify-content:center">ไปหน้านักเรียน</a></div></div>`;
   const t = PUB.tab, err = PUB.err ? `<div class="hint warn">${esc(PUB.err)}</div>` : '';
   return `<div class="stu pub">${bar}<div class="card stu-card pub-card">
-    <div class="pub-hero"><div class="pub-hero-ic">⚔️</div><h2>เข้าเล่น SX Realm</h2><p class="muted">เกม RPG ฝึกความรู้คอมพิวเตอร์ เล่นฟรีบนมือถือและคอม</p></div>
+    <div class="pub-hero"><div class="pub-hero-ic">🎮</div><h2>เข้าเล่น เกมโลกกลาง</h2><p class="muted">มินิเกม 3D ตอบคำถามคอมพิวเตอร์ เล่นฟรีบนมือถือและคอม</p></div>
     <div class="seg pub-seg"><button class="${t === 'login' ? 'on' : ''}" data-act="pub-tab" data-t="login">เข้าสู่ระบบ</button><button class="${t === 'reg' ? 'on' : ''}" data-act="pub-tab" data-t="reg">สมัครสมาชิก</button></div>
     ${t === 'login' ? `<form class="stack" data-form="pub-login">
         <label class="field"><span>👤 ชื่อผู้ใช้</span><input class="input big" name="user" required autocomplete="username" autocapitalize="none" spellcheck="false" placeholder="เช่น hero_2569"></label>
@@ -27425,6 +27435,24 @@ function syncScrollUI() {
   _lastY = y;
 }
 window.addEventListener('scroll', syncScrollUI, { passive: true });
+
+/* party-link.js — v58: พักเกม SX Realm แล้วเปิด "เกมโลกกลาง" (มินิเกม 3D ตอบคำถาม) ที่ ./party/
+   ไฟล์นี้อยู่ท้ายสุด จึงแทนที่ studentGameHTML / viewGames เดิมของ SX Realm */
+const PARTY_URL = './party/';
+function partyHref(n, r) { const q = new URLSearchParams(); if (n) q.set('n', n); if (r) q.set('r', r); const s = q.toString(); return PARTY_URL + (s ? '?' + s : ''); }
+function partyCardHTML(name, room, href) {
+  return `<div class="card party-card"><div class="party-art" aria-hidden="true"><i></i><i></i><i></i><b>🎮</b></div>
+    <div class="party-tx"><h2>เกมโลกกลาง</h2><p class="muted">มินิเกม 3D เล่นกับเพื่อน ตอบคำถามวิชาคอมพิวเตอร์ ม.3 และ ม.5 · ยืนให้ถูกช่อง · วิ่งผ่านประตูคำตอบ · สะพานกระจก · ไฟแดงไฟเขียว · ชักเย่อ</p>
+    ${name ? `<p class="party-me">เข้าเล่นในชื่อ <b>${esc(name)}</b>${room ? ` · ${esc(room)}` : ''}</p>` : ''}
+    <a class="btn primary big party-go" href="${href}">เข้าเล่นเกม</a>
+    <small class="muted">เล่นได้ทั้งมือถือและคอม · ใส่หูฟังจะสนุกขึ้น</small></div></div>`;
+}
+function studentGameHTML() { const v = stuState.verified || {}; return partyCardHTML(v.full_name, v.pub ? '' : v.classroom_name, PARTY_URL); }
+function viewGames() {
+  return `<div class="page-head"><div><h2>เกมโลกกลาง</h2><p>นักเรียนเข้าเล่นจากหน้านักเรียน แท็บ 🎮 เกม · ชื่อและห้องขึ้นในเกมให้อัตโนมัติ</p></div></div>
+    ${partyCardHTML('ครูปลื้ม', 'ครู', partyHref('ครูปลื้ม', 'ครู'))}
+    <div class="card"><h3>เกม SX Realm</h3><p class="muted">พักโปรเจกต์ไว้ก่อน ไฟล์เกมทั้งหมดสำรองไว้แล้ว (SXRealm-v57.6-backup.zip และประวัติใน GitHub) เปิดกลับมาได้ภายหลัง</p></div>`;
+}
 
 /* =====================================================================
    เอฟเฟกต์: พื้นหลังอีโมจิ · เข้าหน้าใหม่ · ตัวเลขนับขึ้น · ระลอกน้ำ · การ์ดเอียง · สลับธีมแบบวงกลม
