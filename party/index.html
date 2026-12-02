@@ -146,7 +146,7 @@ body.tugmode #pq{top:auto;bottom:10px;transform:translateX(-50%)}body.tugmode #j
 #vBtns .btn:disabled{color:#fff;background:#3D7BFF;box-shadow:0 6px 0 rgba(0,0,0,.28)}#vBtns .btn[data-lv=m3]:disabled{background:#FF4D8D}
 #vBtns .btn.mine{outline:5px solid #FFD23D;outline-offset:2px}#vBtns .btn.win{transform:scale(1.04)}#vBtns .btn.lose{opacity:.4}
 @media (max-height:430px){#vBtns .btn{min-height:84px;font-size:24px}#vote h2{font-size:18px;margin-bottom:6px}}
-#mg.race{width:min(560px,90vw)}#mg.race #mgCh,#mg.race .bar,#mg.race #mgEx{display:none}#mg.race h2{margin-bottom:2px}
+#mg.race{width:min(560px,90vw)}#mg.race #mgCh,#mg.race .bar,#mg.race #mgEx{display:none}#mg.race.cb #mgCh{display:grid}#mg.race.cb .bar{display:block}#mg.race h2{margin-bottom:2px}
 #mgRes{position:fixed;z-index:11;left:50%;top:50%;transform:translate(-50%,-50%);width:min(440px,92vw);max-height:92vh;overflow:auto;padding:18px 20px;display:none;text-align:center}
 #mgRes.on{display:block}#mgRes h2{font-size:28px;margin:0 0 4px}#mgRes p{margin:0 0 10px;font-weight:600}
 #mgRes ol{list-style:none;padding:0;margin:0 0 14px;text-align:left;counter-reset:r}#mgRes li{display:flex;justify-content:space-between;padding:7px 12px;border-radius:10px;font-weight:700;counter-increment:r}#mgRes li span::before{content:counter(r) ". ";color:#8FA0D8}#mgRes li.me{background:#FFF4C2}
@@ -499,7 +499,7 @@ function makeBlocky(o, target = scene) {
   A.userData = { arms, legs, body, wings, ph: Math.random() * 6, vy: 0, y: 0 }; target.add(A); return A;
 }
 function animate(A, speed, dt) {
-  const U = A.userData, moving = speed > .2, air = U.y > .05, k = Math.min(1, dt * 14), run = Math.min(1, speed / 4);
+  const U = A.userData, moving = speed > .2, air = U.air != null ? U.air : U.y > .05, k = Math.min(1, dt * 14), run = Math.min(1, speed / 4);
   U.ph += dt * (moving ? 5 + speed * 2.3 : 1.4);
   const sn = Math.sin(U.ph), amp = moving ? .6 + .5 * run : 0, L = (o, prop, v) => { o.rotation[prop] += (v - o.rotation[prop]) * k; };
   let lg = sn * amp, ar = sn * amp * 1.1, lean = moving ? .06 + .16 * run : 0, az = .06;
@@ -803,7 +803,7 @@ canvas.addEventListener('pointermove', e => { if (ptrs.has(e.pointerId)) ptrs.se
 const camEnd = e => { ptrs.delete(e.pointerId); if (e.pointerId === camDrag.id) camDrag.id = null; };
 canvas.addEventListener('wheel', e => { e.preventDefault(); setZoom(ZOOM * (1 + Math.sign(e.deltaY) * .1)); }, { passive: false });
 $('zIn').addEventListener('click', () => setZoom(ZOOM / 1.2)); $('zOut').addEventListener('click', () => setZoom(ZOOM * 1.2)); canvas.addEventListener('pointerup', camEnd); canvas.addEventListener('pointercancel', camEnd);
-function jump() { if (me.userData.y === 0 && !(MG && (MG.meDead || (MG.frozen && MG.frozen())))) { me.userData.vy = 17; sfx('jump'); } }
+function jump() { const U = me.userData; if ((MG && MG.ground ? U.onG : U.y === 0) && !(MG && (MG.meDead || (MG.frozen && MG.frozen())))) { U.vy = 17 * (MG && MG.jumpMul || 1); U.onG = 0; sfx('jump'); } }
 $('jump').addEventListener('pointerdown', e => { e.preventDefault(); jump(); });
 
 // ---------- queue / matchmaking ----------
@@ -931,7 +931,7 @@ const QGEN = { m3: {
 } };
 // สถิติการตอบของผู้เล่น (เก็บในเครื่อง): ข้อที่ผิดบ่อยกลับมาบ่อย ข้อที่ตอบถูกติดกันหลายครั้งพักไว้
 const QST = loadJ('proto3d-qstat', {}); let GAMENO = loadJ('proto3d-gameno', 0);
-function pickQs(lv, n) { if (MG && MG.netQs) { GAMENO++; save('proto3d-gameno', GAMENO); return MG.netQs.slice(0, n).map(q => { const ch = shuffle(q.ch.map((c, i) => [c, i === q.ans])); return { ...q, ch: ch.map(x => x[0]), ans: ch.findIndex(x => x[1]) }; }); } return pickQsRaw(lv, n); }
+function pickQs(lv, n) { if (MG && MG.netQs && MG.sharedCh) { GAMENO++; save('proto3d-gameno', GAMENO); return MG.netQs.slice(0, n); } if (MG && MG.netQs) { GAMENO++; save('proto3d-gameno', GAMENO); return MG.netQs.slice(0, n).map(q => { const ch = shuffle(q.ch.map((c, i) => [c, i === q.ans])); return { ...q, ch: ch.map(x => x[0]), ans: ch.findIndex(x => x[1]) }; }); } return pickQsRaw(lv, n); }
 function pickQsRaw(lv, n) { GAMENO++; save('proto3d-gameno', GAMENO);
   const pool = QFIX[lv].map((x, i) => ({ id: lv + ':' + i, mk: () => x })).concat(Object.entries(QGEN[lv]).map(([k, f]) => ({ id: lv + ':g:' + k, mk: f, gen: 1 })));
   const W = it => { const s = QST[it.id]; if (!s) return it.gen ? 1.6 : 1.4; let w = 1; if (s.w > s.r) w = 3; if (s.st >= 3) w = .25; if (s.last >= GAMENO - 1) w *= .15; return it.gen ? Math.max(w, .8) : w; };
@@ -982,8 +982,8 @@ function voteTick(dt) { const M = MG; M.t -= dt;
   voteHud(); if (M.t > 0) return;
   if (M.mid && !netIsHost()) { M.waitLv = (M.waitLv || 0) + dt; if (M.waitLv < 5) { $('vNote').textContent = 'กำลังรวมผลโหวต…'; return; } } // รอผลจากหัวห้อง
   const v = M.votes, k = v.m3 === v.m5 ? (Math.random() < .5 ? 'm3' : 'm5') : v.m3 > v.m5 ? 'm3' : 'm5';
-  const qs = M.mid ? pickQsRaw(k, 30) : null; if (M.mid) netAll({ t: 'lv', mid: M.mid, k, qs }, true); voteApply(k, qs); }
-function voteApply(k, qs) { const M = MG; if (M.ph !== 'vote') return; const v = M.votes; if (qs) M.netQs = qs;
+  const qs = M.mid ? pickQsRaw(k, 30) : null, seed = rint(1, 999999999); if (M.mid) netAll({ t: 'lv', mid: M.mid, k, qs, seed }, true); voteApply(k, qs, seed); }
+function voteApply(k, qs, seed) { const M = MG; if (M.ph !== 'vote') return; const v = M.votes; if (qs) M.netQs = qs; M.seed = seed || rint(1, 999999999);
   document.querySelectorAll('#vBtns .btn').forEach(b => b.classList.add(b.dataset.lv === k ? 'win' : 'lose')); $('vTop').textContent = 'ผลโหวต'; $('vH').textContent = `ได้คำถาม ${LEVELS[k]}!`; $('vNote').textContent = `ได้คำถาม ${LEVELS[k]} (${v[k]} ต่อ ${v[k === 'm3' ? 'm5' : 'm3']} เสียง${v.m3 === v.m5 ? ' · เสมอจึงสุ่ม' : ''})`;
   M.ph = 'voted'; M.t = 1.6; LV = k; M.lvKey = k; M.lv = LEVELS[k]; M.closing = 0; }
 function voteDone() { const M = MG; $('vote').classList.remove('on'); $('vTop').textContent = 'ทุกคนมาครบแล้ว · โหวตเลือกคำถาม'; $('vH').textContent = 'อยากได้คำถามระดับไหน?'; M.after(M.lvKey); }
@@ -992,7 +992,7 @@ function startMG(m) {
   players.forEach((p, k) => { const [x, z] = startSpot(p.g, n); p.av.position.set(x, 0, z); p.av.rotation.y = Math.PI; Object.assign(p.av.userData, { y: 0, vy: 0, fall: 0 }); });
   MG = { m, qs: [], players, r: 0, ph: 'vote', t: 9, camDist: 20 }; arena.visible = true; document.body.classList.add('ingame'); yaw = 0; pitch = .5; MG.camAt = () => new T.Vector3(me.position.x, me.position.y + 3, me.position.z - 3);
   tiles.forEach((t, i) => { t.position.y = 0; drawTile(i, '', ''); }); drawBoard2('ยืนให้ถูกช่อง', 'โหวตเลือกระดับคำถามกันก่อน!');
-  startVote(k => { MG.qs = pickQs(k, 5); MG.ph = 'intro'; MG.t = 3; drawBoard2(`ยืนให้ถูกช่อง · คำถาม ${LEVELS[k]}`, 'อ่านคำถามบนจอนี้ แล้ววิ่งไปยืนช่องคำตอบที่ถูก!', 3); mgHud(); }); }
+  startVote(k => { MG.qs = pickQs(k, 10); MG.ph = 'intro'; MG.t = 3; drawBoard2(`ยืนให้ถูกช่อง · คำถาม ${LEVELS[k]}`, 'อ่านคำถามบนจอนี้ แล้ววิ่งไปยืนช่องคำตอบที่ถูก!', 3); mgHud(); }); }
 function mgHud() { const M = MG, q = M.qs[M.r], me0 = M.players[0];
   $('mgTop').textContent = M.ph === 'intro' ? `${M.m.name} · ยืนให้ถูกช่อง · คำถาม ${M.lv}` : `${M.lv} · ${q.topic} · ข้อ ${M.r + 1}/${M.qs.length} · คะแนน ${me0.pts}`;
   $('mgQ').textContent = M.ph === 'intro' ? 'อ่านคำถาม แล้ววิ่งไปยืนบนช่องคำตอบที่ถูก ช่องผิดจะถล่ม!' : q.q;
@@ -1009,7 +1009,7 @@ function mgEnd() { const M = MG; M.ph = 'result'; const rank = M.players.slice()
   const want = 4 + (meP.cq || 0) + (place === 1 && M.players.length > 1 ? 15 : 0), gain = payOnce(want, meP.pts); $('coinN').textContent = coins; drawBoard();
   $('mgRes').innerHTML = `<h2>${M.players.length === 1 ? 'จบเกม!' : place === 1 ? 'คุณได้ที่ 1!' : `คุณได้ที่ ${place}`}</h2><p>ตอบถูก ${meP.ok}/${M.qs.length} ข้อ · ได้ ${gain} เหรียญ และ ${meP.pts} คะแนน</p>${gain < want ? '<p style="color:#B5541B">วันนี้รับเหรียญจากมินิเกมครบโควตาแล้ว · คะแนนยังนับตามปกติ</p>' : ''}<ol>${rank.map(p => `<li${p.me ? ' class="me"' : ''}><span>${p.name}${p.me ? ' (คุณ)' : ''}</span><b>${p.pts}</b></li>`).join('')}</ol><div class="drow"><button class="btn w" id="mgSel">เลือกเกมอื่น</button><button class="btn" id="mgBack" style="background:#2FCB7A;color:#06381D">เล่นเกมนี้ต่อ</button></div>`;
   $('mgRes').classList.add('on'); $('mg').classList.remove('on'); $('mgBack').onclick = () => mgExit(); $('mgSel').onclick = () => mgExit(true); M.t = 12; }
-function mgExit(toSel) { if (!MG || MG.exiting) return; MG.exiting = 1; document.body.classList.remove('lightmode'); $('dead').classList.remove('on'); $('spec').classList.remove('on'); document.body.classList.remove('specmode'); $('flash').style.opacity = 1; netMatchEnd(); setTimeout(() => { MG.players.forEach(p => { if (!p.me && !p.net) scene.remove(p.av); }); (MG.pads || []).forEach(d => scene.remove(d)); MG = null; $('mg').classList.remove('on', 'race', 'tug', 'lg', 'lr'); [bridgeW, lightW, tugW].forEach(w => w.visible = false); pqHide(); document.body.classList.remove('tugmode'); me.userData.body.rotation.x = 0; me.rotation.z = 0; $('tugHud').classList.remove('on'); delete document.body.dataset.light; $('vote').classList.remove('on'); arena.visible = false; course.visible = false; document.body.classList.remove('ingame'); $('mgRes').classList.remove('on'); $('toast').style.background = '';
+function mgExit(toSel) { if (!MG || MG.exiting) return; MG.exiting = 1; document.body.classList.remove('lightmode'); $('dead').classList.remove('on'); $('spec').classList.remove('on'); document.body.classList.remove('specmode'); $('flash').style.opacity = 1; netMatchEnd(); setTimeout(() => { MG.players.forEach(p => { if (!p.me && !p.net) scene.remove(p.av); }); (MG.pads || []).forEach(d => scene.remove(d)); MG = null; $('mg').classList.remove('on', 'race', 'tug', 'lg', 'lr', 'cb'); [bridgeW, lightW, tugW, ...Object.values(W3)].forEach(w => w.visible = false); me.visible = true; pqHide(); document.body.classList.remove('tugmode'); me.userData.body.rotation.x = 0; me.rotation.z = 0; $('tugHud').classList.remove('on'); delete document.body.dataset.light; $('vote').classList.remove('on'); arena.visible = false; course.visible = false; document.body.classList.remove('ingame'); $('mgRes').classList.remove('on'); $('toast').style.background = '';
   me.position.set((Math.random() - .5) * 10, 0, 5 + Math.random() * 3); Object.assign(me.userData, { y: 0, vy: 0, fall: 0 }); yaw = 0; pitch = .38; $('flash').style.opacity = 0; if (Q) { qp.classList.remove('on'); Q = null; } me.visible = true; playSong(CUR_GAME); if (toSel === true) openGsel(); else toast('กลับมาที่สนาม ' + GINFO[CUR_GAME].n); }, 400); }
 function mgTick(dt) { if (MG.ph === 'intro') { const sc = Math.ceil(MG.t); if (sc !== MG.lastBeep && sc > 0 && sc <= 3) { MG.lastBeep = sc; sfx('beep'); } } else if (MG.lastBeep && MG.ph !== 'vote' && MG.ph !== 'voted') { MG.lastBeep = 0; sfx('start'); } if (MG.ph === 'vote') return voteTick(dt); if (MG.ph === 'voted') { MG.t -= dt; if (MG.t <= 0) voteDone(); return; } if (MG.type !== 'tug' && MG.type !== 'light' && MG.ph !== 'result') deathCheck(); if (MG.tick) { if (MG.ph === 'result') { MG.t -= dt; if (MG.t <= 0) mgExit(); return; } return MG.tick(dt); } if (MG.type === 'race') return raceTick(dt); const M = MG; M.t -= dt;
   if (M.ph === 'ask') { $('mgBar').style.width = Math.max(0, M.t / M.T * 100) + '%'; $('mgSec').textContent = Math.ceil(Math.max(0, M.t)); { const sc = Math.ceil(Math.max(0, M.t * 2)) / 2; if (sc !== M.bsec) { M.bsec = sc; const q0 = M.qs[M.r]; drawBoard2(`${M.lv} · ${q0.topic} · ข้อ ${M.r + 1}/${M.qs.length} · คะแนน ${M.players[0].pts}`, q0.q, Math.ceil(sc), M.t / M.T); } } { const P0 = M.players[0], k = onTile(me.position); if (k !== P0.lastTile) { P0.lastTile = k; P0.enterRem = Math.max(0, M.t); } }
@@ -1029,9 +1029,9 @@ function mgTick(dt) { if (MG.ph === 'intro') { const sc = Math.ceil(MG.t); if (s
   else if (M.ph === 'result') mgExit(); }
 
 // ---------- มินิเกม 2: วิ่งผ่านประตูคำตอบ ----------
-const RX = 300, RZ = 0, SEGS = [[6, -30], [-33.5, -58], [-61.5, -86], [-89.5, -114], [-117.5, -142], [-145.5, -168]], GATES = [-20, -48, -76, -104, -132], FINZ = -162;
+const RX = 300, RZ = 0, NGATE = 10, GATES = Array.from({ length: NGATE }, (_, i) => -20 - i * 28), SEGS = [[6, -30]].concat(Array.from({ length: NGATE }, (_, i) => { const a = -33.5 - i * 28; return [a, i === NGATE - 1 ? a - 22.5 : a - 24.5]; })), FINZ = SEGS[NGATE][0] - 16.5;
 const course = new T.Group(); course.position.set(RX, 0, RZ); scene.add(course); course.visible = false;
-{ const sea = new T.Mesh(new T.PlaneGeometry(300, 400), SEA_M); sea.rotation.x = -Math.PI / 2; sea.position.set(0, -14, -80); course.add(sea);
+{ const sea = new T.Mesh(new T.PlaneGeometry(300, 700), SEA_M); sea.rotation.x = -Math.PI / 2; sea.position.set(0, -14, -180); course.add(sea);
   SEGS.forEach(([a, b], i) => { const p = new T.Mesh(new T.BoxGeometry(12, 1.2, a - b), Mc(['#FFFFFF', '#FFE3EE', '#E3ECFF'][i % 3])); p.position.set(0, -.6, (a + b) / 2); p.receiveShadow = p.castShadow = true; course.add(p);
     [-6.2, 6.2].forEach(x => { const r = new T.Mesh(new T.BoxGeometry(.4, .5, a - b), Mc('#FF4D8D')); r.position.set(x, .25, (a + b) / 2); course.add(r); }); });
   for (let i = 0; i < 16; i++) { const c = new T.Mesh(new T.SphereGeometry(2.5 + (i % 3), 12, 10), new T.MeshLambertMaterial({ color: '#FFFFFF', emissive: '#FFFFFF', emissiveIntensity: .3 })); c.position.set((i % 2 ? 1 : -1) * (16 + (i % 4) * 5), -5 + (i % 3) * 2, 10 - i * 12); c.scale.y = .5; course.add(c); }
@@ -1069,9 +1069,9 @@ function passGate(p, gi, door) { const M = MG, q = M.qs[gi];
   if (p.me) { sfx('bump'); if (!p.tried.length) qRecord(q, false); } p.tried.push(door); p.stun = .7; p.pick = -1; p.think = .3; p.av.position.z = RZ + gi * 0 + GATES[gi] + 4.5; p.av.userData.vy = 7; p.av.userData.y = Math.max(p.av.userData.y, .01);
   if (p.me) { drawDoor(gi, door, q.ch[door], 'bad'); toast('ประตูผิด! เด้งกลับ ลองประตูอื่น'); $('toast').style.background = '#FF9A62'; raceHud(); } return false; }
 function raceTick(dt) { const M = MG; M.t -= dt;
-  if (M.ph === 'intro') { $('mgSec').textContent = Math.ceil(Math.max(0, M.t)); $('mgBar').style.width = '0%'; M.players.forEach(p => { if (!p.net) animate(p.av, 0, dt); }); if (M.t <= 0) { M.ph = 'run'; M.t = 120; toast('ไป!'); $('toast').style.background = ''; raceHud(); } return; }
+  if (M.ph === 'intro') { $('mgSec').textContent = Math.ceil(Math.max(0, M.t)); $('mgBar').style.width = '0%'; M.players.forEach(p => { if (!p.net) animate(p.av, 0, dt); }); if (M.t <= 0) { M.ph = 'run'; M.t = 220; toast('ไป!'); $('toast').style.background = ''; raceHud(); } return; }
   if (M.ph === 'result') { if (M.t <= 0) mgExit(); return; }
-  M.el += dt; $('mgSec').textContent = Math.ceil(Math.max(0, M.t)); $('mgBar').style.width = Math.max(0, M.t / 120 * 100) + '%';
+  M.el += dt; $('mgSec').textContent = Math.ceil(Math.max(0, M.t)); $('mgBar').style.width = Math.max(0, M.t / 220 * 100) + '%';
   M.players.forEach(p => { if (p.dead || p.net) return; const a = p.av, U = a.userData, pz = a.position.z - RZ;
     if (!p.me && U.fall) { U.vy -= 40 * dt; U.y += U.vy * dt; a.position.y = U.y; return; }
     if (p.stun > 0) p.stun -= dt;
@@ -1121,12 +1121,12 @@ const seaPlane = (g, w, d, z = 0) => { const s = new T.Mesh(new T.PlaneGeometry(
 const bx = (g, w, h, d, c, x, y, z, mat) => { const m = new T.Mesh(new T.BoxGeometry(w, h, d), mat || Mc(c)); m.position.set(x, y, z); m.castShadow = m.receiveShadow = true; g.add(m); return m; };
 
 // ================= 1) สะพานกระจก =================
-const BX = -300, BZ = 0, BROWS = 6, BRZ = k => -6 - k * 6.5, BEND = [-52, -43];
+const BX = -300, BZ = 0, BROWS = 12, BRZ = k => -6 - k * 6.5, BEND = [BRZ(BROWS - 1) - 13.5, BRZ(BROWS - 1) - 4.5];
 const bridgeW = new T.Group(); bridgeW.position.set(BX, 0, BZ); scene.add(bridgeW); bridgeW.visible = false;
 seaPlane(bridgeW, 300, 200, -20);
 bx(bridgeW, 11, 1.2, 10, '#FFE3EE', 0, -.6, 3); bx(bridgeW, 11, 1.2, 9.5, '#DDF8E9', 0, -.6, (BEND[0] + BEND[1]) / 2);
-[-5.2, 5.2].forEach(x => { bx(bridgeW, .3, .3, 40, '#C0C4CE', x * .9, 1.1, -24); for (let k = 0; k <= BROWS; k++) bx(bridgeW, .25, 1.4, .25, '#8E97AB', x * .9, .5, -2.5 - k * 6.5); });
-{ const fl = label(['เส้นชัย'], { w: 6, bg: 'rgba(47,203,122,.95)', ink: '#06381D' }); fl.position.set(0, 5, -44); bridgeW.add(fl); [-4.5, 4.5].forEach(x => bx(bridgeW, .5, 4.5, .5, '#FFD23D', x, 2.25, -44)); }
+[-5.2, 5.2].forEach(x => { bx(bridgeW, .3, .3, -BEND[1], '#C0C4CE', x * .9, 1.1, BEND[1] / 2); for (let k = 0; k <= BROWS; k++) bx(bridgeW, .25, 1.4, .25, '#8E97AB', x * .9, .5, -2.5 - k * 6.5); });
+{ const fl = label(['เส้นชัย'], { w: 6, bg: 'rgba(47,203,122,.95)', ink: '#06381D' }); fl.position.set(0, 5, BEND[1] - 1); bridgeW.add(fl); [-4.5, 4.5].forEach(x => bx(bridgeW, .5, 4.5, .5, '#FFD23D', x, 2.25, BEND[1] - 1)); }
 const glassM = new T.MeshLambertMaterial({ color: '#BFE8FF', transparent: true, opacity: .55, emissive: '#7FD0FF', emissiveIntensity: .25 });
 const panels = []; for (let k = 0; k < BROWS; k++) { const row = []; for (let s = 0; s < 2; s++) { const g = new T.Group(); g.position.set(s ? 2.1 : -2.1, 0, BRZ(k)); bridgeW.add(g);
     const gl = new T.Mesh(new T.BoxGeometry(3.4, .25, 4.4), new T.MeshLambertMaterial({ color: '#BFE8FF', transparent: true, opacity: .55, emissive: '#7FD0FF', emissiveIntensity: .25 })); gl.position.y = -.13; g.add(gl);
@@ -1152,7 +1152,7 @@ function bridgeHud() { const M = MG, P = M.players[0], r = Math.min(P.row + 1, B
 function bGround(x, z) { if (z <= 8 && z >= -2) return 'start'; if (z <= BEND[1] && z >= BEND[0]) return 'end';
   for (let k = 0; k < BROWS; k++) { const c = BRZ(k); if (z <= c + 2.2 && z >= c - 2.2) { const s = x < -.4 && x > -3.8 ? 0 : x > .4 && x < 3.8 ? 1 : -1; return s < 0 ? null : [k, s]; } } return null; }
 function bridgeTick(dt) { const M = MG; M.t -= dt;
-  if (M.ph === 'intro') { $('mgSec').textContent = Math.ceil(Math.max(0, M.t)); if (M.t <= 0) { M.ph = 'run'; M.t = 100; toast('ไป!'); $('toast').style.background = ''; bridgeHud(); } return; }
+  if (M.ph === 'intro') { $('mgSec').textContent = Math.ceil(Math.max(0, M.t)); if (M.t <= 0) { M.ph = 'run'; M.t = 200; toast('ไป!'); $('toast').style.background = ''; bridgeHud(); } return; }
   M.el += dt; $('mgSec').textContent = Math.ceil(Math.max(0, M.t));
   // ผู้เล่น
   const P = M.players[0], U = me.userData, lx = me.position.x - BX, lz = me.position.z - BZ;
@@ -1162,7 +1162,7 @@ function bridgeTick(dt) { const M = MG; M.t -= dt;
       if (M.broken[key]) { U.fall = 1; U.vy = 0; }
       else if (s !== M.mySide[k]) { M.broken[key] = 1; panels[k][s].g.visible = false; sfx('glass'); U.fall = 1; U.vy = 0; if (!P.known[k]) { P.known[k] = 1; qRecord(M.qs[k], false); } toast(`กระจกแตก! คำตอบคือ "${M.qs[k].two[0]}"`); $('toast').style.background = '#FF9A62'; }
       else if (k > P.row) { if (!P.known[k]) { P.first++; P.pts += 60; P.cq = (P.cq || 0) + (qRecord(M.qs[k], true) ? 1 : 5); toast('ถูกต้อง! ' + M.qs[k].ex); $('toast').style.background = '#2FCB7A'; } else P.pts += 25; P.row = k; drawPanel(k, s, M.qs[k].two[0], 'ok'); bridgeHud(); } }
-    else if (gr === 'end' && !P.fin && P.row >= BROWS - 1 && lz < -44) { P.fin = M.el; toast(`ข้ามสะพานสำเร็จ! อันดับ ${bRank().indexOf(P) + 1}`); $('toast').style.background = '#2FCB7A'; } }
+    else if (gr === 'end' && !P.fin && P.row >= BROWS - 1 && lz < BEND[1] - 1) { P.fin = M.el; toast(`ข้ามสะพานสำเร็จ! อันดับ ${bRank().indexOf(P) + 1}`); $('toast').style.background = '#2FCB7A'; } }
   
   // บอท
   M.players.forEach(p => { if (p.me || p.dead || p.net) return; const a = p.av, B = a.userData;
@@ -1178,16 +1178,16 @@ function bridgeEnd() { const M = MG, rank = bRank(); rank.forEach((p, k) => { if
   const P = M.players[0]; showResult(rank, p => p.fin ? p.fin.toFixed(1) + ' วิ' : 'แถว ' + (p.row + 1), `เหยียบถูกครั้งแรก ${P.first}/${BROWS} แถว${P.fin ? ` · เวลา ${P.fin.toFixed(1)} วินาที` : ''}`, 4 + (P.cq || 0)); }
 
 // ================= 2) ไฟแดงไฟเขียว =================
-const LX = 0, LZ = 440, LSTART = 88, LFIN = -88;
+const LX = 0, LZ = 440, LSTART = 138, LFIN = -138, LLEN = 300;
 const lightW = new T.Group(); lightW.position.set(LX, 0, LZ); scene.add(lightW); lightW.visible = false;
-{ bx(lightW, 36, 1, 200, '#EED9A8', 0, -.5, 0); [-18, 18].forEach(x => bx(lightW, 1, 4, 200, '#FF8FB8', x, 2, 0)); bx(lightW, 36, 4, 1, '#FF8FB8', 0, 2, 100); bx(lightW, 36, 12, 1, '#FFB3CC', 0, 6, -100);
+{ bx(lightW, 36, 1, LLEN, '#EED9A8', 0, -.5, 0); [-18, 18].forEach(x => bx(lightW, 1, 4, LLEN, '#FF8FB8', x, 2, 0)); bx(lightW, 36, 4, 1, '#FF8FB8', 0, 2, LLEN / 2); bx(lightW, 36, 12, 1, '#FFB3CC', 0, 6, -LLEN / 2);
   for (let z = LSTART - 30; z > LFIN + 10; z -= 30) { const d = Math.round(z - LFIN); bx(lightW, 34, .04, .25, '#E2C487', 0, .02, z); [-1, 1].forEach(sd => { const sg = label([`อีก ${d} ก้าว`], { w: 3.6, bg: 'rgba(26,35,80,.85)' }); sg.position.set(sd * 15.5, 5.2, z); lightW.add(sg); bx(lightW, .3, 4.6, .3, '#1A2350', sd * 15.5, 2.3, z); }); }
-  for (let z = 90; z > -90; z -= 12) [-17.4, 17.4].forEach((x, i) => { const f = new T.Mesh(new T.ConeGeometry(.6, 1.4, 4), Mc(['#FF4D6D', '#FFD23D', '#3D7BFF', '#2FCB7A'][(Math.abs(z) / 12 + i) % 4 | 0])); f.position.set(x, 4.7, z); f.rotation.x = Math.PI; lightW.add(f); });
+  for (let z = LLEN / 2 - 10; z > -LLEN / 2 + 10; z -= 12) [-17.4, 17.4].forEach((x, i) => { const f = new T.Mesh(new T.ConeGeometry(.6, 1.4, 4), Mc(['#FF4D6D', '#FFD23D', '#3D7BFF', '#2FCB7A'][(Math.abs(z) / 12 + i) % 4 | 0])); f.position.set(x, 4.7, z); f.rotation.x = Math.PI; lightW.add(f); });
   bx(lightW, 34, .04, .6, '#FFFFFF', 0, .02, LSTART); const ck = tex(64, 16, g => { for (let i = 0; i < 16; i++) { g.fillStyle = (i % 2) ? '#111' : '#fff'; g.fillRect(i * 4, 0, 4, 8); g.fillStyle = (i % 2) ? '#fff' : '#111'; g.fillRect(i * 4, 8, 4, 8); } });
   const fl = new T.Mesh(new T.PlaneGeometry(34, 1.6), new T.MeshLambertMaterial({ map: ck })); fl.rotation.x = -Math.PI / 2; fl.position.set(0, .03, LFIN); lightW.add(fl);
   const fs = label(['เส้นชัย'], { w: 6, bg: 'rgba(47,203,122,.95)', ink: '#06381D' }); fs.position.set(0, 8.5, LFIN - 2); lightW.add(fs); }
 // หุ่น "ครูบอท" ออกแบบเอง: ตัวกล่อง จอหน้า เสาอากาศ
-const robo = new T.Group(); robo.position.set(0, 0, -95); robo.scale.setScalar(2.7); lightW.add(robo);
+const robo = new T.Group(); robo.position.set(0, 0, LFIN - 7); robo.scale.setScalar(2.7); lightW.add(robo);
 const roboFaceC = document.createElement('canvas'); roboFaceC.width = 256; roboFaceC.height = 192; const roboFaceT = new T.CanvasTexture(roboFaceC);
 function drawRoboFace(red) { const g = roboFaceC.getContext('2d'); g.fillStyle = '#10163A'; g.fillRect(0, 0, 256, 192); g.fillStyle = red ? '#FF4D6D' : '#3DF5C8';
   if (red) { [70, 186].forEach(x => { g.beginPath(); g.arc(x, 90, 34, 0, 7); g.fill(); }); g.fillStyle = '#10163A'; [70, 186].forEach(x => { g.beginPath(); g.arc(x, 90, 14, 0, 7); g.fill(); }); }
@@ -1205,7 +1205,7 @@ function setLight(st) { if (MG && MG.ph === 'run') sfx(st === 'green' ? 'go' : s
 function startLight(m) { setRun(false); document.body.classList.add('lightmode'); const players = mkPlayers(), n = players.length;
   players.forEach((p, k) => { p.fin = 0; p.saves = 0; p.caught = 0; p.spd = 6 + Math.random() * 3; const x = n > 1 ? -12 + p.g * 24 / (n - 1) : 0; p.av.position.set(LX + x, 0, LZ + LSTART + 3); p.av.rotation.y = Math.PI; });
   MG = { type: 'light', m, players, qs: [], qi: 0, ph: 'vote', t: 9, el: 0, world: lightW, camDist: 12, light: 'red', lt: 0 }; lightW.visible = true; robo.rotation.y = 0; drawRoboFace(true); document.body.classList.add('ingame'); yaw = 0; pitch = .4;
-  MG.clamp = pp => { pp.x = Math.min(LX + 16.5, Math.max(LX - 16.5, pp.x)); pp.z = Math.min(LZ + 98, Math.max(LZ - 98, pp.z)); };
+  MG.clamp = pp => { pp.x = Math.min(LX + 16.5, Math.max(LX - 16.5, pp.x)); pp.z = Math.min(LZ + LLEN / 2 - 2, Math.max(LZ - LLEN / 2 + 2, pp.z)); };
   MG.frozen = () => MG.ph !== 'run' || MG.players[0].caught || MG.players[0].fin;
   MG.tick = lightTick;
   startVote(k => { MG.qs = pickQs(k, 12); MG.ph = 'intro'; MG.t = 3; $('mg').classList.add('on', 'race'); setLight(MG.light || 'red'); toast('ไฟเขียววิ่ง ไฟแดงหยุดนิ่ง! โดนจับต้องตอบให้ถูก'); $('toast').style.background = '#FFD23D'; }); }
@@ -1216,7 +1216,7 @@ function lightHud() { const M = MG, P = M.players[0]; if (!M.lv) return;
 function nextQ() { const M = MG, q = M.qs[M.qi % M.qs.length]; M.qi++; const ch = shuffle(q.ch.map((c, i) => [c, i === q.ans])); return { ...q, ch: ch.map(x => x[0]), ans: ch.findIndex(x => x[1]) }; }
 function lightSet(st) { const M = MG; setLight(st); if (st === 'turn') robo.userData.tgt = 0; else if (st === 'red') { M.grace = .3; M.players.forEach(p => { p.lp = p.av.position.clone(); }); } else robo.userData.tgt = Math.PI; }
 function lightTick(dt) { const M = MG; M.t -= dt;
-  if (M.ph === 'intro') { $('mgSec').textContent = Math.ceil(Math.max(0, M.t)); if (M.t <= 0) { M.ph = 'run'; M.t = 160; M.lt = 3 + Math.random() * 2; if (netIsHost()) { lightSet('green'); if (M.mid) netAll({ t: 'light', mid: M.mid, st: 'green' }, true); } } return; }
+  if (M.ph === 'intro') { $('mgSec').textContent = Math.ceil(Math.max(0, M.t)); if (M.t <= 0) { M.ph = 'run'; M.t = 240; M.lt = 3 + Math.random() * 2; if (netIsHost()) { lightSet('green'); if (M.mid) netAll({ t: 'light', mid: M.mid, st: 'green' }, true); } } return; }
   M.el += dt; $('mgSec').textContent = Math.ceil(Math.max(0, M.t)); pqTick(dt);
   // วงจรไฟ
   if (netIsHost()) { M.lt -= dt; if (M.lt <= 0) { const nx = M.light === 'green' ? 'turn' : M.light === 'turn' ? 'red' : 'green'; M.lt = nx === 'turn' ? .7 : nx === 'red' ? 2 + Math.random() * 1.8 : 2.5 + Math.random() * 2.5; lightSet(nx); if (M.mid) netAll({ t: 'light', mid: M.mid, st: nx }, true); } }
@@ -1264,7 +1264,7 @@ function startTug(m) { const players = mkPlayers(), n = players.length, half = M
 const tugN = (t, plain) => (t === 'A' ? 'ทีมฟ้า' : 'ทีมชมพู') + (!plain && MG && MG.players[0].team === t ? ' (คุณ)' : '');
 function tugNames() { document.querySelector('#tsBoxA small').textContent = tugN('A'); document.querySelector('#tsBoxB small').textContent = tugN('B'); }
 // แรงดึงต่อคำตอบหารตามจำนวนคนในทีม ทีมคนน้อยไม่เสียเปรียบ
-function tugAmt(team) { const n = MG.players.filter(p => p.team === team).length || 1; return 1.6 / n; }
+function tugAmt(team) { const n = MG.players.filter(p => p.team === team).length || 1; return 1.1 / n; }
 function tugWin(win) { const M = MG; M.win = win; M.ph = 'won'; M.t = 2.8; pqHide(); M.pos = (win === 'A' ? 1 : -1) * TWIN * 1.4; tugHud();
   M.players.forEach(p => { if (p.team !== win) Object.assign(p.av.userData, { fall: 1, vy: 5, y: 0 }); }); const mine = win === M.players[0].team; sfx(mine ? 'win' : 'lose'); toast(mine ? `${tugN(win, 1)}ชนะ! ทีมเราดึงอีกฝ่ายตกไปแล้ว` : `${tugN(win, 1)}ชนะ! ทีมเราตกลงไป`); $('toast').style.background = mine ? '#2FCB7A' : '#FF9A62'; }
 function tugPull(team, amt, who) { const M = MG; sfx(team === M.players[0].team ? 'pull' : 'pulled'); M.pos += team === 'A' ? amt : -amt; M.vv += (team === 'A' ? 1 : -1) * amt * 7; M.yank = { team, t: .45 };
@@ -1291,7 +1291,7 @@ function tugHud(pop) { const M = MG; $('tsA').textContent = M.sA; $('tsB').textC
 function tugAsk() { const M = MG, P = M.players[0]; if (M.ph !== 'run' || PQ) return; const q = nextQ();
   pqShow(q, 0, 'ตอบถูก = กระชากเชือก!', right => { qRecord(q, right); if (right) { P.ok++; P.pts += 40; P.cq = (P.cq || 0) + 3; if (M.ph === 'run') { tugPull(P.team, tugAmt(P.team), 'คุณ'); if (M.mid) netAll({ t: 'pull', mid: M.mid, team: P.team }, true); } setTimeout(tugAsk, 120); } else { toast('ผิด! พักดึง 1 วินาที · ' + q.ex); $('toast').style.background = '#FF9A62'; setTimeout(tugAsk, 900); } }); }
 function tugTick(dt) { const M = MG; M.t -= dt; M.el += dt; tugPlace(dt);
-  if (M.ph === 'intro') { tugHud(); if (M.t <= 0) { M.ph = 'run'; M.t = 50; tugAsk(); } return; }
+  if (M.ph === 'intro') { tugHud(); if (M.t <= 0) { M.ph = 'run'; M.t = 90; tugAsk(); } return; }
   if (M.ph === 'won') { M.players.forEach(p => { const U = p.av.userData; if (U.fall) { U.vy -= 40 * dt; U.y += U.vy * dt; p.av.position.y = U.y; p.av.position.x += (p.team === 'A' ? -4 : 4) * dt; p.av.rotation.z += dt * 3; } }); if (M.t <= 0) tugEnd(); return; }
   M.players.forEach(p => { if (p.me || p.net) return; p.next -= dt; if (p.next <= 0) { p.next = 3.2 + Math.random() * 3; if (Math.random() < p.iq) { p.ok++; tugPull(p.team, .6); } } });
   if (M.el % .25 < dt) tugHud();
@@ -1299,8 +1299,208 @@ function tugTick(dt) { const M = MG; M.t -= dt; M.el += dt; tugPlace(dt);
 function tugEnd() { const M = MG, P = M.players[0], won = M.win === P.team; M.players.forEach(p => { if (!p.me && !p.net) p.pts = p.ok * 40; p.pts += p.team === M.win ? 150 : 0; });
   const rank = M.players.slice().sort((a, b) => b.pts - a.pts); showResult(rank, p => `${p.team === 'A' ? 'ฟ้า' : 'ชมพู'} · ${p.ok} ข้อ`, `ตอบถูก ${P.ok} ข้อ`, 4 + (P.cq || 0) + (won ? 10 : 0), won ? 'ทีมคุณชนะ!' : 'ทีมคุณแพ้ แต่ไม่เป็นไร!'); }
 
+// ================= 5 เกมใหม่แนวฮิตใน Roblox (ออกแบบเอง) =================
+// ปีนหอคอย (obby) · ลาวาขึ้น · บล็อกสี · พื้นถล่ม · ฝนอุกกาบาต
+// ทุกเครื่องสร้างด่านจาก seed เดียวกันที่หัวห้องส่งมาตอนโหวต ด่านจึงเหมือนกันทุกคน
+function mulberry(a) { return () => { a |= 0; a = a + 0x6D2B79F5 | 0; let t = Math.imul(a ^ a >>> 15, 1 | a); t = t + Math.imul(t ^ t >>> 7, 61 | t) ^ t; return ((t ^ t >>> 14) >>> 0) / 4294967296; }; }
+const gl3 = (c, k = .55) => new T.MeshLambertMaterial({ color: c, emissive: c, emissiveIntensity: k });
+const RAIN = ['#FF4D6D', '#FF9A62', '#FFD23D', '#2FCB7A', '#3DC9F5', '#3D7BFF', '#B55CFF'];
+const W3 = {}; // โลกของแต่ละเกม (สร้างตอนเล่นครั้งแรก)
+function w3(k, x, z) { if (!W3[k]) { const g = new T.Group(); g.position.set(x, 0, z); g.visible = false; scene.add(g); W3[k] = g; } return W3[k]; }
+function w3Clear(g) { for (let i = g.children.length - 1; i >= 0; i--) { const c = g.children[i]; if (!c.userData.keep) g.remove(c); } }
+// โครงเริ่มเกมแบบเดียวกันทุกเกม
+function arenaStart(type, m, world, o) { const players = mkPlayers(), n = players.length;
+  MG = { type, m, players, qs: [], qi: 0, ph: 'vote', t: 9, el: 0, world, camDist: o.camDist || 13, ...(o.extra || {}) }; world.visible = true; document.body.classList.add('ingame'); yaw = 0; pitch = o.pitch || .45;
+  MG.clamp = o.clamp || (() => {}); MG.frozen = () => MG.ph !== 'run' || (o.frozen && o.frozen()); MG.tick = o.tick; MG.ground = null; MG.jumpMul = 1;
+  players.forEach(p => { Object.assign(p, { pts: 0, ok: 0, fin: 0, row: 0, saves: 0 }); const [x, z] = o.spawn(p.g, n); p.av.position.set(world.position.x + x, o.spawnY || 0, world.position.z + z); p.av.rotation.y = Math.PI; Object.assign(p.av.userData, { y: o.spawnY || 0, vy: 0, fall: 0, onG: 1 }); });
+  if (o.pre) o.pre();
+  startVote(k => { MG.qs = pickQs(k, 30); MG.rng = mulberry(MG.seed || 1); o.build(MG.seed || 1); MG.ground = o.ground; me.userData.onG = 1; MG.ph = 'intro'; MG.t = 3; $('mg').classList.add('on', 'race'); toast(o.intro); $('toast').style.background = '#FFD23D'; o.hud(); }); }
+function w3Intro(dt, len, onRun) { const M = MG; $('mgSec').textContent = Math.ceil(Math.max(0, M.t)); if (M.t <= 0) { M.ph = 'run'; M.t = len; M.T = len; toast('ไป!'); $('toast').style.background = ''; onRun && onRun(); } }
+function w3Timer() { const M = MG; $('mgSec').textContent = Math.ceil(Math.max(0, M.t)); $('mgBar').style.width = Math.max(0, M.t / (M.T || 1) * 100) + '%'; }
+function w3Rank(score) { return MG.players.slice().sort((a, b) => deadOrder(a, b) || ((a.fin && b.fin) ? a.fin - b.fin : a.fin ? -1 : b.fin ? 1 : score(b) - score(a))); }
+function w3Done(dt, endFn, cond) { const M = MG; if ((cond ? cond() : !M.players.some(p => !p.dead && !p.fin && !p.gone)) && !M.done) { M.done = 1; M.endIn = 2.5; } if (M.done) { M.endIn -= dt; if (M.endIn <= 0) endFn(); } else if (M.t <= 0) endFn(); }
+// คำถามเด้งระหว่างเล่น (ไม่หยุดเดิน) ตอบถูกได้พลังพิเศษ
+function w3Ask(top, sec, onRight) { const M = MG, P = M.players[0]; if (PQ || M.ph !== 'run' || M.meDead || P.fin) return; const q = nextQ();
+  pqShow(q, sec, top, right => { qRecord(q, right); if (right) { P.ok++; P.pts += 40; P.cq = (P.cq || 0) + 3; onRight(); toast('ถูกต้อง! ' + q.ex); $('toast').style.background = '#2FCB7A'; } else { toast('ผิด · ' + q.ex); $('toast').style.background = '#FF9A62'; } }); }
+function meOut(txt) { const M = MG; if (M.meDead) return; M.players[0].dead = 1; M.players[0].deadAt = performance.now(); M.deadTxt = txt; meDied(); }
+
+// ---------- 1) ปีนหอคอย (obby) ----------
+const TWX = -300, TWZ = -300, TW_N = 72, TW_CP = 12;
+function startTower(m) { const W = w3('tower', TWX, TWZ);
+  arenaStart('tower', m, W, { camDist: 12, pitch: .38, spawn: (g, n) => [Math.cos(g * 1.3) * 3, 3 + Math.sin(g * 1.3) * 2], intro: 'ปีนหอคอยให้ถึงยอด! ถึงจุดเช็กพอยต์ต้องตอบคำถามให้ถูกจึงไปต่อได้ ตกไม่ตกรอบ กลับจุดเช็กพอยต์',
+    clamp: p => { const dx = p.x - TWX, dz = p.z - TWZ, r = Math.hypot(dx, dz); if (r > 34) { p.x = TWX + dx / r * 34; p.z = TWZ + dz / r * 34; } },
+    ground: (x, z, y) => towerGround(x - TWX, z - TWZ, y), build: towerBuild, hud: towerHud, tick: towerTick,
+    extra: { cp: 0, cpY: 0, cpPos: [0, 3], open: 0, best: 0, falls: 0 } }); }
+function towerBuild(seed) { const W = W3.tower, M = MG, R = mulberry(seed); w3Clear(W);
+  const base = new T.Mesh(new T.CylinderGeometry(9, 9.6, 1.4, 32), Mc('#E3ECFF')); base.position.y = -.7; W.add(base); rockUnder(W, 0, 0, 18, 18);
+  const pil = new T.Mesh(new T.CylinderGeometry(2.2, 2.6, 190, 16), Mc('#4B3FA0')); pil.position.y = 95; W.add(pil);
+  const P = []; let a = 0, y = 0;
+  for (let i = 0; i < TW_N; i++) { const last = i === TW_N - 1, cp = (i + 1) % TW_CP === 0 && !last;
+    a += .45 + R() * .3; y += cp ? 1.6 : 1.3 + R() * 1.05; const r = cp || last ? 7 : 6 + R() * 3, w = cp || last ? 5.2 : 2.4 + R() * 1.3, d = cp || last ? 5.2 : 2.4 + R() * 1.3;
+    const kind = cp || last || i < 3 ? 0 : R() < .16 ? 1 : R() < .12 ? 2 : 0; // 1 = เลื่อน 2 = กะพริบ
+    const mesh = new T.Mesh(new T.BoxGeometry(w, .6, d), cp ? gl3('#FFD23D', .35) : last ? gl3('#2FCB7A', .5) : Mc(RAIN[i % 7])); mesh.position.set(Math.cos(a) * r, y - .3, Math.sin(a) * r); mesh.castShadow = mesh.receiveShadow = true; W.add(mesh);
+    const pl = { x: Math.cos(a) * r, z: Math.sin(a) * r, y, w, d, kind, ph: R() * 6.28, mesh, cp: cp ? (i + 1) / TW_CP : 0, last, sec: Math.floor(i / TW_CP), i }; P.push(pl);
+    if (cp) { const f = label([`เช็กพอยต์ ${pl.cp}`, 'ตอบถูกเพื่อไปต่อ'], { w: 3.6, bg: 'rgba(255,170,0,.92)', sub: '#3A2C00' }); f.position.set(pl.x, y + 3.2, pl.z); W.add(f); }
+    if (last) { const f = label(['ยอดหอคอย!'], { w: 4.4, bg: 'rgba(47,203,122,.95)', ink: '#06381D' }); f.position.set(pl.x, y + 3.4, pl.z); W.add(f); } }
+  M.plats = P; M.topY = y; towerGhost(); }
+// ช่วงที่ยังไม่ผ่านเช็กพอยต์เป็นภาพจาง เหยียบไม่ได้
+function towerGhost() { const M = MG; M.plats.forEach(p => { const solid = p.sec <= M.open; p.mesh.material.transparent = !solid; p.mesh.material.opacity = solid ? 1 : .22; p.solid = solid; }); }
+function towerGround(x, z, y) { const M = MG; let best = Math.hypot(x, z) < 9.2 && y >= -.6 ? 0 : null; if (!M.plats) return best;
+  for (const p of M.plats) { if (!p.solid) continue; if (p.kind === 2 && Math.sin(M.el * 1.6 + p.ph) < -.35) continue; const ox = p.kind === 1 ? Math.sin(M.el * 1.1 + p.ph) * 2.2 : 0;
+    if (Math.abs(x - p.x - ox) <= p.w / 2 + .25 && Math.abs(z - p.z) <= p.d / 2 + .25 && p.y <= y + .6 && (best == null || p.y > best)) best = p.y; } return best; }
+function towerHud() { const M = MG, P = M.players[0], h = Math.max(0, Math.round(me.position.y)), place = towerRank().indexOf(P) + 1;
+  $('mgTop').textContent = M.ph === 'intro' ? `${M.m.name} · ปีนหอคอย · คำถาม ${M.lv}` : P.fin ? `ถึงยอดแล้ว! อันดับ ${place}/${M.players.length}` : `${M.lv} · สูง ${h} / ${Math.round(M.topY || 0)} เมตร · เช็กพอยต์ ${M.cp} · อันดับ ${place}/${M.players.length}`;
+  $('mgQ').textContent = M.ph === 'intro' ? 'ปีนให้สูงที่สุด แท่นสีทองคือเช็กพอยต์' : M.needQ ? 'ตอบคำถามที่เช็กพอยต์ให้ถูกเพื่อเปิดทางต่อ' : 'กระโดดขึ้นไปเรื่อย ๆ ระวังแท่นเลื่อนและแท่นกะพริบ'; }
+const towerRank = () => w3Rank(p => p.row);
+function towerTick(dt) { const M = MG; M.t -= dt;
+  if (M.ph === 'intro') return w3Intro(dt, 300);
+  M.el += dt; w3Timer(); pqTick(dt);
+  if (M.plats) M.plats.forEach(p => { if (p.kind === 1) p.mesh.position.x = p.x + Math.sin(M.el * 1.1 + p.ph) * 2.2; else if (p.kind === 2) p.mesh.visible = Math.sin(M.el * 1.6 + p.ph) >= -.35 || !p.solid; });
+  const P = M.players[0], U = me.userData, lx = me.position.x - TWX, lz = me.position.z - TWZ;
+  if (!M.meDead && !P.fin && U.onG && M.plats) { const on = M.plats.find(p => p.solid && Math.abs(me.position.y - p.y) < .05 && Math.abs(lx - p.x - (p.kind === 1 ? Math.sin(M.el * 1.1 + p.ph) * 2.2 : 0)) <= p.w / 2 + .25 && Math.abs(lz - p.z) <= p.d / 2 + .25);
+    if (on) { if (on.i + 1 > P.row) { P.row = on.i + 1; P.pts = Math.max(P.pts, P.row * 10 + P.ok * 40); }
+      if (on.cp && on.cp > M.cp) { M.cp = on.cp; M.cpY = on.y; M.cpPos = [on.x, on.z]; sfx('coin'); toast(`ถึงเช็กพอยต์ ${on.cp}!`); $('toast').style.background = '#FFD23D'; }
+      if (on.cp && M.open < on.cp && !PQ && !(M.qWait > 0)) { M.needQ = 1; const q = nextQ(); pqShow(q, 0, `เช็กพอยต์ ${on.cp} · ตอบถูกเพื่อเปิดทางต่อ`, right => { qRecord(q, right); if (right) { P.ok++; P.pts += 40; P.cq = (P.cq || 0) + 4; M.open = Math.max(M.open, on.cp); M.needQ = 0; towerGhost(); toast('ถูกต้อง! ทางข้างบนเปิดแล้ว · ' + q.ex); $('toast').style.background = '#2FCB7A'; } else { toast('ผิด! รอ 2 วินาทีแล้วลองข้อใหม่ · ' + q.ex); $('toast').style.background = '#FF9A62'; M.qWait = 2; } }); }
+      if (on.last && !P.fin) { P.fin = M.el; P.pts += 200; sfx('win'); toast(`ถึงยอดหอคอยแล้ว! เวลา ${M.el.toFixed(1)} วินาที`); $('toast').style.background = '#2FCB7A'; } } }
+  if (M.qWait > 0) { M.qWait -= dt; if (M.qWait <= 0) M.needQ = 0; }
+  // ตก: กลับเช็กพอยต์ (ไม่ตกรอบ)
+  if (!M.meDead && U.y < M.cpY - 22) { M.falls++; me.position.set(TWX + M.cpPos[0], 0, TWZ + M.cpPos[1]); U.y = M.cpY + .5; U.vy = 0; sfx('fall'); toast('ตก! กลับไปเช็กพอยต์ล่าสุด'); $('toast').style.background = '#FF9A62'; }
+  if (M.el % .5 < dt) towerHud();
+  w3Done(dt, towerEnd, () => !M.players.some(p => !p.fin && !p.gone)); }
+function towerEnd() { const M = MG, rank = towerRank(); pqHide(); rank.forEach((p, k) => { if (p.fin) p.pts += [120, 80, 50][k] || 30; });
+  const P = M.players[0]; showResult(rank, p => p.fin ? p.fin.toFixed(1) + ' วิ' : 'แท่น ' + p.row, `ปีนได้ ${P.row}/${TW_N} แท่น · ตก ${M.falls} ครั้ง`, 6 + (P.cq || 0)); }
+
+// ---------- 2) ลาวาขึ้น ----------
+const LVX = -300, LVZ = 300;
+const lavaY = el => el < 12 ? -1.5 : Math.min(48.6, -1.5 + (el - 12) * .16 + (el - 12) * (el - 12) * .0006);
+function startLava(m) { const W = w3('lava', LVX, LVZ);
+  arenaStart('lava', m, W, { camDist: 14, pitch: .42, spawn: (g, n) => [Math.cos(g * .9) * 5, Math.sin(g * .9) * 5], intro: 'ลาวากำลังขึ้น! ปีนหนีให้สูงไว้ ตอบคำถามถูกได้พลังกระโดดสูง',
+    clamp: p => { p.x = Math.min(LVX + 17, Math.max(LVX - 17, p.x)); p.z = Math.min(LVZ + 17, Math.max(LVZ - 17, p.z)); },
+    ground: (x, z, y) => lavaGround(x - LVX, z - LVZ, y), build: lavaBuild, hud: lavaHud, tick: lavaTick, extra: { boost: 0, askT: 8 } }); }
+function lavaBuild(seed) { const W = W3.lava, M = MG, R = mulberry(seed); w3Clear(W);
+  const fl = new T.Mesh(new T.BoxGeometry(36, 1, 36), Mc('#5A4E6E')); fl.position.y = -.5; W.add(fl);
+  [[0, 18.5, 37, 1], [0, -18.5, 37, 1], [18.5, 0, 1, 37], [-18.5, 0, 1, 37]].forEach(([x, z, w, d]) => { const m = new T.Mesh(new T.BoxGeometry(w, 60, d), new T.MeshLambertMaterial({ color: '#3B2F55', transparent: true, opacity: .35 })); m.position.set(x, 30, z); W.add(m); });
+  const P = [];
+  let cx = 0, cz = 0; const add = (x, z, y, w, d, col) => { const m = new T.Mesh(new T.BoxGeometry(w, .7, d), Mc(col)); m.position.set(x, y - .35, z); m.castShadow = m.receiveShadow = true; W.add(m); P.push({ x, z, y, w, d }); };
+  for (let L = 1; L <= 28; L++) { const y = L * 1.8, a = R() * 6.28, dd = 3.6 + R() * 1.6; cx = Math.max(-14, Math.min(14, cx + Math.cos(a) * dd)); cz = Math.max(-14, Math.min(14, cz + Math.sin(a) * dd)); add(cx, cz, y, 3 + R() * 1.2, 3 + R() * 1.2, RAIN[L % 7]);
+    for (let j = 0; j < 2; j++) { const b = R() * 6.28, r = 5 + R() * 5; add(Math.max(-15, Math.min(15, cx + Math.cos(b) * r)), Math.max(-15, Math.min(15, cz + Math.sin(b) * r)), y - .9 + R() * 1.6, 2.6 + R() * 1.4, 2.6 + R() * 1.4, RAIN[(L + j + 3) % 7]); } }
+  const top = label(['จุดสูงสุด'], { w: 3.4, bg: 'rgba(47,203,122,.95)', ink: '#06381D' }); top.position.set(cx, 28 * 1.8 + 3, cz); W.add(top);
+  M.plats = P;
+  const lava = new T.Mesh(new T.BoxGeometry(36, 1, 36), new T.MeshLambertMaterial({ color: '#FF5A1F', emissive: '#FF3D00', emissiveIntensity: .9, transparent: true, opacity: .92 })); lava.position.y = -1.5; W.add(lava); M.lava = lava;
+  const glowL = new T.PointLight('#FF6A00', 1.2, 30); W.add(glowL); M.lavaL = glowL; }
+function lavaGround(x, z, y) { const M = MG; let best = (Math.abs(x) <= 18 && Math.abs(z) <= 18 && y >= -.6) ? 0 : null; if (!M.plats) return best;
+  for (const p of M.plats) if (Math.abs(x - p.x) <= p.w / 2 + .25 && Math.abs(z - p.z) <= p.d / 2 + .25 && p.y <= y + .6 && (best == null || p.y > best)) best = p.y; return best; }
+const lavaRank = () => w3Rank(p => p.pts);
+function lavaHud() { const M = MG, P = M.players[0], alive = M.players.filter(p => !p.dead).length;
+  $('mgTop').textContent = M.ph === 'intro' ? `${M.m.name} · ลาวาขึ้น · คำถาม ${M.lv}` : `${M.lv} · ลาวาสูง ${Math.max(0, lavaY(M.el)).toFixed(1)} ม. · คุณสูง ${Math.max(0, me.position.y).toFixed(1)} ม. · รอด ${alive}/${M.players.length}`;
+  $('mgQ').textContent = M.ph === 'intro' ? 'ปีนขึ้นที่สูง ลาวาจะขึ้นเร็วขึ้นเรื่อย ๆ' : M.boost > 0 ? `พลังกระโดดสูงเหลือ ${Math.ceil(M.boost)} วินาที` : 'ตอบคำถามที่เด้งขึ้นมาให้ถูกเพื่อรับพลังกระโดดสูง'; }
+function lavaTick(dt) { const M = MG; M.t -= dt;
+  if (M.ph === 'intro') return w3Intro(dt, 210);
+  M.el += dt; w3Timer(); pqTick(dt); const ly = lavaY(M.el), P = M.players[0];
+  if (M.lava) { M.lava.position.y = ly - .5; M.lava.material.emissiveIntensity = .8 + Math.sin(M.el * 4) * .15; M.lavaL.position.y = ly + 2; }
+  if (M.boost > 0) { M.boost -= dt; M.jumpMul = 1.4; } else M.jumpMul = 1;
+  M.askT -= dt; if (M.askT <= 0) { M.askT = 15; w3Ask('ตอบถูก = กระโดดสูง 10 วินาที', 9, () => { M.boost = 10; }); }
+  if (!M.meDead) { P.pts = Math.round(M.el * 2) + P.ok * 40; P.row = Math.round(me.position.y); if (me.userData.y < ly + .15) { sfx('fall'); meOut(`รอดได้ ${M.el.toFixed(0)} วินาที`); } }
+  if (M.el % .5 < dt) lavaHud();
+  w3Done(dt, lavaEnd, () => !M.players.some(p => !p.dead && !p.gone) || (M.players.length > 1 && M.players.filter(p => !p.dead && !p.gone).length <= 1 && M.players.filter(p => !p.gone).length > 1)); }
+function lavaEnd() { const M = MG, rank = lavaRank(); pqHide(); rank.forEach((p, k) => { if (!p.dead) p.pts += 100; }); const P = M.players[0];
+  showResult(rank, p => p.dead ? 'ตกลาวา' : 'รอด!', `ตอบถูก ${P.ok} ข้อ`, 6 + (P.cq || 0)); }
+
+// ---------- 3) บล็อกสี ----------
+const CBX = 300, CBZ = 300, CBN = 12, CBS = 2.5, CB_ROUNDS = 15;
+function startColor(m) { const W = w3('color', CBX, CBZ);
+  arenaStart('color', m, W, { pre: () => { MG.sharedCh = 1; $('mg').classList.add('cb'); }, camDist: 17, pitch: .62, spawn: (g, n) => [Math.cos(g * 1.1) * 4, Math.sin(g * 1.1) * 4], intro: 'อ่านคำถาม แล้วรีบไปยืนบนบล็อกสีของคำตอบที่ถูก! สีอื่นจะหายไป',
+    clamp: p => { const h = CBN * CBS / 2 + 3; p.x = Math.min(CBX + h, Math.max(CBX - h, p.x)); p.z = Math.min(CBZ + h, Math.max(CBZ - h, p.z)); },
+    ground: (x, z) => colorGround(x - CBX, z - CBZ), build: colorBuild, hud: colorHud, tick: colorTick, extra: { r: -1, cph: 'wait', ct: 2 } }); }
+function colorBuild() { const W = W3.color, M = MG; w3Clear(W); M.tiles = [];
+  for (let i = 0; i < CBN; i++) for (let j = 0; j < CBN; j++) { const m = new T.Mesh(new T.BoxGeometry(CBS - .08, .5, CBS - .08), new T.MeshLambertMaterial({ color: '#FFFFFF' })); m.position.set((i - CBN / 2 + .5) * CBS, -.25, (j - CBN / 2 + .5) * CBS); m.receiveShadow = true; W.add(m); M.tiles.push({ m, c: 0, on: 1, vy: 0 }); }
+  seaPlane(W, 200, 200, 0); colorPaint(0); }
+function colorPaint(r) { const M = MG, R = mulberry((M.seed || 1) + r * 7919); M.tiles.forEach(t => { t.c = Math.floor(R() * 4); t.on = 1; t.vy = 0; t.m.visible = true; t.m.position.y = -.25; t.m.material.color.set(TC4[t.c][1]); t.m.material.emissive = new T.Color(TC4[t.c][1]); t.m.material.emissiveIntensity = .15; }); }
+function colorGround(x, z) { const M = MG, h = CBN * CBS / 2; if (Math.abs(x) >= h || Math.abs(z) >= h) return null; const i = Math.floor((x + h) / CBS), j = Math.floor((z + h) / CBS), t = M.tiles && M.tiles[i * CBN + j]; return t && t.on ? 0 : null; }
+function colorHud() { const M = MG, q = M.qs[M.r], alive = M.players.filter(p => !p.dead).length;
+  $('mgTop').textContent = M.ph === 'intro' || M.r < 0 ? `${M.m.name} · บล็อกสี · คำถาม ${M.lv}` : `${M.lv} · รอบ ${M.r + 1}/${CB_ROUNDS} · รอด ${alive}/${M.players.length}`;
+  $('mgQ').textContent = M.cph === 'ask' && q ? q.q : M.cph === 'drop' && q ? `คำตอบคือ ${TC4[q.ans][0]} ${q.ch[q.ans]}` : 'เตรียมตัว…';
+  $('mgCh').innerHTML = M.cph === 'ask' && q ? q.ch.map((c, i) => `<span class="ch" style="--c:${TC4[i][1]}"><b>${TC4[i][0]}</b>${esc(c)}</span>`).join('') : ''; }
+function colorTick(dt) { const M = MG; M.t -= dt;
+  if (M.ph === 'intro') return w3Intro(dt, 999);
+  M.el += dt; pqTick(dt); const P = M.players[0]; M.ct -= dt;
+  if (M.cph === 'wait' && M.ct <= 0) { M.r++; if (M.r >= CB_ROUNDS) { M.cph = 'end'; M.t = 0; } else { colorPaint(M.r + 1); M.cph = 'ask'; M.ct = M.CT = Math.max(4, 9 - M.r * .35); colorHud(); } }
+  else if (M.cph === 'ask') { $('mgSec').textContent = Math.ceil(Math.max(0, M.ct)); $('mgBar').style.width = Math.max(0, M.ct / M.CT * 100) + '%';
+    if (M.ct <= 0) { const q = M.qs[M.r]; M.cph = 'drop'; M.ct = 2.6; M.tiles.forEach(t => { if (t.c !== q.ans) t.on = 0; }); sfx('glass');
+      if (!M.meDead) { const safe = colorGround(me.position.x - CBX, me.position.z - CBZ) != null; qRecord(q, safe); if (safe) { P.row = M.r + 1; P.ok++; P.pts += 50; P.cq = (P.cq || 0) + 2; toast(`รอด! ${q.ex}`); $('toast').style.background = '#2FCB7A'; } else { toast(`ตก! คำตอบคือ ${TC4[q.ans][0]} ${q.ch[q.ans]}`); $('toast').style.background = '#FF9A62'; } } colorHud(); } }
+  else if (M.cph === 'drop') { $('mgSec').textContent = ''; $('mgBar').style.width = '0%'; M.tiles.forEach(t => { if (!t.on && t.m.visible) { t.vy -= 30 * dt; t.m.position.y += t.vy * dt; if (t.m.position.y < -20) t.m.visible = false; } });
+    if (M.ct <= 0) { M.cph = 'wait'; M.ct = 1.2; M.tiles.forEach(t => { t.on = 1; t.m.visible = true; t.m.position.y = -.25; t.vy = 0; }); } }
+  if (!M.meDead && me.userData.y < -12) meOut(`รอดได้ ${Math.max(0, M.r)} รอบ`);
+  w3Done(dt, colorEnd, () => M.cph === 'end' || !M.players.some(p => !p.dead && !p.gone) || (M.players.filter(p => !p.gone).length > 1 && M.players.filter(p => !p.dead && !p.gone).length <= 1)); }
+function colorEnd() { const M = MG, rank = w3Rank(p => p.row); rank.forEach((p, k) => { if (!p.dead) p.pts += 100; }); const P = M.players[0];
+  showResult(rank, p => 'รอบ ' + (p.row || 0), `รอดได้ ${P.row || 0}/${CB_ROUNDS} รอบ`, 6 + (P.cq || 0)); }
+
+// ---------- 4) พื้นถล่ม ----------
+const FFX = 0, FFZ = -600, FFN = 13, FFS = 2.3, FF_LAY = [0, -11, -22];
+function startFloor(m) { const W = w3('floor', FFX, FFZ);
+  arenaStart('floor', m, W, { camDist: 15, pitch: .55, spawn: (g, n) => [Math.cos(g * 1.1) * 6, Math.sin(g * 1.1) * 6], intro: 'พื้นที่เหยียบจะถล่มหลังจากเหยียบไม่นาน! เดินไปเรื่อย ๆ อย่าตกชั้นล่างสุด ตอบถูกได้รองเท้าลอยตัว',
+    clamp: p => { const h = FFN * FFS / 2 + 1; p.x = Math.min(FFX + h, Math.max(FFX - h, p.x)); p.z = Math.min(FFZ + h, Math.max(FFZ - h, p.z)); },
+    ground: (x, z, y) => floorGround(x - FFX, z - FFZ, y), build: floorBuild, hud: floorHud, tick: floorTick, extra: { shoe: 0, askT: 10 } }); }
+function floorBuild() { const W = W3.floor, M = MG; w3Clear(W); M.ft = [];
+  FF_LAY.forEach((ly, L) => { const col = ['#3DC9F5', '#B55CFF', '#FF4D8D'][L]; for (let i = 0; i < FFN; i++) for (let j = 0; j < FFN; j++) { const m = new T.Mesh(new T.CylinderGeometry(FFS * .6, FFS * .6, .5, 6), new T.MeshLambertMaterial({ color: col, emissive: col, emissiveIntensity: .2 })); m.position.set((i - FFN / 2 + .5) * FFS + (j % 2) * .0, ly - .25, (j - FFN / 2 + .5) * FFS); W.add(m); M.ft.push({ m, L, i, j, t: -1, on: 1, vy: 0, col }); } });
+  seaPlane(W, 220, 220, 0); }
+function floorTile(x, z, L) { const h = FFN * FFS / 2; if (Math.abs(x) >= h || Math.abs(z) >= h) return null; const i = Math.floor((x + h) / FFS), j = Math.floor((z + h) / FFS); return MG.ft[L * FFN * FFN + i * FFN + j]; }
+function floorGround(x, z, y) { if (!MG.ft) return null; for (let L = 0; L < FF_LAY.length; L++) { const ly = FF_LAY[L]; if (ly > y + .6) continue; const t = floorTile(x, z, L); if (t && t.on) return ly; } return null; }
+function floorStep(pos, mine) { for (let L = 0; L < FF_LAY.length; L++) if (Math.abs(pos.y - FF_LAY[L]) < .3) { const t = floorTile(pos.x - FFX, pos.z - FFZ, L); if (t && t.on && t.t < 0 && !(mine && MG.shoe > 0)) { t.t = .8; t.m.material.color.set('#FFFFFF'); } } }
+function floorHud() { const M = MG, alive = M.players.filter(p => !p.dead).length, L = FF_LAY.findIndex(ly => me.position.y > ly - 2);
+  $('mgTop').textContent = M.ph === 'intro' ? `${M.m.name} · พื้นถล่ม · คำถาม ${M.lv}` : `${M.lv} · ชั้น ${L < 0 ? '-' : L + 1}/${FF_LAY.length} · รอด ${alive}/${M.players.length}`;
+  $('mgQ').textContent = M.ph === 'intro' ? 'อย่าหยุดเดิน พื้นใต้เท้าจะร่วง' : M.shoe > 0 ? `รองเท้าลอยตัว: พื้นไม่ถล่มอีก ${Math.ceil(M.shoe)} วินาที` : 'ตอบคำถามที่เด้งขึ้นมาให้ถูก ได้รองเท้าลอยตัว 6 วินาที'; }
+function floorTick(dt) { const M = MG; M.t -= dt;
+  if (M.ph === 'intro') return w3Intro(dt, 180);
+  M.el += dt; w3Timer(); pqTick(dt); const P = M.players[0];
+  if (M.shoe > 0) M.shoe -= dt;
+  M.askT -= dt; if (M.askT <= 0) { M.askT = 13; w3Ask('ตอบถูก = รองเท้าลอยตัว 6 วินาที', 9, () => { M.shoe = 6; }); }
+  if (!M.meDead && me.userData.onG) floorStep(me.position, 1);
+  M.players.forEach(p => { if (p.net && !p.dead && p.av.visible) floorStep(p.av.position, 0); });
+  M.ft && M.ft.forEach(t => { if (t.t > 0) { t.t -= dt; t.m.position.y = FF_LAY[t.L] - .25 + Math.sin(t.t * 60) * .05; if (t.t <= 0) { t.on = 0; t.t = 0; } } else if (!t.on && t.m.visible) { t.vy -= 30 * dt; t.m.position.y += t.vy * dt; if (t.m.position.y < FF_LAY[t.L] - 15) t.m.visible = false; } });
+  if (!M.meDead) { P.pts = Math.round(M.el * 2) + P.ok * 40; P.row = Math.round(M.el); if (me.userData.y < -34) meOut(`รอดได้ ${M.el.toFixed(0)} วินาที`); }
+  if (M.el % .5 < dt) floorHud();
+  w3Done(dt, floorEnd, () => !M.players.some(p => !p.dead && !p.gone) || (M.players.filter(p => !p.gone).length > 1 && M.players.filter(p => !p.dead && !p.gone).length <= 1)); }
+function floorEnd() { const M = MG, rank = w3Rank(p => p.pts); pqHide(); rank.forEach(p => { if (!p.dead) p.pts += 100; }); const P = M.players[0];
+  showResult(rank, p => p.dead ? 'ร่วง' : 'รอด!', `ตอบถูก ${P.ok} ข้อ`, 6 + (P.cq || 0)); }
+
+// ---------- 5) ฝนอุกกาบาต ----------
+const MTX = 600, MTZ = 0, MT_R = 18, MT_WAVES = 8, MT_WAVE = 24, MT_RAIN = 15;
+function startMeteor(m) { const W = w3('meteor', MTX, MTZ);
+  arenaStart('meteor', m, W, { camDist: 16, pitch: .58, spawn: (g, n) => [Math.cos(g * 1.1) * 4, Math.sin(g * 1.1) * 4], intro: 'หลบอุกกาบาต! เห็นวงแดงที่พื้นให้รีบหนี โดนหมดหัวใจตกรอบ ช่วงพักตอบคำถามถูกได้หัวใจคืน',
+    clamp: () => {}, ground: (x, z) => Math.hypot(x - MTX, z - MTZ) <= MT_R ? 0 : null, build: meteorBuild, hud: meteorHud, tick: meteorTick, extra: { hp: 3, inv: 0, wave: -1, askW: -1 } }); }
+function meteorBuild(seed) { const W = W3.meteor, M = MG, R = mulberry(seed); w3Clear(W);
+  const isl = new T.Mesh(new T.CylinderGeometry(MT_R, MT_R + 1, 1.4, 48), Mc('#9ED690')); isl.position.y = -.7; W.add(isl); rockUnder(W, 0, 0, MT_R * 2, MT_R * 2); seaPlane(W, 240, 240, 0);
+  for (let i = 0; i < 8; i++) { const a = i / 8 * 6.28; const tr = new T.Mesh(new T.CylinderGeometry(.3, .4, 3, 6), Mc('#A8763E')); tr.position.set(Math.cos(a) * (MT_R - 2), 1.5, Math.sin(a) * (MT_R - 2)); W.add(tr); const lf = new T.Mesh(new T.SphereGeometry(1.4, 10, 8), Mc('#3FA34D')); lf.position.set(tr.position.x, 3.6, tr.position.z); W.add(lf); }
+  // ตารางอุกกาบาตทั้งเกมคำนวณจาก seed เดียวกัน
+  M.mets = []; for (let w = 0; w < MT_WAVES; w++) { const n = 10 + w * 6; for (let k = 0; k < n; k++) { const a = R() * 6.28, r = Math.sqrt(R()) * (MT_R - 1); M.mets.push({ t: w * MT_WAVE + 1 + R() * (MT_RAIN - 2), x: Math.cos(a) * r, z: Math.sin(a) * r, r: 2.1 + w * .12 + R() * .6, hit: 0 }); } }
+  M.mets.sort((a, b) => a.t - b.t);
+  M.ring = []; M.rock = []; for (let i = 0; i < 40; i++) { const rg = new T.Mesh(new T.RingGeometry(.8, 1, 32), new T.MeshBasicMaterial({ color: '#FF2D55', transparent: true, opacity: .7, side: T.DoubleSide, depthWrite: false })); rg.rotation.x = -Math.PI / 2; rg.visible = false; W.add(rg); M.ring.push(rg);
+    const rk = new T.Mesh(new T.SphereGeometry(1, 12, 10), new T.MeshLambertMaterial({ color: '#6B4A3A', emissive: '#FF6A00', emissiveIntensity: .7 })); rk.visible = false; W.add(rk); M.rock.push(rk); } }
+function meteorHud() { const M = MG, alive = M.players.filter(p => !p.dead).length, w = Math.min(MT_WAVES, Math.floor(M.el / MT_WAVE) + 1), rest = M.el % MT_WAVE > MT_RAIN;
+  $('mgTop').textContent = M.ph === 'intro' ? `${M.m.name} · ฝนอุกกาบาต · คำถาม ${M.lv}` : `${M.lv} · คลื่น ${w}/${MT_WAVES} · หัวใจ ${'♥'.repeat(Math.max(0, M.hp))}${'♡'.repeat(Math.max(0, 3 - M.hp))} · รอด ${alive}/${M.players.length}`;
+  $('mgQ').textContent = M.ph === 'intro' ? 'วงแดงบนพื้นคือจุดที่อุกกาบาตจะตก' : rest ? 'ช่วงพัก! ตอบคำถามถูกได้หัวใจคืน 1 ดวง' : 'หลบวงแดง!'; }
+function meteorTick(dt) { const M = MG; M.t -= dt;
+  if (M.ph === 'intro') return w3Intro(dt, MT_WAVES * MT_WAVE + 2);
+  M.el += dt; w3Timer(); pqTick(dt); const P = M.players[0], el = M.el, lx = me.position.x - MTX, lz = me.position.z - MTZ;
+  if (M.inv > 0) M.inv -= dt;
+  // วาดวงเตือน 1.5 วินาทีก่อนตก และก้อนที่กำลังร่วง
+  let ri = 0; for (const mt of M.mets) { if (mt.t < el - .3) continue; if (mt.t > el + 1.5) break; if (ri >= M.ring.length) break; const k = 1 - (mt.t - el) / 1.5, rg = M.ring[ri], rk = M.rock[ri]; ri++;
+    rg.visible = true; rg.position.set(mt.x, .06, mt.z); rg.scale.setScalar(mt.r * Math.max(.2, Math.min(1, k))); rg.material.opacity = .4 + .5 * Math.max(0, k);
+    rk.visible = el < mt.t; rk.position.set(mt.x, Math.max(0, (mt.t - el) * 28), mt.z); rk.scale.setScalar(mt.r * .45);
+    if (!mt.hit && el >= mt.t) { mt.hit = 1; for (let i = 0; i < 3; i++) puff(MTX + mt.x, 0, MTZ + mt.z, 1);
+      if (!M.meDead && M.inv <= 0 && Math.hypot(lx - mt.x, lz - mt.z) < mt.r && me.userData.y < 2.5) { M.hp--; M.inv = 1.4; me.userData.vy = 12; sfx('bump'); toast(M.hp > 0 ? `โดนอุกกาบาต! เหลือหัวใจ ${M.hp}` : 'หัวใจหมดแล้ว!'); $('toast').style.background = '#FF4D6D'; meteorHud(); if (M.hp <= 0) meOut(`รอดถึงคลื่น ${Math.floor(el / MT_WAVE) + 1}`); } } }
+  for (; ri < M.ring.length; ri++) { M.ring[ri].visible = false; M.rock[ri].visible = false; }
+  // ช่วงพักระหว่างคลื่น: ถามคำถาม
+  const w = Math.floor(el / MT_WAVE); if (el % MT_WAVE > MT_RAIN + .5 && M.askW !== w && w < MT_WAVES - 1) { M.askW = w; w3Ask('ช่วงพัก · ตอบถูกได้หัวใจคืน', 7, () => { M.hp = Math.min(3, M.hp + 1); meteorHud(); }); }
+  if (!M.meDead) { P.saves = M.hp; P.row = w + 1; P.pts = Math.round(el * 2) + P.ok * 40; if (me.userData.y < -12) { sfx('fall'); meOut(`ตกเกาะที่คลื่น ${w + 1}`); } }
+  if (el % .5 < dt) meteorHud();
+  w3Done(dt, meteorEnd, () => !M.players.some(p => !p.dead && !p.gone) || (M.players.filter(p => !p.gone).length > 1 && M.players.filter(p => !p.dead && !p.gone).length <= 1)); }
+function meteorEnd() { const M = MG, rank = w3Rank(p => p.pts); pqHide(); rank.forEach(p => { if (!p.dead) p.pts += 100; }); const P = M.players[0]; me.visible = true;
+  showResult(rank, p => p.dead ? 'คลื่น ' + (p.row || 1) : 'รอด!', `ตอบถูก ${P.ok} ข้อ · เหลือหัวใจ ${Math.max(0, M.hp)}`, 6 + (P.cq || 0)); }
+
 // ---------- สุ่มเกมแบบวนให้ครบทุกเกม ----------
-const GAMES = { quiz: m => startMG(m), race: m => startRace(m), bridge: startBridge, light: startLight, tug: startTug };
+const GAMES = { quiz: m => startMG(m), race: m => startRace(m), bridge: startBridge, light: startLight, tug: startTug, tower: startTower, lava: startLava, color: startColor, floor: startFloor, meteor: startMeteor };
 function startGame(m, net) { NETM = net || null; sfx('portal'); playSong(CUR_GAME, true); GAMES[CUR_GAME](m); netMatchBegin(); }
 
 // ---------- ตกแล้วตกรอบ: ไม่ได้เล่นต่อ ----------
@@ -1308,7 +1508,7 @@ function payOnce(want, pts) { const M = MG; if (M.paid) return M.paidGain || 0; 
 const deadOrder = (a, b) => (a.dead ? 1 : 0) - (b.dead ? 1 : 0) || (a.dead && b.dead ? b.deadAt - a.deadAt : 0);
 function deathCheck() { const M = MG; M.players.forEach(p => { if (p.dead || p.net) return; const U = p.av.userData, y = p.me ? me.userData.y : U.y; if (U.fall && y < -11) { p.dead = 1; p.deadAt = performance.now(); if (p.me) meDied(); else p.av.visible = false; } }); }
 function meDied() { const M = MG; if (M.meDead) return; sfx('out'); M.meDead = 1; me.visible = false; pqHide(); const P = M.players[0];
-  const detail = M.type === 'race' ? `ผ่านได้ ${P.gi} จาก ${GATES.length} ประตู` : M.type === 'bridge' ? `ข้ามได้ ${P.row + 1} จาก ${BROWS} แถว` : `รอดได้ ${M.r} จาก ${M.qs.length} ข้อ`;
+  const detail = M.deadTxt ? M.deadTxt : M.type === 'race' ? `ผ่านได้ ${P.gi} จาก ${GATES.length} ประตู` : M.type === 'bridge' ? `ข้ามได้ ${P.row + 1} จาก ${BROWS} แถว` : `รอดได้ ${M.r} จาก ${M.qs.length} ข้อ`;
   if (M.type === 'race') P.pts = P.gi * 60 + P.first * 40; const gain = payOnce(4 + (P.cq || 0), P.pts || 0);
   const alive = M.players.some(p => !p.me && !p.dead && !p.fin);
   $('dead').innerHTML = `<h2>ตกรอบ!</h2><p>${detail} · ได้ ${gain} เหรียญ และ ${P.pts || 0} คะแนน</p><p class="dnote">ตกแล้วเล่นต่อในเกมนี้ไม่ได้ ไปลุยเกมต่อไปกัน!</p><div class="drow">${alive ? '<button class="btn w" id="dSpec">ดูเพื่อนเล่นต่อ</button>' : ''}<button class="btn" id="dNext" style="background:#2FCB7A;color:#06381D">ไปเกมต่อไป</button></div>`;
@@ -1350,7 +1550,7 @@ function rockUnder(g, x, z, w, d, y = -1.2) { const c = new T.Mesh(new T.ConeGeo
 SEGS.forEach(([a, b]) => rockUnder(course, 0, (a + b) / 2, 12, a - b));
 rockUnder(bridgeW, 0, 3, 11, 10); rockUnder(bridgeW, 0, (BEND[0] + BEND[1]) / 2, 11, 9.5);
 rockUnder(tugW, 11.5, 0, 17, 7); rockUnder(tugW, -11.5, 0, 17, 7);
-rockUnder(lightW, 0, 0, 36, 200, -1); seaPlane(lightW, 320, 420, 0);
+rockUnder(lightW, 0, 0, 36, LLEN, -1); seaPlane(lightW, 320, LLEN + 220, 0);
 for (let i = 0; i < 8; i++) { const a = i / 8 * 6.28 + .4, r = 24 + (i % 3) * 5; const g = new T.Group(); g.position.set(Math.cos(a) * r, -3 - (i % 3) * 2, Math.sin(a) * r); arena.add(g); const top = new T.Mesh(new T.CylinderGeometry(2.6, 2.6, .8, 10), Mc('#7FD36B')); g.add(top); rockUnder(g, 0, 0, 5, 5, -.4); }
 
 // ================= อัปเกรดหุ่นยนต์ + ด่าน =================
@@ -1382,7 +1582,7 @@ function makeStands(parent, x, z0, z1, side, step = 2.2, rows = 3, axis = 'z') {
 function crowdTick(t) { CROWD.forEach(c => { if (!c.root.visible) return; let w = c.root; while (w.parent && w.parent !== scene) w = w.parent; if (!w.visible) return; const j = Math.abs(Math.sin(t * 3 + c.o)) * .28; c.b.position.y = c.y + .45 + j; c.h.position.y = c.y + 1.25 + j; }); }
 const glowMat = c => new T.MeshLambertMaterial({ color: c, emissive: c, emissiveIntensity: .8 });
 // สแตนด์คนดูสองข้างสนามไฟแดงไฟเขียว
-[-1, 1].forEach(sd => makeStands(lightW, sd * 21, -84, 84, sd, 6, 2));
+[-1, 1].forEach(sd => makeStands(lightW, sd * 21, LFIN + 6, LSTART - 4, sd, 7, 2));
 // ---------- ยืนให้ถูกช่อง: เวทีเกมโชว์ลอยฟ้า ----------
 { const ringM = Mc('#2A2F66'), nA = glowMat('#3DF5C8'), nB = glowMat('#FF4D8D');
   [[0, -12.2, 28.8, 4.4], [0, 12.2, 28.8, 4.4], [-12.2, 0, 4.4, 20], [12.2, 0, 4.4, 20]].forEach(([x, z, w, d], i) => { const m = new T.Mesh(new T.BoxGeometry(w, 1.2, d), ringM); m.position.set(x, -.6, z); m.receiveShadow = true; arena.add(m); rockUnder(arena, x, z, w, d); });
@@ -1397,11 +1597,11 @@ const glowMat = c => new T.MeshLambertMaterial({ color: c, emissive: c, emissive
 // ---------- วิ่งผ่านประตู: ซุ้มเริ่ม ลูกโป่ง ธงราว ----------
 { [-5.6, 5.6].forEach(x => { const p = new T.Mesh(new T.BoxGeometry(.7, 5.5, .7), Mc('#2FCB7A')); p.position.set(x, 2.75, 3.5); course.add(p); }); const st = label(['เริ่ม!'], { w: 5, bg: 'rgba(47,203,122,.95)', ink: '#06381D' }); st.position.set(0, 6, 3.5); course.add(st);
   const bc = ['#FF4D6D', '#FFD23D', '#3D7BFF', '#2FCB7A', '#B55CFF'];
-  for (let z = -6; z > -164; z -= 13) [-1, 1].forEach(sd => { for (let k = 0; k < 3; k++) { const b = new T.Mesh(new T.SphereGeometry(.55, 12, 10), Mc(bc[(k + Math.abs(z)) % 5])); b.scale.y = 1.2; b.position.set(sd * (7.2 + k * .5), 3.6 + k * .9, z + (k - 1) * .6); course.add(b); }
+  for (let z = -6; z > FINZ - 2; z -= 13) [-1, 1].forEach(sd => { for (let k = 0; k < 3; k++) { const b = new T.Mesh(new T.SphereGeometry(.55, 12, 10), Mc(bc[(k + Math.abs(z)) % 5])); b.scale.y = 1.2; b.position.set(sd * (7.2 + k * .5), 3.6 + k * .9, z + (k - 1) * .6); course.add(b); }
     const s = new T.Mesh(new T.CylinderGeometry(.02, .02, 3.6, 4), Mc('#FFFFFF')); s.position.set(sd * 7.4, 1.9, z); course.add(s); });
   GATES.forEach(gz => { for (let i = 0; i < 12; i++) { const f = new T.Mesh(new T.ConeGeometry(.35, .7, 3), Mc(bc[i % 5])); f.rotation.x = Math.PI; f.position.set(-5.5 + i, 5.55, gz + .45); course.add(f); } }); }
 // ---------- สะพานกระจก: หอคอยคริสตัล โคมไฟ ----------
-{ [[-5, 7], [5, 7], [-5, -51], [5, -51]].forEach(([x, z], i) => { const t = new T.Mesh(new T.CylinderGeometry(.9, 1.2, 8, 8), Mc('#4B3FA0')); t.position.set(x, 4, z); t.castShadow = true; bridgeW.add(t);
+{ [[-5, 7], [5, 7], [-5, BEND[0] + 1], [5, BEND[0] + 1]].forEach(([x, z], i) => { const t = new T.Mesh(new T.CylinderGeometry(.9, 1.2, 8, 8), Mc('#4B3FA0')); t.position.set(x, 4, z); t.castShadow = true; bridgeW.add(t);
     const c = new T.Mesh(new T.ConeGeometry(1.1, 2.6, 6), glowMat(i < 2 ? '#7FE7FF' : '#C9A8FF')); c.position.set(x, 9.3, z); bridgeW.add(c); const c2 = new T.Mesh(new T.ConeGeometry(1.1, 1.6, 6), c.material); c2.rotation.x = Math.PI; c2.position.set(x, 7.2, z); bridgeW.add(c2); });
   for (let k = 0; k <= BROWS; k++) [-4.68, 4.68].forEach(x => { const l = new T.Mesh(new T.SphereGeometry(.32, 12, 10), glowMat('#FFE27A')); l.position.set(x, 1.4, -2.5 - k * 6.5); bridgeW.add(l); });
   const sg = label(['สะพานกระจก'], { w: 6, bg: 'rgba(124,108,240,.95)' }); sg.position.set(0, 8.5, 7); bridgeW.add(sg); }
@@ -1456,6 +1656,11 @@ function sfx(n) { if (!SND.ctx || !SND.on || !SFX[n]) return; try { SFX[n](); } 
 // โน้ตเป็นเลข MIDI, คอร์ดเป็น [ราก, ชนิด], ทำนองเป็นตำแหน่งในสเกล (null = เว้น)
 const SCALE = { maj: [0, 2, 4, 5, 7, 9, 11], min: [0, 2, 3, 5, 7, 8, 10] };
 const SONGS = {
+  tower: { bpm: 126, key: 62, sc: 'maj', ch: [[0, 'M'], [7, 'M'], [5, 'M'], [7, 'M']], lead: [0, 2, 4, 7, null, 7, 9, 7, 4, null, 2, null, 4, 5, 4, null], wave: 'square', drums: 1 },
+  lava: { bpm: 140, key: 57, sc: 'min', ch: [[0, 'm'], [0, 'm'], [8, 'M'], [7, 'M']], lead: [0, null, 3, null, 4, 3, 0, null, 7, null, 6, 4, 3, null, 0, null], wave: 'sawtooth', drums: 2 },
+  color: { bpm: 118, key: 60, sc: 'maj', ch: [[0, 'M'], [5, 'M'], [9, 'm'], [7, 'M']], lead: [4, 4, null, 2, 0, null, 2, 4, 5, null, 4, 2, 0, null, null, null], wave: 'triangle', drums: 1 },
+  floor: { bpm: 132, key: 59, sc: 'min', ch: [[0, 'm'], [3, 'M'], [10, 'M'], [5, 'm']], lead: [0, 2, 3, null, 4, null, 3, 2, 0, null, 7, null, 6, null, 4, null], wave: 'square', drums: 1 },
+  meteor: { bpm: 100, key: 55, sc: 'min', ch: [[0, 'm'], [8, 'M'], [10, 'M'], [7, 'M']], lead: [7, null, 6, null, 4, null, 3, null, 4, null, null, 2, 0, null, null, null], wave: 'sine', drums: 1, pad: 1 },
   menu: { bpm: 96, key: 60, sc: 'maj', ch: [[0, 'M'], [9, 'm'], [5, 'M'], [7, 'M']], lead: [4, null, 2, null, 4, 5, 4, null, 2, null, 0, null, 1, 2, null, null], wave: 'triangle', drums: 1 },
   bridge: { bpm: 84, key: 57, sc: 'min', ch: [[0, 'm'], [8, 'M'], [3, 'M'], [10, 'M']], lead: [7, null, null, 6, 4, null, 2, null, 4, null, 6, null, 4, 2, null, null], wave: 'sine', drums: 0, pad: 1 },
   light: { bpm: 120, key: 62, sc: 'maj', ch: [[0, 'M'], [5, 'M'], [7, 'M'], [5, 'M']], lead: [0, 2, 4, null, 4, null, 2, 4, 5, null, 4, null, 2, null, 0, null], wave: 'square', drums: 1 },
@@ -1470,7 +1675,7 @@ function schedule() { const c = SND.ctx, s = SND.song; if (!c || !s || !SND.on) 
     if (in8 % 4 === 2) tone(hz(k - 12 + root), t, spb * .9, { type: 'triangle', vol: .35, out: SND.music });
     if (s.pad && in8 === 0) ch.forEach(m => tone(hz(k + m), t, spb * 7.6, { type: 'sine', vol: .12, out: SND.music, attack: .3, rel: .6 }));
     else tone(hz(k + ch[in8 % 3] + (in8 >= 4 ? 12 : 0)), t, spb * .8, { type: 'triangle', vol: .12, out: SND.music });
-    const L = s.lead[(st % 16)]; if (L != null && (Math.floor(st / 16) % 2 === 0 || st % 3)) { const sc = SCALE[s.sc], deg = L % 7, oct = Math.floor(L / 7); tone(hz(k + 12 + sc[deg] + oct * 12), t, spb * .9, { type: s.wave, vol: s.wave === 'square' ? .08 : .14, out: SND.music }); }
+    const L = s.lead[(st % 16)]; if (L != null && (Math.floor(st / 16) % 2 === 0 || st % 3)) { const sc = SCALE[s.sc], deg = L % 7, oct = Math.floor(L / 7); tone(hz(k + 12 + sc[deg] + oct * 12), t, spb * .9, { type: s.wave, vol: s.wave === 'square' || s.wave === 'sawtooth' ? .07 : .14, out: SND.music }); }
     if (s.drums) { if (in8 === 0 || in8 === 4) { tone(150, t, .12, { type: 'sine', vol: .6, slide: .3, out: SND.music }); } if (in8 === 2 || in8 === 6) noise(t, .1, { vol: s.drums === 2 ? .3 : .18, hp: 1200, out: SND.music }); noise(t, .03, { vol: .06, hp: 7000, out: SND.music }); }
     SND.next += spb; SND.step++; } }
 
@@ -1554,7 +1759,7 @@ function netTick(dt) {
   if (!NET.ch) return;
   // ส่งตำแหน่งตัวเอง 12 ครั้ง/วินาทีเมื่อขยับ และทุก 1 วินาทีเมื่ออยู่นิ่ง
   NET.sendT -= dt; NET.hb -= dt;
-  const P = me.position, d = { t: 'p', x: Math.round(P.x * 100) / 100, y: Math.round(P.y * 100) / 100, z: Math.round(P.z * 100) / 100, r: Math.round(me.rotation.y * 100) / 100, s: Math.round((me.userData.animS || 0) * 100) / 100, v: me.visible ? 1 : 0, m: MG && MG.mid || 0, g: CUR_GAME };
+  const P = me.position, d = { t: 'p', x: Math.round(P.x * 100) / 100, y: Math.round(P.y * 100) / 100, z: Math.round(P.z * 100) / 100, r: Math.round(me.rotation.y * 100) / 100, s: Math.round((me.userData.animS || 0) * 100) / 100, v: me.visible ? 1 : 0, m: MG && MG.mid || 0, g: CUR_GAME, a: me.userData.air ? 1 : 0 };
   const key = [d.x, d.y, d.z, d.r, d.v, d.m, d.g, d.s > 0].join();
   if (NET.sendT <= 0 && (key !== NET.last || NET.hb <= 0)) { NET.sendT = 1 / 12; NET.hb = 1; NET.last = key; netAll(d, false); }
   NET.relayT -= dt; if (NET.relayT <= 0) { NET.relayT = .25; if (NET.relayPos && (NET.relayPosT = (NET.relayPosT || 0) - .25) <= 0) { NET.relayPosT = 1; const to = [...NET.peers.values()].filter(p => p.relay && !p.open).map(p => p.id); if (to.length) NET.relayQ.push({ d: NET.relayPos, to }); NET.relayPos = null; } netRelayFlush(); }
@@ -1573,7 +1778,7 @@ function netTick(dt) {
     const T0 = p.tgt, k = Math.min(1, dt * 12);
     if (!p.placed || Math.hypot(T0.x - a.position.x, T0.z - a.position.z) > 8) { a.position.set(T0.x, T0.y, T0.z); a.rotation.y = T0.r; p.placed = 1; }
     else { a.position.x += (T0.x - a.position.x) * k; a.position.y += (T0.y - a.position.y) * k; a.position.z += (T0.z - a.position.z) * k; let dr = T0.r - a.rotation.y; dr = Math.atan2(Math.sin(dr), Math.cos(dr)); a.rotation.y += dr * Math.min(1, dt * 10); }
-    a.userData.y = a.position.y; animate(a, T0.s || 0, dt); }
+    a.userData.y = a.position.y; a.userData.air = T0.a != null ? !!T0.a : a.position.y > .05; animate(a, T0.s || 0, dt); }
   NET.cntT = (NET.cntT || 0) - dt; if (NET.cntT <= 0) { NET.cntT = 1; const C = {}; for (const p of NET.peers.values()) if (p.look && p.tgt && p.tgt.g) C[p.tgt.g] = (C[p.tgt.g] || 0) + 1;
     document.querySelectorAll('[data-cnt]').forEach(el => { const n = C[el.dataset.cnt] || 0; el.hidden = !n; el.textContent = `อยู่ในสนาม ${n} คน`; }); }
   NET.boardT -= dt; if (NET.boardDirty && NET.boardT <= 0) { NET.boardDirty = 0; NET.boardT = 1; drawBoard(); }
@@ -1597,7 +1802,7 @@ function netGame(p, d) { const M = MG, pl = M.players.find(x => x.net === p); if
       if (M.type === 'quiz' && M.ph === 'drop' && pl.ok > was) { const k = onTile(pl.av.position), q = M.qs[M.r]; if (q && k !== q.ans) { const pad = new T.Mesh(new T.CylinderGeometry(1, 1.1, .25, 24), new T.MeshLambertMaterial({ color: '#FFE27A', emissive: '#FFB800', emissiveIntensity: .6 })); pad.position.set(pl.av.position.x, -.13, pl.av.position.z); scene.add(pad); (M.pads = M.pads || []).push(pad); } } } break;
     case 'bye': netGone(pl); break;
     case 'vote': if (M.ph === 'vote' && pl.vote == null && M.votes[d.k] != null) { pl.vote = d.k; M.votes[d.k]++; voteHud(); } break;
-    case 'lv': if (M.ph === 'vote') voteApply(d.k, d.qs); break;
+    case 'lv': if (M.ph === 'vote') voteApply(d.k, d.qs, d.seed); break;
     case 'light': if (M.type === 'light' && !netIsHost()) lightSet(d.st); break;
     case 'pull': if (M.type === 'tug' && ['voted', 'intro', 'run'].includes(M.ph)) tugPull(d.team, tugAmt(d.team), pl.name); break;
     case 'tugwin': if (M.type === 'tug' && ['intro', 'run'].includes(M.ph)) tugWin(d.win); break; }
@@ -1668,6 +1873,13 @@ const THEMES = {
       return (dt, t) => { balloons.forEach(b => { b.position.y += Math.sin(t + b.userData.o) * dt * .6; }); pads.forEach((p, i) => { p.material.emissiveIntensity = .35 + Math.sin(t * 4 + i) * .15;
         if (Math.hypot(me.position.x - p.position.x, me.position.z - p.position.z) < 1.4 && me.userData.y < .1) { me.userData.vy = 27; sfx('bounce'); p.scale.y = .4; setTimeout(() => p.scale.y = 1, 180); } }); }; } }
 };
+const propTheme = (base, over, prop) => ({ ...THEMES[base], ...over, build(g) { return prop(g); } });
+Object.assign(THEMES, {
+  tower: propTheme('bridge', { plaza: '#D9CCFF' }, g => { const ps = []; for (let i = 0; i < 9; i++) { const a = i * .8, m = addTo(g, new T.BoxGeometry(2.2, .4, 2.2), Mc(RAIN[i % 7]), Math.cos(a) * 3.2, .4 + i * 1.3, -13 + Math.sin(a) * 3.2); m.userData.o = i; ps.push(m); } addTo(g, new T.CylinderGeometry(1, 1.2, 13, 12), Mc('#4B3FA0'), 0, 6.5, -13); const sg = label(['ซ้อมปีน', 'กระโดดขึ้นแท่นรอบเสา'], { w: 4.2, bg: 'rgba(181,92,255,.92)' }); sg.position.set(0, 14.5, -13); g.add(sg); return (dt, t) => ps.forEach(p => p.rotation.y = Math.sin(t + p.userData.o) * .2); }),
+  lava: propTheme('light', { sk: ['#2B1238', '#7A2E4A', '#FF9A62', '#5A2A3A'], sky: '#FFB38A', hill: ['#5A3A4A', '#6E4A5A'], plaza: '#F2D2C4', ground: 'dusk' }, g => { const pool = addTo(g, new T.CylinderGeometry(5, 5, .3, 32), gl3('#FF5A1F', .9), 0, .1, -13); const sg = label(['ระวังลาวา!', 'ลาวาจริงอยู่ในเกม'], { w: 4.2, bg: 'rgba(255,90,31,.92)' }); sg.position.set(0, 4.6, -13); g.add(sg); return (dt, t) => { pool.material.emissiveIntensity = .7 + Math.sin(t * 3) * .2; }; }),
+  color: propTheme('quiz', { plaza: '#4A4F8A' }, g => { const ts = []; for (let i = 0; i < 16; i++) { const m = addTo(g, new T.BoxGeometry(2.3, .2, 2.3), gl3(TC4[i % 4][1], .4), (i % 4 - 1.5) * 2.5, .12, -15 + Math.floor(i / 4) * 2.5); ts.push(m); } return (dt, t) => { const k = Math.floor(t * 1.5); ts.forEach((m, i) => m.material.color.set(TC4[(i + k) % 4][1])); }; }),
+  floor: propTheme('tug', { plaza: '#D8F0FF' }, g => { const hx = []; for (let i = 0; i < 12; i++) { const m = addTo(g, new T.CylinderGeometry(1.2, 1.2, .3, 6), gl3(['#3DC9F5', '#B55CFF', '#FF4D8D'][i % 3], .3), (i % 4 - 1.5) * 2.3, .2 + Math.floor(i / 4) * .0, -14 + Math.floor(i / 4) * 2.2); m.userData.o = i; hx.push(m); } return (dt, t) => hx.forEach(m => { m.position.y = .2 + Math.max(0, Math.sin(t * 2 + m.userData.o)) * .25; }); }),
+  meteor: propTheme('quiz', { sk: ['#05061A', '#1B1F55', '#5B3A7A', '#20255E'], plaza: '#3B3F7A' }, g => { const rk = []; for (let i = 0; i < 5; i++) { const m = addTo(g, new T.SphereGeometry(.8, 10, 8), new T.MeshLambertMaterial({ color: '#6B4A3A', emissive: '#FF6A00', emissiveIntensity: .7 }), (i - 2) * 4, 12, -14); m.userData.o = i * 1.3; rk.push(m); } return (dt, t) => rk.forEach(m => { const k = (t * .5 + m.userData.o) % 3; m.position.y = 14 - k * 4.6; m.visible = k < 2.9; }); }) });
 function applyTheme(k) { const th = THEMES[k]; paintSky(...th.sk); hillM.color.set(th.hill[0]); hillM2.color.set(th.hill[1]); leafM.forEach((m, i) => m.color.set(th.leaf[i])); SEA_M.color.set(th.sea); bulbM.emissiveIntensity = th.bulb; scene.background.set(th.sky); scene.fog.color.set(th.sky); scene.fog.near = th.fog[0]; scene.fog.far = th.fog[1];
   ground.material.map = GTEX[th.ground]; ground.material.needsUpdate = true; plaza.material.color.set(th.plaza); pathM.color.set(th.plaza); hemi.intensity = th.hemi; sun.intensity = th.sun;
   Object.values(hubProps).forEach(g => g.visible = false); if (!hubProps[k]) { const g = new T.Group(); scene.add(g); hubProps[k] = g; g.userData.tick = th.build(g); } hubProps[k].visible = true; HUB_TICK = hubProps[k].userData.tick;
@@ -1679,12 +1891,22 @@ const GINFO = {
   light: { n: 'ไฟแดงไฟเขียว', d: 'ไฟเขียววิ่ง ไฟแดงหยุดนิ่ง โดนจับต้องตอบให้ถูกถึงรอด', p: '1–8 คน', c: '#E9B44C' },
   tug: { n: 'ชักเย่อ', d: 'ตอบถูกทีมเราดึงเชือก ทีมที่โดนดึงตกเหว', p: '2–8 คน · ทีม', c: '#FF4D8D' },
   quiz: { n: 'ยืนให้ถูกช่อง', d: 'วิ่งไปยืนช่องคำตอบที่ถูก ช่องผิดถล่ม ตกรอบทันที', p: '1–8 คน', c: '#2FCB7A' },
-  race: { n: 'วิ่งผ่านประตูคำตอบ', d: 'วิ่งเข้าประตูที่ถูก กระโดดข้ามช่อง ตกเหวคือตกรอบ', p: '1–8 คน', c: '#3D7BFF' } };
+  race: { n: 'วิ่งผ่านประตูคำตอบ', d: 'วิ่งเข้าประตูที่ถูก 10 ประตู กระโดดข้ามช่อง ตกเหวคือตกรอบ', p: '1–8 คน', c: '#3D7BFF' },
+  tower: { n: 'ปีนหอคอย', d: 'กระโดดขึ้นแท่น 72 ขั้นถึงยอด เช็กพอยต์ต้องตอบถูกถึงไปต่อ', p: '1–8 คน · ออบบี้', c: '#B55CFF' },
+  lava: { n: 'ลาวาขึ้น', d: 'ลาวาขึ้นเร็วขึ้นเรื่อย ๆ ปีนหนีให้รอด ตอบถูกกระโดดสูง', p: '1–8 คน · เอาตัวรอด', c: '#FF6A1F' },
+  color: { n: 'บล็อกสี', d: 'ยืนบนสีของคำตอบที่ถูก สีอื่นหายไป 15 รอบ เร็วขึ้นทุกรอบ', p: '1–8 คน', c: '#FFC21A' },
+  floor: { n: 'พื้นถล่ม', d: 'เหยียบตรงไหนพื้นร่วง 3 ชั้น อย่าหยุดเดิน คนสุดท้ายชนะ', p: '1–8 คน · เอาตัวรอด', c: '#3DC9F5' },
+  meteor: { n: 'ฝนอุกกาบาต', d: 'หลบวงแดงก่อนอุกกาบาตตก 8 คลื่น ตอบถูกได้หัวใจคืน', p: '1–8 คน · เอาตัวรอด', c: '#FF4D6D' } };
 const GART = {
   bridge: '<rect width="160" height="90" fill="#7C6CF0"/><ellipse cx="30" cy="20" rx="20" ry="7" fill="#fff" opacity=".8"/><g fill="#BFE8FF" stroke="#fff" stroke-width="1.5">' + [0, 1, 2, 3].map(i => `<rect x="${48 - i * 4}" y="${12 + i * 19}" width="${26 + i * 3}" height="13" rx="2"/><rect x="${84 + i * 1}" y="${12 + i * 19}" width="${26 + i * 3}" height="13" rx="2"/>`).join('') + '</g><path d="M90 50l6 5-4 3 5 4" stroke="#FF4D6D" stroke-width="2" fill="none"/><circle cx="62" cy="64" r="6" fill="#F2C9A0"/><rect x="57" y="70" width="10" height="10" rx="3" fill="#fff"/>',
   light: '<rect width="160" height="90" fill="#EED9A8"/><rect y="0" width="160" height="30" fill="#8FD3FF"/><rect x="62" y="10" width="36" height="28" rx="4" fill="#5FC3E4"/><rect x="66" y="14" width="28" height="18" rx="3" fill="#10163A"/><circle cx="74" cy="23" r="4" fill="#FF4D6D"/><circle cx="86" cy="23" r="4" fill="#FF4D6D"/><rect x="66" y="38" width="28" height="26" rx="4" fill="#5FC3E4"/><rect x="128" y="18" width="16" height="40" rx="5" fill="#1A2350"/><circle cx="136" cy="28" r="5" fill="#FF4D6D"/><circle cx="136" cy="44" r="5" fill="#2FCB7A" opacity=".35"/><g fill="#F2C9A0"><circle cx="30" cy="70" r="5"/><circle cx="52" cy="76" r="5"/><circle cx="112" cy="74" r="5"/></g>',
   tug: '<rect width="160" height="90" fill="#7C6CF0"/><rect x="0" y="52" width="66" height="12" fill="#FFE3EE"/><rect x="94" y="52" width="66" height="12" fill="#E3ECFF"/><line x1="10" y1="44" x2="150" y2="44" stroke="#A8763E" stroke-width="3"/><rect x="78" y="38" width="4" height="12" fill="#FF4D6D"/><g fill="#FF4D8D"><circle cx="20" cy="40" r="5"/><circle cx="34" cy="40" r="5"/><circle cx="48" cy="40" r="5"/></g><g fill="#3D7BFF"><circle cx="112" cy="40" r="5"/><circle cx="126" cy="40" r="5"/><circle cx="140" cy="40" r="5"/></g>',
   quiz: '<rect width="160" height="90" fill="#7C6CF0"/><g font-family="Kanit" font-weight="800" font-size="16" fill="#fff" text-anchor="middle"><rect x="38" y="8" width="40" height="34" rx="4" fill="#FF4D6D"/><text x="58" y="31">ก</text><rect x="82" y="8" width="40" height="34" rx="4" fill="#3D7BFF"/><text x="102" y="31">ข</text><rect x="38" y="46" width="40" height="34" rx="4" fill="#FFC21A"/><text x="58" y="69">ค</text><rect x="82" y="46" width="40" height="34" rx="4" fill="#2FCB7A" opacity=".35"/><text x="102" y="69">ง</text></g>',
+  tower: '<rect width="160" height="90" fill="#2A1F6B"/><rect x="72" y="0" width="16" height="90" fill="#4B3FA0"/>' + [0, 1, 2, 3, 4, 5, 6].map(i => `<rect x="${i % 2 ? 92 : 44}" y="${78 - i * 12}" width="24" height="6" rx="2" fill="${['#FF4D6D', '#FF9A62', '#FFD23D', '#2FCB7A', '#3DC9F5', '#3D7BFF', '#B55CFF'][i]}"/>`).join('') + '<rect x="58" y="2" width="44" height="7" rx="2" fill="#2FCB7A"/>',
+  lava: '<rect width="160" height="90" fill="#3B2F55"/><rect x="20" y="58" width="30" height="6" fill="#FF9A62"/><rect x="62" y="40" width="30" height="6" fill="#FFD23D"/><rect x="104" y="22" width="30" height="6" fill="#2FCB7A"/><circle cx="118" cy="16" r="5" fill="#F2C9A0"/><path d="M0 72 Q20 64 40 72 T80 72 T120 72 T160 72V90H0z" fill="#FF5A1F"/><path d="M0 78 Q20 72 40 78 T80 78 T120 78 T160 78V90H0z" fill="#FFB800"/>',
+  color: '<rect width="160" height="90" fill="#1D1A4A"/>' + Array.from({ length: 24 }, (_, i) => `<rect x="${32 + (i % 6) * 16}" y="${10 + Math.floor(i / 6) * 18}" width="15" height="17" rx="2" fill="${['#FF4D6D', '#3D7BFF', '#FFC21A', '#2FCB7A'][(i * 7 + (i >> 2)) % 4]}"/>`).join(''),
+  floor: '<rect width="160" height="90" fill="#7EC8F5"/>' + [0, 1, 2].map(L => Array.from({ length: 7 }, (_, i) => (i + L) % 3 === 2 ? '' : `<polygon points="${20 + i * 18},${22 + L * 24} ${28 + i * 18},${18 + L * 24} ${36 + i * 18},${22 + L * 24} ${28 + i * 18},${26 + L * 24}" fill="${['#3DC9F5', '#B55CFF', '#FF4D8D'][L]}" stroke="#fff"/>`).join('')).join(''),
+  meteor: '<rect width="160" height="90" fill="#22285E"/><ellipse cx="80" cy="74" rx="62" ry="14" fill="#9ED690"/><ellipse cx="60" cy="72" rx="12" ry="4" fill="none" stroke="#FF2D55" stroke-width="2"/><ellipse cx="104" cy="76" rx="10" ry="3.5" fill="none" stroke="#FF2D55" stroke-width="2"/><circle cx="66" cy="34" r="7" fill="#FF6A00"/><path d="M71 29 92 8" stroke="#FFD23D" stroke-width="4" stroke-linecap="round"/><circle cx="110" cy="50" r="5" fill="#FF6A00"/><path d="M114 46 128 32" stroke="#FFD23D" stroke-width="3" stroke-linecap="round"/>',
   race: '<rect width="160" height="90" fill="#8FD3FF"/><path d="M50 90 70 34h20l20 56z" fill="#fff"/><rect x="40" y="16" width="80" height="6" fill="#1A2350"/><g><rect x="42" y="22" width="18" height="22" fill="#FF4D6D"/><rect x="61" y="22" width="18" height="22" fill="#3D7BFF"/><rect x="80" y="22" width="18" height="22" fill="#FFC21A"/><rect x="99" y="22" width="18" height="22" fill="#2FCB7A"/></g><rect x="62" y="58" width="36" height="6" fill="#7C6CF0"/>' };
 let CUR_GAME = loadJ('proto3d-game', 'bridge'); if (!GINFO[CUR_GAME]) CUR_GAME = 'bridge';
 const plazaSign = label(['', ''], { w: 9, bg: 'rgba(26,35,80,.88)', sub: '#FFD23D' }); plazaSign.position.set(0, 6.6, -5); scene.add(plazaSign);
@@ -1711,9 +1933,10 @@ function frame(now) {
   const SPD = (running && !(MG && MG.type === 'light') ? 15 : 9) * (MG && (MG.meDead || (MG.frozen && MG.frozen()) || MG.ph === 'result' || me.userData.fall || (MG.type === 'race' && (MG.ph === 'intro' || MG.ph === 'vote' || MG.ph === 'voted' || MG.players[0].stun > 0))) ? 0 : 1), vx = (rx * ix - fx * iy) * SPD, vz = (rz * ix - fz * iy) * SPD, sp = Math.hypot(vx, vz);
   if (shopOn()) { /* แต่งตัวอยู่: หยุดเดิน */ } else { me.position.x += vx * dt; me.position.z += vz * dt; }
   if (sp > .1 && !shopOn()) { const tgt = Math.atan2(vx, vz); let d = tgt - me.rotation.y; d = Math.atan2(Math.sin(d), Math.cos(d)); me.rotation.y += d * Math.min(1, dt * 12); }
-  const U = me.userData; if (MG && U.fall) { U.vy -= 40 * dt; U.y = Math.max(-15, U.y + U.vy * dt); } else { U.vy -= (U.vy > 0 ? 46 : 66) * dt; U.y = Math.max(0, U.y + U.vy * dt); if (U.y === 0) U.vy = 0; } me.position.y = U.y;
+  const U = me.userData; if (MG && MG.ground && !U.fall) { U.vy -= (U.vy > 0 ? 46 : 66) * dt; const ny = U.y + U.vy * dt, gy = MG.ground(me.position.x, me.position.z, U.y); if (gy != null && U.vy <= 0 && ny <= gy && U.y >= gy - 1.2) { U.y = gy; U.vy = 0; U.onG = 1; } else { U.y = Math.max(-80, ny); U.onG = 0; } }
+  else if (MG && U.fall) { U.vy -= 40 * dt; U.y = Math.max(-15, U.y + U.vy * dt); } else { U.vy -= (U.vy > 0 ? 46 : 66) * dt; U.y = Math.max(0, U.y + U.vy * dt); if (U.y === 0) U.vy = 0; } me.position.y = U.y; U.air = MG && MG.ground ? !U.onG : U.y > .05;
   if (MG && MG.clamp) MG.clamp(me.position);
-  else if (MG && MG.type === 'race') { const p = me.position; p.x = Math.min(RX + 5.7, Math.max(RX - 5.7, p.x)); p.z = Math.min(RZ + 5.5, Math.max(RZ - 167, p.z)); }
+  else if (MG && MG.type === 'race') { const p = me.position; p.x = Math.min(RX + 5.7, Math.max(RX - 5.7, p.x)); p.z = Math.min(RZ + 5.5, Math.max(RZ + FINZ - 5, p.z)); }
   else if (MG) { const p = me.position; p.x = Math.min(AX + 9.6, Math.max(AX - 9.6, p.x)); p.z = Math.min(AZ + 9.6, Math.max(AZ - 9.6, p.z)); } else collide(me.position, .6); me.userData.animS = shopOn() ? 0 : sp / 9 * (running ? 2.6 : 2.2); animate(me, me.userData.animS, dt);
   // portals
   const t = now / 1000; for (const m of MODES) { m.sw.rotation.z = t * 2; for (const p of m.parts) { const k = (t * .6 + p.userData.o) % 3; p.position.set(Math.cos(p.userData.a + t) * 2.3, .3 + k * 1.6, Math.sin(p.userData.a + t) * 1.2); p.rotation.set(t, t * 1.3, 0); } }
