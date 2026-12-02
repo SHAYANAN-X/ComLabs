@@ -31,6 +31,7 @@ body.ingame .seg{display:none}
 .btn:disabled{background:#C9CFDF;color:#6B7393;box-shadow:none}
 .btn:focus-visible,.item:focus-visible,.tab:focus-visible{outline:3px solid #1A2350;outline-offset:2px}
 .round{position:fixed;z-index:6;border-radius:50%;padding:0;display:flex;align-items:center;justify-content:center;text-align:center;line-height:1.1}
+#jump::after,#run::after{content:"";position:absolute;inset:-26px;border-radius:50%}#run::after{inset:-14px}
 #jump{right:max(24px,env(safe-area-inset-right));bottom:24px;width:112px;height:112px;background:#FFD23D;color:#3A2C00;font-size:19px}
 #run{right:calc(max(24px,env(safe-area-inset-right)) + 124px);bottom:30px;width:92px;height:92px;background:#3D7BFF;font-size:18px}
 #run.on{background:#FF7A3D;box-shadow:0 0 0 5px rgba(255,255,255,.75),0 6px 0 rgba(0,0,0,.28)}
@@ -798,13 +799,19 @@ $('joy').addEventListener('pointerdown', e => { joy.id = e.pointerId; joy.ox = e
 $('joy').addEventListener('pointermove', e => { if (e.pointerId !== joy.id) return; let dx = e.clientX - joy.ox, dy = e.clientY - joy.oy; const L = Math.hypot(dx, dy), R = 46; if (L > R) { dx *= R / L; dy *= R / L; } joy.x = dx / R; joy.y = dy / R; knob.style.transform = `translate(${dx}px,${dy}px)`; });
 const joyEnd = e => { if (e.pointerId !== joy.id) return; joy.id = null; joy.x = joy.y = 0; knob.style.transform = ''; base.style.left = '90px'; base.style.top = 'calc(100% - 90px)'; };
 $('joy').addEventListener('pointerup', joyEnd); $('joy').addEventListener('pointercancel', joyEnd);
-canvas.addEventListener('pointerdown', e => { ptrs.set(e.pointerId, { x: e.clientX, y: e.clientY }); if (ptrs.size >= 2) { pinch0 = pdist(); zoom0 = ZOOM; camDrag.id = null; return; } camDrag.id = e.pointerId; camDrag.x = e.clientX; camDrag.y = e.clientY; canvas.setPointerCapture(e.pointerId); });
+canvas.addEventListener('pointerdown', e => { ptrs.set(e.pointerId, { x: e.clientX, y: e.clientY }); if (ptrs.size >= 2 && joy.id != null) { ptrs.delete(e.pointerId); return; } if (ptrs.size >= 2) { pinch0 = pdist(); zoom0 = ZOOM; camDrag.id = null; return; } camDrag.id = e.pointerId; camDrag.x = e.clientX; camDrag.y = e.clientY; canvas.setPointerCapture(e.pointerId); });
 canvas.addEventListener('pointermove', e => { if (ptrs.has(e.pointerId)) ptrs.set(e.pointerId, { x: e.clientX, y: e.clientY }); if (ptrs.size >= 2) { setZoom(zoom0 * pinch0 / pdist()); return; } if (e.pointerId !== camDrag.id) return; yaw -= (e.clientX - camDrag.x) * .008; pitch = Math.max(.12, Math.min(1.05, pitch + (e.clientY - camDrag.y) * .005)); camDrag.x = e.clientX; camDrag.y = e.clientY; });
 const camEnd = e => { ptrs.delete(e.pointerId); if (e.pointerId === camDrag.id) camDrag.id = null; };
 canvas.addEventListener('wheel', e => { e.preventDefault(); setZoom(ZOOM * (1 + Math.sign(e.deltaY) * .1)); }, { passive: false });
 $('zIn').addEventListener('click', () => setZoom(ZOOM / 1.2)); $('zOut').addEventListener('click', () => setZoom(ZOOM * 1.2)); canvas.addEventListener('pointerup', camEnd); canvas.addEventListener('pointercancel', camEnd);
 function jump() { const U = me.userData; if ((MG && MG.ground ? U.onG : U.y === 0) && !(MG && (MG.meDead || (MG.frozen && MG.frozen())))) { U.vy = 17 * (MG && MG.jumpMul || 1); U.onG = 0; sfx('jump'); } }
 $('jump').addEventListener('pointerdown', e => { e.preventDefault(); jump(); });
+// กันเบราว์เซอร์ (โดยเฉพาะ iPad/iPhone) ซูมทั้งหน้าเวลาแตะพลาดหรือแตะสองนิ้ว
+['gesturestart', 'gesturechange', 'gestureend'].forEach(ev => document.addEventListener(ev, e => e.preventDefault(), { passive: false }));
+document.addEventListener('touchmove', e => { if (e.touches.length > 1 || e.scale && e.scale !== 1) e.preventDefault(); }, { passive: false });
+document.addEventListener('dblclick', e => e.preventDefault(), { passive: false });
+let lastTouchEnd = 0; document.addEventListener('touchend', e => { const n = Date.now(); if (n - lastTouchEnd < 350 && !e.target.closest('button,a,input,textarea,[data-i],[data-lv],[data-g]')) e.preventDefault(); lastTouchEnd = n; }, { passive: false });
+['pointerup', 'pointercancel'].forEach(ev => addEventListener(ev, e => { ptrs.delete(e.pointerId); if (e.pointerId === camDrag.id) camDrag.id = null; }));
 
 // ---------- queue / matchmaking ----------
 // ---------- queue / matchmaking ----------
