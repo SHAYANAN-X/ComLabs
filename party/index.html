@@ -49,25 +49,34 @@ body.ingame .seg{display:none}
 .slots{display:flex;gap:6px;flex-wrap:wrap;margin-top:6px}
 .slot{width:34px;height:34px;border-radius:9px;background:#E6EBF5;border:2px dashed #B9C1E6}
 .row{display:flex;gap:8px;flex-wrap:wrap;align-items:center;margin-top:8px}
-#shop{width:min(900px,97vw);padding:12px;display:none;gap:12px}
-#shop.on{display:flex}
-.sL{width:38%;flex-shrink:0;background:#2B2A6E;border-radius:18px;display:flex;flex-direction:column;align-items:center;justify-content:flex-end;padding:8px;position:relative;min-height:260px}
-#pv{width:100%;height:100%;min-height:240px;flex:1;display:block;touch-action:none;cursor:grab}
-.sL small{color:#D9D4FF;font-size:12.5px}
-.sR{flex:1;display:flex;flex-direction:column;gap:8px}
-.sHead{display:flex;align-items:center;gap:8px}
-.sHead h2{flex:1}
-.tabs{display:flex;gap:6px;overflow-x:auto;padding-bottom:2px}
-.tab{flex:none;border:0;border-radius:12px;background:#EEF1F6;font:700 15px Kanit,sans-serif;color:#1A2350;padding:8px 14px;min-height:44px;cursor:pointer}
-.tab.on{background:#FFD23D;color:#3A2C00}
-.grid{display:grid;grid-template-columns:repeat(auto-fill,minmax(96px,1fr));gap:8px;max-height:min(300px,calc(100dvh - 210px));overflow:auto;padding:2px}
-.item{border:3px solid #EEF1F6;background:#fff;border-radius:16px;font:600 13.5px Kanit,sans-serif;color:#1A2350;padding:6px 4px;display:flex;flex-direction:column;align-items:center;gap:2px;cursor:pointer;min-height:96px}
-.item.sel{border-color:#FF4D8D;background:#FFF0F6}
-.item b{font-weight:600;line-height:1.15;text-align:center}
-.item span{font-size:12.5px;font-weight:800}
-.item .pr{color:#8A5A00}.item .own{color:#158048}.item .on{color:#FF4D8D}
-.sFoot{display:flex;gap:10px;align-items:center;margin-top:auto}
-.sFoot span{flex:1;font-size:15px;font-weight:600}
+#shop{position:fixed;inset:0;z-index:9;display:none;background:#F4F5F9;font-family:Kanit,sans-serif;color:#1A1C2E}#shop.on{display:flex}
+.shMain{flex:1;min-width:0;display:flex;flex-direction:column;padding:12px max(14px,env(safe-area-inset-left)) 0 18px}
+.shTop{display:flex;align-items:center;gap:10px}.shTop h2{flex:1;margin:0;font:600 24px Mitr,Kanit,sans-serif}
+.shCoin{display:flex;align-items:center;gap:7px;height:38px;padding:0 14px 0 8px;border-radius:99px;background:#fff;box-shadow:0 1px 0 #E1E4EE;font:600 16px Mitr,Kanit,sans-serif}.shCoin i{width:22px;height:22px;border-radius:50%;background:radial-gradient(circle at 35% 35%,#FFF2B3,#FFD23D 45%,#E0A400)}
+.shX{height:38px;padding:0 16px;border:0;border-radius:99px;background:#1A1C2E;color:#fff;font:600 15px Kanit,sans-serif;cursor:pointer}
+.tabs{display:flex;gap:4px;overflow-x:auto;margin:10px 0 4px;border-bottom:1px solid #E1E4EE;scrollbar-width:none}.tabs::-webkit-scrollbar{display:none}
+.tab{flex:none;border:0;background:none;font:600 15px Kanit,sans-serif;color:#6B6F85;padding:10px 12px;min-height:44px;cursor:pointer;border-bottom:3px solid transparent}
+.tab.on{color:#1A1C2E;border-bottom-color:#1A1C2E}
+.shBody{flex:1;overflow:auto;padding:6px 2px 24px;-webkit-overflow-scrolling:touch}
+.shSec{margin:8px 0 18px}.shSecH{display:flex;align-items:center;justify-content:space-between;margin:0 2px 8px}.shSecH h3{margin:0;font:600 19px Mitr,Kanit,sans-serif}
+.shAll{border:1px solid #CFD3E0;background:#fff;border-radius:8px;padding:4px 10px;font:600 13px Kanit,sans-serif;color:#1A1C2E;cursor:pointer}
+.shRow{display:flex;gap:12px;overflow-x:auto;padding:2px 2px 8px;scroll-snap-type:x proximity}.shRow .item{flex:0 0 150px;scroll-snap-align:start}
+.shGrid{display:grid;grid-template-columns:repeat(auto-fill,minmax(140px,1fr));gap:12px}
+.item{border:0;background:none;padding:0;text-align:left;font-family:Kanit,sans-serif;color:#1A1C2E;cursor:pointer;display:flex;flex-direction:column;gap:4px}
+.th{position:relative;aspect-ratio:4/5;border-radius:12px;background:linear-gradient(#E9EBF2,#DDE0EA);overflow:hidden;display:grid;place-items:center;border:3px solid transparent;transition:border-color .12s}
+.th img{width:100%;height:100%;object-fit:cover;display:block}.th .ph{opacity:.45;transform:scale(1.4)}
+.item.sel .th{border-color:#3D7BFF}.item:focus-visible .th{outline:3px solid #1A1C2E;outline-offset:2px}
+.item b{font-weight:600;font-size:14px;line-height:1.25;display:-webkit-box;-webkit-line-clamp:2;-webkit-box-orient:vertical;overflow:hidden;min-height:2.5em}
+.item span{display:flex;align-items:center;gap:5px;font-size:14px;font-weight:600;color:#1A1C2E}.item span.pr::before{content:"";width:15px;height:15px;border-radius:50%;background:radial-gradient(circle at 35% 35%,#FFF2B3,#FFD23D 45%,#E0A400)}
+.item .own{color:#158048}.item .on{color:#3D7BFF}
+.item{position:relative}.tag{position:absolute;z-index:1;top:9px;left:9px;font-style:normal;font:600 11px Kanit,sans-serif;background:#1A1C2E;color:#fff;padding:2px 8px;border-radius:99px}
+.shSide{width:min(40vw,440px);flex:none;display:flex;flex-direction:column;background:linear-gradient(160deg,#FDF6E3,#F3E8FF 45%,#E3F1FF);position:relative;padding:12px max(12px,env(safe-area-inset-right)) 12px 12px}
+#pv{flex:1;width:100%;min-height:200px;display:block;touch-action:none;cursor:grab}
+.shHint{text-align:center;color:#6B6F85;font-size:12.5px}
+.sFoot{display:flex;gap:10px;align-items:center;background:#fff;border-radius:16px;padding:10px 10px 10px 14px;margin-top:8px;box-shadow:0 6px 18px rgba(26,28,46,.08)}
+.sFoot span{flex:1;font-size:14.5px;font-weight:600;line-height:1.3}
+#sAct{background:#3D7BFF;color:#fff;border:0;border-radius:12px;min-height:46px;padding:0 18px;font:600 16px Kanit,sans-serif;box-shadow:none}#sAct:disabled{background:#C9CDDA;color:#fff}
+@media (orientation:portrait){#shop{flex-direction:column-reverse}.shSide{width:auto;height:42vh}.shMain{padding-top:8px}}
 #toast{position:fixed;z-index:12;left:50%;top:60px;transform:translate(-50%,-20px);opacity:0;transition:.25s;background:#2FCB7A;color:#06381D;font-weight:800;border-radius:14px;padding:8px 18px;pointer-events:none}
 #toast.on{opacity:1;transform:translate(-50%,0)}
 #mg{position:fixed;z-index:8;left:50%;top:8px;transform:translateX(-50%);width:min(640px,94vw);padding:10px 14px;display:none}
@@ -119,20 +128,32 @@ body.specmode #joy,body.specmode #knobBase,body.specmode #run,body.specmode #jum
 .ghead{width:100%;max-width:1080px;display:flex;align-items:flex-end;gap:12px;flex-wrap:wrap;margin:22px 0 14px}
 #gsel h1{font:600 clamp(30px,5.4vw,46px)/1.05 Mitr,Kanit,sans-serif;color:#fff;margin:0;letter-spacing:-.01em}
 .gsub{margin:6px 0 0;font-size:15px;color:rgba(255,255,255,.7);width:100%}
+.gfr{flex:none;width:100%;max-width:1080px;display:flex;gap:14px;overflow-x:auto;padding:14px 2px 2px;scrollbar-width:none}.gfr::-webkit-scrollbar{display:none}
+.fr{flex:none;width:84px;border:0;background:none;color:#fff;display:flex;flex-direction:column;align-items:center;gap:4px;cursor:pointer;font-family:Kanit,sans-serif;padding:0}
+.fav{position:relative;width:72px;height:72px;border-radius:50%;background:linear-gradient(160deg,#3A3480,#2A2662);display:grid;place-items:center;overflow:visible;font:600 26px Mitr,sans-serif;color:#C9C3FF;border:2px solid rgba(255,255,255,.14)}.fav img{width:100%;height:100%;object-fit:cover;border-radius:50%}
+.fr.on .fav{border-color:#2FCB7A}.fr .dot{position:absolute;right:2px;bottom:2px;width:16px;height:16px;border-radius:50%;background:#2FCB7A;border:3px solid #110F33}.fr .badge{position:absolute;right:-2px;top:-2px;min-width:22px;height:22px;border-radius:11px;background:#FF4D6D;color:#fff;font:600 12px Kanit,sans-serif;display:grid;place-items:center;font-style:normal}
+.fr.add .fav{background:rgba(255,255,255,.08);border-style:dashed;color:#fff}.fr b{font:600 13px Kanit,sans-serif;max-width:84px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}.fr small{font-size:11px;color:rgba(255,255,255,.6);max-width:84px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis;margin-top:-3px}
+#frPanel{position:fixed;z-index:10;top:0;right:0;bottom:0;width:min(400px,100vw);background:linear-gradient(170deg,#FFF6FB,#F1ECFF 50%,#E6F3FF);color:#1A1C2E;font-family:Kanit,sans-serif;padding:14px 16px max(16px,env(safe-area-inset-bottom));overflow:auto;transform:translateX(105%);transition:transform .22s ease;box-shadow:-12px 0 40px rgba(17,15,51,.35)}#frPanel.on{transform:none}
+.frH{display:flex;align-items:center;justify-content:space-between}.frH h3{margin:0;font:600 22px Mitr,Kanit,sans-serif}.frX{width:40px;height:40px;border-radius:50%;border:0;background:#fff;font-size:18px;cursor:pointer;box-shadow:0 2px 6px rgba(0,0,0,.1)}
+#frPanel h4{margin:16px 0 8px;font:600 15px Kanit,sans-serif;color:#6B6F85}.frQ{width:100%;box-sizing:border-box;height:44px;border:1px solid #D9DCE8;border-radius:12px;padding:0 14px;font:500 15px Kanit,sans-serif;margin-bottom:8px;background:#fff}
+.frRow{display:flex;align-items:center;gap:10px;padding:8px;border-radius:14px;background:#fff;margin-bottom:8px}.frRow img{width:48px;height:48px;border-radius:50%;background:#ECEAF8;object-fit:cover}.frRow span{flex:1;min-width:0}.frRow b{display:block;font-weight:600}.frRow small{display:block;color:#6B6F85;font-size:12.5px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.frB{border:0;border-radius:10px;min-height:40px;padding:0 12px;background:#ECEAF8;color:#1A1C2E;font:600 14px Kanit,sans-serif;cursor:pointer}.frB.ok{background:#3D7BFF;color:#fff}.frB:disabled{opacity:.6}.frB.big{flex:1;min-height:48px;font-size:16px}.frB.sure{background:#FF4D6D;color:#fff}
+.frBig{height:min(42vh,340px);display:grid;place-items:center}.frBig img{height:100%;object-fit:contain}.frWho{display:flex;align-items:center;gap:12px;margin-top:4px}.frWho img{width:64px;height:64px;border-radius:50%;background:#fff;object-fit:cover}.frWho b{display:block;font:600 22px Mitr,Kanit,sans-serif}.frWho small{color:#6B6F85}
+.frSt{margin:12px 0;padding:8px 12px;border-radius:12px;background:#ECEAF8;color:#6B6F85;font-weight:600}.frSt.on{background:#DDF7EA;color:#158048}.frBtns{display:flex;gap:8px}.frE{color:#6B6F85}
 .gnet{margin-left:auto;display:flex;align-items:center;gap:8px;height:34px;padding:0 14px;border-radius:99px;background:rgba(47,203,122,.15);color:#7CF0B0;font:600 14px Kanit,sans-serif}.gnet::before{content:"";width:9px;height:9px;border-radius:50%;background:#2FCB7A;box-shadow:0 0 0 4px rgba(47,203,122,.25)}
 .gnet.off{background:rgba(255,255,255,.08);color:rgba(255,255,255,.6)}.gnet.off::before{background:#8A90B8;box-shadow:none}
 #gCards{width:100%;max-width:1080px;display:grid;grid-template-columns:repeat(auto-fill,minmax(190px,1fr));gap:16px}
 .gcard{position:relative;display:flex;flex-direction:column;text-align:left;background:#1D1A4A;border:1px solid rgba(255,255,255,.1);border-radius:24px;padding:8px 8px 14px;cursor:pointer;font-family:Kanit,sans-serif;color:#fff;transition:transform .18s,box-shadow .18s,border-color .18s;box-shadow:0 18px 40px -18px rgba(0,0,0,.7)}
 .gcard:hover{transform:translateY(-4px);border-color:color-mix(in srgb,var(--c) 70%,transparent);box-shadow:0 22px 46px -16px color-mix(in srgb,var(--c) 60%,transparent)}
 .gcard:active{transform:translateY(0) scale(.98)}.gcard:focus-visible{outline:3px solid #fff;outline-offset:3px}
-.gcard svg{width:100%;aspect-ratio:16/10;display:block;border-radius:17px}
+.gcard svg,.gcard .gimg{width:100%;aspect-ratio:16/10;display:block;border-radius:17px;object-fit:cover}
 .gcard b{font:600 20px Mitr,Kanit,sans-serif;margin:12px 8px 4px}.gcard .gd{display:block;font-size:13.5px;margin:0 8px;color:rgba(255,255,255,.68);line-height:1.45;flex:1}
 .gfoot{display:flex!important;align-items:center;gap:8px;margin:12px 8px 0}.gfoot i,.gfoot em{white-space:nowrap}.gcard .gcnt{position:absolute;top:16px;right:16px;font-style:normal;font:600 12px Kanit,sans-serif;color:#06381D;background:#7CF0B0;padding:4px 10px;border-radius:99px}.gfoot{flex-wrap:wrap;row-gap:6px}.gfoot i{font-style:normal;font-size:12.5px;font-weight:600;color:rgba(255,255,255,.75);background:rgba(255,255,255,.08);padding:5px 10px;border-radius:99px}
 .gfoot em{margin-left:auto;font-style:normal;font:600 14px Mitr,Kanit,sans-serif;color:#10102A;background:var(--c);padding:7px 16px;border-radius:99px}
 .gcard.cur{border-color:var(--c);box-shadow:0 0 0 3px color-mix(in srgb,var(--c) 45%,transparent),0 22px 46px -16px color-mix(in srgb,var(--c) 60%,transparent)}
 .gcard.cur::after{content:"สนามล่าสุด";position:absolute;top:16px;left:16px;font:600 12px Kanit,sans-serif;color:#fff;background:rgba(16,16,42,.72);padding:4px 10px;border-radius:99px}
 @media (max-width:560px){.gtop{flex-wrap:wrap;row-gap:8px}.gwho{order:1;flex:1 1 calc(100% - 120px)}.gcoin{order:2;margin-left:0}.gback{order:3}.gtop .gsnd{order:4}.gtop #gShop{order:5;margin-left:auto}#gCards{grid-template-columns:repeat(2,minmax(0,1fr));gap:10px}.gcard{border-radius:20px;padding:6px 6px 12px}.gcard svg{border-radius:15px}.gcard b{font-size:17px;margin:10px 6px 2px}.gcard .gd{font-size:12.5px;margin:0 6px}.gfoot{margin:10px 6px 0;gap:6px}.gfoot i{padding:4px 8px;font-size:11.5px}.gfoot em{padding:6px 11px;font-size:13px}.gcard.cur::after{top:12px;left:12px}}
-@media (max-height:430px){#gsel{padding-top:8px}.ghead{margin:10px 0 10px}#gsel h1{font-size:26px}.gsub{display:none}#gCards{display:flex;overflow-x:auto;gap:12px;padding-bottom:12px;scroll-snap-type:x mandatory}.gcard{flex:0 0 220px;scroll-snap-align:start}.gcard .gd{font-size:12.5px}.gcard svg{aspect-ratio:16/8}}
+@media (max-height:430px){#gsel{padding-top:8px}.ghead{margin:10px 0 10px}#gsel h1{font-size:26px}.gsub{display:none}#gCards{display:flex;overflow-x:auto;gap:12px;padding-bottom:12px;scroll-snap-type:x mandatory}.gcard{flex:0 0 220px;scroll-snap-align:start}.gcard .gd{font-size:12.5px}.gcard svg,.gcard .gimg{aspect-ratio:16/8}}
 @media (prefers-reduced-motion:reduce){.gcard{transition:none}}
 #pq.on ~ #toast{top:100px;bottom:auto}
 body.lightmode #run{display:none!important}
@@ -199,14 +220,15 @@ body.ingame #hint,body.ingame #tr,body.ingame #enter{display:none!important}
   <div class="row"><small style="flex:1" id="qNote">คนครบแล้วเกมเริ่มเอง · เดินออกจากวงเพื่อยกเลิก</small></div>
 </div>
 
-<div class="panel" id="shop" role="dialog" aria-label="ร้านแต่งตัว">
-  <div class="sL"><canvas id="pv" aria-label="ตัวอย่างตัวละคร ลากเพื่อหมุน"></canvas><small>ลากเพื่อหมุนดูรอบตัว</small></div>
-  <div class="sR">
-    <div class="sHead"><h2>ร้านแต่งตัว</h2><span class="pill" style="background:#FFD23D;color:#3A2C00;font-weight:800">เหรียญ <span id="sCoins">0</span></span><button class="btn w" id="sClose">ปิด</button></div>
+<aside id="frPanel" role="dialog" aria-label="เพื่อน"></aside>
+<div id="shop" role="dialog" aria-label="ร้านแต่งตัว">
+  <section class="shMain">
+    <div class="shTop"><h2>ร้านแต่งตัว</h2><span class="shCoin"><i aria-hidden="true"></i><b id="sCoins">0</b></span><button class="shX" id="sClose" aria-label="ปิดร้าน">ปิด</button></div>
     <div class="tabs" id="sTabs"></div>
-    <div class="grid" id="sGrid"></div>
-    <div class="sFoot"><span id="sInfo"></span><button class="btn" id="sAct" style="background:#2FCB7A;color:#06381D">ใส่</button></div>
-  </div>
+    <div class="shBody" id="sGrid"></div>
+  </section>
+  <aside class="shSide"><canvas id="pv" aria-label="ตัวอย่างตัวละคร ลากเพื่อหมุน"></canvas><small class="shHint">ลากเพื่อหมุนดูรอบตัว</small>
+    <div class="sFoot"><span id="sInfo"></span><button class="btn" id="sAct">ใส่</button></div></aside>
 </div>
 <div class="panel" id="mg" aria-live="polite"><div class="mgRow"><small id="mgTop"></small><b id="mgSec"></b></div><h2 id="mgQ"></h2><div id="mgCh"></div><div class="bar"><i id="mgBar"></i></div><small id="mgEx"></small></div>
 <div class="panel" id="vote" role="dialog" aria-label="โหวตเลือกระดับคำถาม"><div class="mgRow"><small id="vTop">ทุกคนมาครบแล้ว · โหวตเลือกคำถาม</small><b id="vSec"></b></div><h2 id="vH">อยากได้คำถามระดับไหน?</h2><div id="vBtns"><button class="btn" data-lv="m3">ม.3<small>ข้อมูลและสารสนเทศ</small><i id="vc-m3"></i></button><button class="btn" data-lv="m5">ม.5<small>Web Application</small><i id="vc-m5"></i></button></div><small id="vNote">เสียงมากที่สุดชนะ · ถ้าเสมอจะสุ่ม</small></div>
@@ -216,7 +238,7 @@ body.ingame #hint,body.ingame #tr,body.ingame #enter{display:none!important}
 <div id="tugHud" aria-live="polite"><div class="ts a" id="tsBoxA"><small>ทีมฟ้า (คุณ)</small><b id="tsA">0</b></div><div class="tmid"><b id="tsSec">50</b><div class="tbar"><i id="tbarA"></i></div><small id="tsMsg"></small></div><div class="ts b" id="tsBoxB"><small>ทีมชมพู</small><b id="tsB">0</b></div></div>
 <div class="panel" id="dead" role="dialog" aria-label="ตกรอบ"></div>
 <div id="spec"><button class="sarr" id="specPrev" aria-label="ดูเพื่อนคนก่อนหน้า">◀</button><span class="sname"><small>ตกรอบแล้ว · กำลังดู</small><b id="specN"></b></span><button class="sarr" id="specNext" aria-label="ดูเพื่อนคนถัดไป">▶</button><button class="btn" id="specOut">ไปเกมต่อไป</button></div>
-<div id="gsel" role="dialog" aria-label="เลือกเกม"><div class="gtop"><a class="btn gback" href="../#student" aria-label="กลับเว็บห้องเรียน">กลับห้องเรียน</a><div class="gwho"><span class="gav" id="gAv" aria-hidden="true">?</span><div><b id="gMe">ผู้เล่น</b><small id="gRoom"></small></div></div><span class="pill gcoin" aria-label="เหรียญ"><b id="gCoins">0</b></span><button class="sndBtn gsnd" aria-pressed="true" aria-label="ปิดเสียง">♪</button><button class="btn" id="gShop">ร้านแต่งตัว</button></div><div class="ghead"><h1>เลือกเกม</h1><span class="gnet off" id="gNet">กำลังเชื่อมต่อ</span><p class="gsub">เลือกสนามแล้วเดินเข้าวาร์ปพร้อมเพื่อน คนครบเกมเริ่มเอง</p></div><div id="gCards"></div></div>
+<div id="gsel" role="dialog" aria-label="เลือกเกม"><div class="gtop"><a class="btn gback" href="../#student" aria-label="กลับเว็บห้องเรียน">กลับห้องเรียน</a><div class="gwho"><span class="gav" id="gAv" aria-hidden="true">?</span><div><b id="gMe">ผู้เล่น</b><small id="gRoom"></small></div></div><span class="pill gcoin" aria-label="เหรียญ"><b id="gCoins">0</b></span><button class="sndBtn gsnd" aria-pressed="true" aria-label="ปิดเสียง">♪</button><button class="btn" id="gShop">ร้านแต่งตัว</button></div><div class="gfr" id="gFriends" aria-label="เพื่อน"></div><div class="ghead"><h1>เลือกเกม</h1><span class="gnet off" id="gNet">กำลังเชื่อมต่อ</span><p class="gsub">เลือกสนามแล้วเดินเข้าวาร์ปพร้อมเพื่อน คนครบเกมเริ่มเอง</p></div><div id="gCards"></div></div>
 <div class="panel" id="mgRes" role="dialog" aria-label="ผลการแข่งขัน"></div>
 <div id="toast"></div>
 <div id="flash"></div>
@@ -332,16 +354,112 @@ const OUTFITS = {
   track: { n: 'แจ็กเก็ตขาวดำ', p: 150, shirt: '#F6F6F6', front: 'track', lower: 'pants', lowC: '#1D1F26', shoe: '#F4F4F4', long: 1, sleeveC: '#17181F', big: 1 },
   redjk: { n: 'ฮู้ดแดง + ยีนส์เทาขาบาน', p: 150, shirt: '#B3262E', front: 'redjk', lower: 'wide', lowC: '#B9BCC4', lowTex: 'denim', shoe: '#F4F4F4', long: 1, big: 1 },
   pajama: { n: 'ชุดนอนลายหมี', p: 120, shirt: '#C9CCD3', front: 'pajama', all: 1, lower: 'pants', lowC: '#C9CCD3', lowTex: 'bears', shoe: '#FFFFFF', long: 1, slipper: 1 },
-  astro: { n: 'นักบินอวกาศ', p: 200, shirt: '#F2F4F8', front: 'astro', lower: 'pants', lowC: '#E4E8EF', shoe: '#8E97AB', long: 1, belt: '#8E97AB' }
+  astro: { n: 'นักบินอวกาศ', p: 200, shirt: '#F2F4F8', front: 'astro', lower: 'pants', lowC: '#E4E8EF', shoe: '#8E97AB', long: 1, belt: '#8E97AB' },
+  skypuff: { n: 'ฮู้ดฟ้าฟู + ขาบานขาว', p: 260, shirt: '#BFE3FF', front: 'hoodie', lower: 'wide', lowC: '#F4F8FF', shoe: '#FFFFFF', long: 1, big: 1 },
+  blacksuit: { n: 'สูทดำโอเวอร์ไซส์', p: 320, shirt: '#17181F', front: 'leather', lower: 'wide', lowC: '#17181F', shoe: '#17171C', long: 1, big: 1 },
+  whitesuit: { n: 'สูทขาวลายทอง', p: 340, shirt: '#F7F5EE', front: 'leather', lower: 'pants', lowC: '#F7F5EE', shoe: '#F4F4F4', long: 1, big: 1, belt: '#F2B705' },
+  // แฟชั่นยุคนี้ (ชุดใหม่ 50 แบบ)
+  cleangirl: { n: 'เสื้อครอปครีม + กางเกงขาบานขาว', p: 180, shirt: '#F3E6D3', front: 'crop', all: 1, lower: 'wide', lowC: '#F7F5F0', shoe: '#F4F4F4' },
+  balletcore: { n: 'ครอปชมพูพาสเทล + กระโปรงพลีท', p: 190, shirt: '#FFD6E3', front: 'crop', all: 1, lower: 'skirt', skirtC: '#FFC2D8', lowC: '#FFC2D8', shoe: '#FFFFFF', socks: '#FFFFFF' },
+  tennis: { n: 'เสื้อยืดขาว + กระโปรงเทนนิสเขียว', p: 170, shirt: '#FFFFFF', front: 'tee', lower: 'skirt', skirtC: '#2F8F5A', lowC: '#2F8F5A', shoe: '#FFFFFF', socks: '#FFFFFF' },
+  denimset: { n: 'ครอปยีนส์ + ยีนส์ขาบาน', p: 220, shirt: '#7FA6D6', front: 'crop', all: 1, lower: 'wide', lowC: '#6E95C8', lowTex: 'denim', shoe: '#F4F4F4' },
+  coquette: { n: 'ครอปขาว + กระโปรงพลีทแดง', p: 200, shirt: '#FFFFFF', front: 'crop', all: 1, lower: 'skirt', skirtC: '#C8323C', lowC: '#C8323C', shoe: '#17171C', socks: '#FFFFFF' },
+  lavender: { n: 'ฮู้ดลาเวนเดอร์ + ขาบานครีม', p: 210, shirt: '#C9B5F0', front: 'hoodie', lower: 'wide', lowC: '#EFE6D6', shoe: '#FFFFFF', long: 1 },
+  mochahood: { n: 'ฮู้ดสีมอคค่า + ขาบานน้ำตาล', p: 210, shirt: '#9C7A62', front: 'hoodie', lower: 'wide', lowC: '#6E5341', shoe: '#F4F4F4', long: 1 },
+  matcha: { n: 'ครอปเขียวมัทฉะ + กระโปรงครีม', p: 190, shirt: '#A9C98A', front: 'crop', all: 1, lower: 'skirt', skirtC: '#F1E8D6', lowC: '#F1E8D6', shoe: '#FFFFFF', socks: '#FFFFFF' },
+  butter: { n: 'เสื้อยืดสีเนย + ยีนส์ฟอก', p: 180, shirt: '#FFE9A3', front: 'tee', lower: 'wide', lowC: '#A8C2E0', lowTex: 'denim', shoe: '#FFFFFF' },
+  cherry: { n: 'ลายขวางแดงขาว + กระโปรงดำ', p: 200, shirt: '#FFFFFF', front: 'stripe', all: 1, lower: 'skirt', skirtC: '#1D1F26', lowC: '#1D1F26', shoe: '#C8323C', socks: '#FFFFFF' },
+  pinktrack: { n: 'แจ็กเก็ตวอร์มชมพู + ขาบานขาว', p: 230, shirt: '#FF9EC0', front: 'track', lower: 'wide', lowC: '#FFFFFF', shoe: '#F4F4F4', long: 1, sleeveC: '#FFFFFF', big: 1 },
+  varsitypink: { n: 'วาร์ซิตี้ชมพู + กระโปรงยีนส์', p: 260, shirt: '#FF7FB0', front: 'varsity', lower: 'skirt', skirtC: '#7FA6D6', lowC: '#7FA6D6', shoe: '#FFFFFF', long: 1, sleeveC: '#FFFFFF', band: '#1D1F26', big: 1, socks: '#FFFFFF' },
+  blackcrop: { n: 'ครอปดำ + คาร์โก้ขาว', p: 200, shirt: '#1D1F26', front: 'crop', all: 1, lower: 'wide', lowC: '#F2F2EE', shoe: '#17171C' },
+  mintcrop: { n: 'ครอปมิ้นต์ + ยีนส์ขาบาน', p: 190, shirt: '#9FE5CF', front: 'crop', all: 1, lower: 'wide', lowC: '#7FA6D6', lowTex: 'denim', shoe: '#FFFFFF' },
+  kpopstage: { n: 'แจ็กเก็ตหนังขาว + กระโปรงดำ', p: 300, shirt: '#F4F4F6', front: 'leather', lower: 'skirt', skirtC: '#17171C', lowC: '#17171C', shoe: '#17171C', long: 1, big: 1, socks: '#17171C' },
+  peachhood: { n: 'ฮู้ดพีช + กางเกงขาสั้นยีนส์', p: 180, shirt: '#FFC2A8', front: 'hoodie', lower: 'shorts', lowC: '#7FA6D6', lowTex: 'denim', shoe: '#FFFFFF', long: 1 },
+  lilacstripe: { n: 'ลายขวางม่วง + ขาบานม่วงอ่อน', p: 200, shirt: '#E3D6FF', front: 'stripe', all: 1, lower: 'wide', lowC: '#CDB9F5', shoe: '#FFFFFF' },
+  cottage: { n: 'ครอปครีม + กระโปรงลายดอก', p: 210, shirt: '#FFF4E0', front: 'crop', all: 1, lower: 'skirt', skirtC: '#E8A6B8', lowC: '#E8A6B8', shoe: '#8A5A3A', socks: '#FFFFFF' },
+  sporty: { n: 'เสื้อพละชมพู + เลกกิ้งดำ', p: 170, shirt: '#FF8FB8', front: 'pe', lower: 'pants', lowC: '#1D1F26', shoe: '#FFFFFF' },
+  denimdress: { n: 'ฮู้ดยีนส์ + กระโปรงยีนส์', p: 230, shirt: '#6E95C8', front: 'redjk', lower: 'skirt', skirtC: '#5A7FB5', lowC: '#5A7FB5', shoe: '#FFFFFF', long: 1, big: 1, socks: '#FFFFFF' },
+  y2kblue: { n: 'ครอปฟ้า Y2K + คาร์โก้เทา', p: 200, shirt: '#9FD0FF', front: 'crop', all: 1, lower: 'wide', lowC: '#B9BCC4', shoe: '#F4F4F4' },
+  goldtrack: { n: 'แจ็กเก็ตวอร์มครีม + ขาบานน้ำตาล', p: 230, shirt: '#F1E2C2', front: 'track', lower: 'wide', lowC: '#8A6A4E', shoe: '#F4F4F4', long: 1, sleeveC: '#8A6A4E', big: 1 },
+  redvars: { n: 'วาร์ซิตี้แดงครีม + กระโปรงพลีทเทา', p: 260, shirt: '#B3262E', front: 'varsity', lower: 'skirt', skirtC: '#9CA1AD', lowC: '#9CA1AD', shoe: '#F4F4F4', long: 1, sleeveC: '#F1E2C2', band: '#F1E2C2', big: 1, socks: '#FFFFFF' },
+  nightcrop: { n: 'ครอปม่วงเข้ม + คาร์โก้ลายพราง', p: 220, shirt: '#3A2E6B', front: 'crop', all: 1, lower: 'wide', lowC: '#6B7A4A', lowTex: 'camo', shoe: '#17171C' },
+  sakura: { n: 'ฮู้ดชมพูซากุระ + ขาบานขาว', p: 210, shirt: '#FFC9DC', front: 'hoodie', lower: 'wide', lowC: '#FFFFFF', shoe: '#FFC9DC', long: 1 },
+  oldmoney: { n: 'เสื้อยืดครีม + สแล็กเบจ', p: 200, shirt: '#F1E6D2', front: 'tee', lower: 'pants', lowC: '#BFA684', shoe: '#5A3A22' },
+  blackfit: { n: 'เสื้อยืดดำโอเวอร์ไซส์ + คาร์โก้ดำ', p: 200, shirt: '#1D1F26', front: 'tee', lower: 'wide', lowC: '#17181F', shoe: '#F4F4F4', big: 1 },
+  whitefit: { n: 'เสื้อยืดขาวโอเวอร์ไซส์ + ยีนส์ขาบาน', p: 190, shirt: '#FFFFFF', front: 'tee', lower: 'wide', lowC: '#7FA6D6', lowTex: 'denim', shoe: '#F4F4F4', big: 1 },
+  gorpcore: { n: 'ฮู้ดเขียวขี้ม้า + คาร์โก้ลายพราง', p: 240, shirt: '#5E6B3E', front: 'hoodie', lower: 'wide', lowC: '#6B7A4A', lowTex: 'camo', shoe: '#3A2A1A', long: 1, big: 1 },
+  navyvars: { n: 'วาร์ซิตี้กรม + คาร์โก้ครีม', p: 260, shirt: '#22305E', front: 'varsity', lower: 'wide', lowC: '#E9DFC9', shoe: '#F4F4F4', long: 1, sleeveC: '#F1E2C2', band: '#F1E2C2', big: 1 },
+  greenvars: { n: 'วาร์ซิตี้เขียว + ยีนส์ฟอก', p: 260, shirt: '#1F6B45', front: 'varsity', lower: 'wide', lowC: '#A8C2E0', lowTex: 'denim', shoe: '#F4F4F4', long: 1, sleeveC: '#F4F4F4', band: '#F4F4F4', big: 1 },
+  brownleather: { n: 'แจ็กเก็ตหนังน้ำตาล + ยีนส์ดำ', p: 280, shirt: '#6E4A32', front: 'leather', lower: 'pants', lowC: '#1D1F26', shoe: '#17171C', long: 1, big: 1 },
+  streetred: { n: 'ฮู้ดแดงสด + คาร์โก้ดำ', p: 230, shirt: '#D8323C', front: 'redjk', lower: 'wide', lowC: '#1D1F26', shoe: '#F4F4F4', long: 1, big: 1 },
+  graytrack: { n: 'แจ็กเก็ตวอร์มเทา + กางเกงวอร์มดำ', p: 220, shirt: '#9CA1AD', front: 'track', lower: 'pants', lowC: '#1D1F26', shoe: '#F4F4F4', long: 1, sleeveC: '#1D1F26', big: 1 },
+  bluetrack: { n: 'แจ็กเก็ตวอร์มฟ้า + ขาสั้นดำ', p: 210, shirt: '#3D7BFF', front: 'track', lower: 'shorts', lowC: '#1D1F26', shoe: '#F4F4F4', long: 1, sleeveC: '#FFFFFF', big: 1 },
+  skater: { n: 'เสื้อยืดลายขวาง + ขาสั้นคาร์โก้', p: 180, shirt: '#FFFFFF', front: 'stripe', all: 1, lower: 'shorts', lowC: '#6B7A4A', shoe: '#17171C' },
+  techwear: { n: 'ฮู้ดดำเทควแวร์ + คาร์โก้เทา', p: 260, shirt: '#17181F', front: 'hoodie', lower: 'wide', lowC: '#5A5F6B', shoe: '#17171C', long: 1, big: 1, belt: '#3DF5C8' },
+  sagehood: { n: 'ฮู้ดเขียวเสจ + ขาบานครีม', p: 210, shirt: '#9DB39A', front: 'hoodie', lower: 'wide', lowC: '#EFE6D6', shoe: '#FFFFFF', long: 1, big: 1 },
+  cityboy: { n: 'เสื้อยืดน้ำตาล + สแล็กดำขากว้าง', p: 210, shirt: '#8A6A4E', front: 'tee', lower: 'wide', lowC: '#1D1F26', shoe: '#17171C', big: 1 },
+  denimjk: { n: 'ฮู้ดยีนส์ + ยีนส์ดำ', p: 240, shirt: '#5A7FB5', front: 'redjk', lower: 'pants', lowC: '#1D1F26', shoe: '#F4F4F4', long: 1, big: 1 },
+  basketball: { n: 'ชุดบาสสีม่วงทอง', p: 220, shirt: '#5B2A86', front: 'pe', lower: 'shorts', lowC: '#F2B705', shoe: '#FFFFFF' },
+  football: { n: 'ชุดบอลฟ้าขาว', p: 220, shirt: '#7EC8F5', front: 'pe', lower: 'shorts', lowC: '#FFFFFF', shoe: '#1D1F26', socks: '#7EC8F5' },
+  gamerred: { n: 'ฮู้ดเกมเมอร์แดง + กางเกงดำ', p: 200, shirt: '#8E1F2E', front: 'hoodie', lower: 'pants', lowC: '#1F2233', shoe: '#3DF5C8', long: 1 },
+  neonhood: { n: 'ฮู้ดเขียวนีออน + คาร์โก้ดำ', p: 230, shirt: '#7CF05A', front: 'hoodie', lower: 'wide', lowC: '#17181F', shoe: '#17171C', long: 1, big: 1 },
+  bwvars: { n: 'วาร์ซิตี้ดำขาว + ขาบานดำ', p: 260, shirt: '#17181F', front: 'varsity', lower: 'wide', lowC: '#17181F', shoe: '#F4F4F4', long: 1, sleeveC: '#F4F4F4', band: '#F4F4F4', big: 1 },
+  whiteleather: { n: 'แจ็กเก็ตหนังครีม + ยีนส์ฟอก', p: 280, shirt: '#EDE4D3', front: 'leather', lower: 'wide', lowC: '#A8C2E0', lowTex: 'denim', shoe: '#F4F4F4', long: 1, big: 1 },
+  pastelstripe: { n: 'ลายขวางฟ้า + ขาสั้นขาว', p: 170, shirt: '#D6ECFF', front: 'stripe', all: 1, lower: 'shorts', lowC: '#FFFFFF', shoe: '#FFFFFF' },
+  ninjapurple: { n: 'ชุดนินจาม่วง', p: 260, shirt: '#3A2E6B', front: 'ninja', lower: 'pants', lowC: '#3A2E6B', shoe: '#2A2C38', long: 1, belt: '#FFD23D' },
+  heroblue: { n: 'ชุดฮีโร่สีน้ำเงิน', p: 280, shirt: '#2B5ED8', front: 'hero', lower: 'pants', lowC: '#1D1F26', shoe: '#2B5ED8', long: 1, belt: '#F4F4F4' },
+  astropink: { n: 'ชุดนักบินอวกาศชมพู', p: 350, shirt: '#FFE3EE', front: 'astro', lower: 'pants', lowC: '#FFD6E3', shoe: '#C9A8F0', long: 1, belt: '#C9A8F0' }
 };
 const HAIRS = { short: ['ทรงนักเรียน', 0], spike: ['ผมตั้ง', 0], long: ['ผมยาว', 0], bangs: ['หน้าม้า', 0], pony: ['หางม้า', 0], bob: ['บ๊อบ', 50], twin: ['แกละสองข้าง', 60], mohawk: ['โมฮอว์ก', 70], afro: ['ผมฟู', 80], wolf: ['วูล์ฟคัต', 70], hime: ['ผมยาวหน้าม้าตรง', 90], buns: ['ดังโงะคู่', 80], braids: ['ผมเปียคู่', 90], wavy: ['ผมลอนยาว', 110], messy: ['ผมฟูยุ่งเท่ ๆ', 100], emo: ['ผมปรกตาข้างเดียว', 100] };
-const HATS = { none: ['ไม่ใส่', 0], bow: ['โบว์ชมพู', 40], flower: ['กิ๊บดอกไม้', 35], catband: ['คาดผมหูแมวขาว', 70], catbeanie: ['บีนนี่หูแมว', 90], shadestop: ['แว่นดำเกยหัว', 50], cap: ['แก๊ปสีฟ้า', 40], beanie: ['บีนนี่', 40], cat: ['หูแมว', 60], phones: ['หูฟังเกมเมอร์', 90], crown: ['มงกุฎทอง', 180], bubble: ['หมวกอวกาศ', 120] };
+const HATS = { none: ['ไม่ใส่', 0], halo: ['วงแหวนนางฟ้าทอง', 420], horns: ['เขาปีศาจดำ', 380], bow: ['โบว์ชมพู', 40], flower: ['กิ๊บดอกไม้', 35], catband: ['คาดผมหูแมวขาว', 70], catbeanie: ['บีนนี่หูแมว', 90], shadestop: ['แว่นดำเกยหัว', 50], cap: ['แก๊ปสีฟ้า', 40], beanie: ['บีนนี่', 40], cat: ['หูแมว', 60], phones: ['หูฟังเกมเมอร์', 90], crown: ['มงกุฎทอง', 180], bubble: ['หมวกอวกาศ', 120] };
 const EXPR = { basic: ['หน้ายิ้ม', 0], cute: ['ตาโตอนิเมะ', 60], sleepy: ['ยิ้มตาปิด', 50], cool: ['ตาคมเท่', 60], wink: ['ขยิบตา', 50], sparkle: ['ตาวิบวับ', 80], bored: ['หน้าง่วงเฉย ๆ', 50], happy: ['ยิ้มตาหยี', 50], frown: ['หน้ามุ่ยตาชมพู', 60] };
 const NECKS = { none: ['ไม่ใส่', 0], scarf: ['ผ้าพันคอลายสก๊อต', 60], chain: ['สร้อยเงิน', 40], tie: ['เนกไทแดง', 40], phonesN: ['หูฟังคล้องคอ', 50] };
 const SHOES = { auto: ['ตามชุด', 0], bowshoe: ['รองเท้าโบว์', 40], warmers: ['ปลอกขาลูกไม้', 60], fluffy: ['บูทขนฟู', 90], chunky: ['ผ้าใบพื้นหนา', 70], bearslip: ['สลิปเปอร์หมี', 60] };
 const FACES = { none: ['ไม่ใส่', 0], glasses: ['แว่นตา', 30], shades: ['แว่นกันแดด', 50], mask: ['ผ้าปิดหน้านินจา', 60] };
-const BACKS = { none: ['ไม่ใส่', 0], bag: ['กระเป๋านักเรียน', 30], cape: ['ผ้าคลุมฮีโร่', 120], jet: ['เจ็ตแพ็ก', 160], wings: ['ปีกนางฟ้า', 220], catpal: ['แมวเกาะไหล่', 140], shark: ['ตุ๊กตาฉลาม', 150] };
+const BACKS = { none: ['ไม่ใส่', 0], aura: ['ออร่าสายฟ้าม่วง', 650], katana: ['ดาบซามูไร', 480], bag: ['กระเป๋านักเรียน', 30], cape: ['ผ้าคลุมฮีโร่', 120], jet: ['เจ็ตแพ็ก', 160], wings: ['ปีกนางฟ้า', 220], catpal: ['แมวเกาะไหล่', 140], shark: ['ตุ๊กตาฉลาม', 150] };
 const HAIRC = [['#1E1410', 'ดำ'], ['#5A3A22', 'น้ำตาล'], ['#D8432B', 'แดง'], ['#F2B705', 'ทอง'], ['#FF7FB0', 'ชมพู'], ['#3D7BFF', 'ฟ้า'], ['#B55CFF', 'ม่วง'], ['#F4F4F4', 'ขาว']];
+// ของตกแต่งรุ่นสีใหม่ (ใช้ทรงเดิม เปลี่ยนสี)
+const VARI = {
+  aura_blue: ['back', 'aura', '#3DC9F5'], aura_red: ['back', 'aura', '#FF3D5A'], wings_blk: ['back', 'wings', '#26232E'], wings_gold: ['back', 'wings', '#FFD86B'], cape_wht: ['back', 'cape', '#F4F4F6'], horns_wht: ['hat', 'horns', '#F4F4F6'], halo_dark: ['hat', 'halo', '#8A5CFF'], katana_wht: ['back', 'katana', '#F4F4F6'],
+  cap_blk: ['hat', 'cap', '#1D1F26'],
+  cap_wht: ['hat', 'cap', '#F4F4F4'],
+  cap_pnk: ['hat', 'cap', '#FF9EC0'],
+  cap_beige: ['hat', 'cap', '#D9C3A0'],
+  cap_grn: ['hat', 'cap', '#3F7A4E'],
+  bean_blk: ['hat', 'beanie', '#1D1F26'],
+  bean_gry: ['hat', 'beanie', '#9CA1AD'],
+  bean_pnk: ['hat', 'beanie', '#FFB3CC'],
+  bean_crm: ['hat', 'beanie', '#F1E6D2'],
+  bean_lav: ['hat', 'beanie', '#C9B5F0'],
+  bow_blk: ['hat', 'bow', '#1D1F26'],
+  bow_red: ['hat', 'bow', '#C8323C'],
+  bow_wht: ['hat', 'bow', '#F7F7F7'],
+  cat_pnk: ['hat', 'cat', '#FF9EC0'],
+  cat_wht: ['hat', 'cat', '#F4F4F6'],
+  ph_wht: ['hat', 'phones', '#F4F4F6'],
+  ph_pnk: ['hat', 'phones', '#FF9EC0'],
+  ph_pur: ['hat', 'phones', '#9A6BFF'],
+  scarf_red: ['neck', 'scarf', '#F2B9B9'],
+  scarf_grn: ['neck', 'scarf', '#C9E6C2'],
+  scarf_crm: ['neck', 'scarf', '#F3E6D3'],
+  chain_gold: ['neck', 'chain', '#F2B705'],
+  tie_blk: ['neck', 'tie', '#1D1F26'],
+  tie_nvy: ['neck', 'tie', '#22305E'],
+  tie_pnk: ['neck', 'tie', '#FF9EC0'],
+  phn_wht: ['neck', 'phonesN', '#F4F4F6'],
+  phn_pnk: ['neck', 'phonesN', '#FF9EC0'],
+  phn_grn: ['neck', 'phonesN', '#7CF05A'],
+  bag_blk: ['back', 'bag', '#1D1F26'],
+  bag_pnk: ['back', 'bag', '#FF9EC0'],
+  bag_beige: ['back', 'bag', '#D9C3A0'],
+  bag_wht: ['back', 'bag', '#F4F4F4'],
+  bag_grn: ['back', 'bag', '#3F7A4E'],
+  bag_lav: ['back', 'bag', '#C9B5F0'],
+  cape_blk: ['back', 'cape', '#1D1F26'],
+  cape_pur: ['back', 'cape', '#5B2A86'] };
+HATS.cap_blk = ['แก๊ปดำ', 80]; HATS.cap_wht = ['แก๊ปขาว', 80]; HATS.cap_pnk = ['แก๊ปชมพู', 90]; HATS.cap_beige = ['แก๊ปเบจ', 90]; HATS.cap_grn = ['แก๊ปเขียวป่า', 90]; HATS.bean_blk = ['บีนนี่ดำ', 80]; HATS.bean_gry = ['บีนนี่เทา', 80]; HATS.bean_pnk = ['บีนนี่ชมพู', 90]; HATS.bean_crm = ['บีนนี่ครีม', 90]; HATS.bean_lav = ['บีนนี่ลาเวนเดอร์', 90]; HATS.bow_blk = ['โบว์ดำ', 70]; HATS.bow_red = ['โบว์แดง', 70]; HATS.bow_wht = ['โบว์ขาว', 70]; HATS.cat_pnk = ['หูแมวชมพู', 100]; HATS.cat_wht = ['หูแมวขาว', 100]; HATS.ph_wht = ['หูฟังไร้สายขาว', 150]; HATS.ph_pnk = ['หูฟังชมพู', 150]; HATS.ph_pur = ['หูฟังม่วง', 150]; NECKS.scarf_red = ['ผ้าพันคอลายสก๊อตแดง', 90]; NECKS.scarf_grn = ['ผ้าพันคอลายสก๊อตเขียว', 90]; NECKS.scarf_crm = ['ผ้าพันคอลายสก๊อตครีม', 90]; NECKS.chain_gold = ['สร้อยทอง', 120]; NECKS.tie_blk = ['เนกไทดำ', 60]; NECKS.tie_nvy = ['เนกไทกรม', 60]; NECKS.tie_pnk = ['โบว์ไทชมพู', 70]; NECKS.phn_wht = ['หูฟังคล้องคอขาว', 90]; NECKS.phn_pnk = ['หูฟังคล้องคอชมพู', 90]; NECKS.phn_grn = ['หูฟังคล้องคอเขียวนีออน', 90]; BACKS.bag_blk = ['เป้ดำมินิมอล', 80]; BACKS.bag_pnk = ['เป้ชมพู', 80]; BACKS.bag_beige = ['เป้เบจ', 80]; BACKS.bag_wht = ['เป้ขาว', 80]; BACKS.bag_grn = ['เป้เขียวขี้ม้า', 90]; BACKS.bag_lav = ['เป้ลาเวนเดอร์', 90]; BACKS.cape_blk = ['ผ้าคลุมดำ', 200]; BACKS.cape_pur = ['ผ้าคลุมม่วง', 200]; 
+BACKS.aura_blue = ['ออร่าสายฟ้าฟ้า', 650]; BACKS.aura_red = ['ออร่าไฟแดง', 650]; BACKS.wings_blk = ['ปีกปีศาจดำ', 520]; BACKS.wings_gold = ['ปีกทองเทวดา', 600]; BACKS.cape_wht = ['ผ้าคลุมขาว', 220]; HATS.horns_wht = ['เขาแกะขาว', 380]; HATS.halo_dark = ['วงแหวนม่วงมืด', 420]; BACKS.katana_wht = ['ดาบด้ามขาว', 480];
+HAIRC.push(['#B8B8C2', 'เทาแอช'], ['#8A6E5A', 'น้ำตาลแอช'], ['#9FE5CF', 'มิ้นต์'], ['#C9B5F0', 'ลาเวนเดอร์'], ['#FFC2A8', 'พีช'], ['#E6E8EE', 'ซิลเวอร์'], ['#7A2335', 'เบอร์กันดี'], ['#F4E2B8', 'บลอนด์ครีม'], ['#2E3E6B', 'น้ำเงินเข้ม'], ['#FF6B5E', 'ส้มคอรัล'], ['#3A5F3A', 'เขียวเข้ม'], ['#FF4FA3', 'ชมพูช็อก']);
 
 // ---------- blocky avatar ----------
 const SKIN = '#F2C9A0';
@@ -420,7 +538,8 @@ function meMarker(A) { const arr = new T.Group(), gm = new T.MeshLambertMaterial
   const rim = new T.Mesh(new T.ConeGeometry(.5, .74, 4), wm); rim.rotation.x = Math.PI; rim.rotation.y = Math.PI / 4; arr.add(rim);
   arr.scale.setScalar(1.45); arr.position.y = 4.95; arr.userData.base = 4.95; A.add(arr); A.userData.marker = arr;
   const t = label([ME.name + ' · ' + ME.room], { w: 3.2, bg: 'rgba(22,160,78,.94)', ink: '#FFFFFF' }); t.material.depthTest = false; t.renderOrder = 10; t.position.set(0, -.35, .4); A.add(t); A.userData.meTag = t; }
-function makeAvatar(o, target = scene) { const A = o.body === 'smooth' ? makeSmooth(o, target) : makeBlocky(o, target); if (o.me) meMarker(A); return A; }
+var VC = {};
+function makeAvatar(o, target = scene) { const o2 = { ...o }; VC = {}; ['hat', 'neck', 'back'].forEach(c => { const v = VARI[o2[c]]; if (v) { o2[c] = v[1]; VC[c] = v[2]; } }); o = o2; const A = o.body === 'smooth' ? makeSmooth(o, target) : makeBlocky(o, target); VC = {}; if (o.me) meMarker(A); return A; }
 function makeBlocky(o, target = scene) {
   const A = new T.Group(), body = new T.Group(); A.add(body);
   const mk = (w, h, d, mat, x, y, z, parent = body) => { const m = new T.Mesh(new T.BoxGeometry(w, h, d), mat); m.position.set(x, y, z); m.castShadow = true; parent.add(m); return m; };
@@ -502,6 +621,7 @@ function makeBlocky(o, target = scene) {
   A.userData = { arms, legs, body, wings, ph: Math.random() * 6, vy: 0, y: 0 }; target.add(A); return A;
 }
 function animate(A, speed, dt) {
+  if (A.userData.body && A.userData.body.userData.aura) A.userData.body.userData.aura.rotation.y += dt * 1.6;
   const U = A.userData, moving = speed > .2, air = U.air != null ? U.air : U.y > .05, k = Math.min(1, dt * 14), run = Math.min(1, speed / 4);
   U.ph += dt * (moving ? 5 + speed * 2.3 : 1.4);
   const sn = Math.sin(U.ph), amp = moving ? .6 + .5 * run : 0, L = (o, prop, v) => { o.rotation[prop] += (v - o.rotation[prop]) * k; };
@@ -591,15 +711,17 @@ function makeSmooth(o, target = scene) {
   // ----- hats -----
   const hat = o.hat || 'none';
   const ear = (x, y, z, r, h, mat, rz = 0) => { const e = add(new T.ConeGeometry(r, h, 12), mat, x, y, z); e.rotation.z = rz; e.scale.z = .55; return e; };
-  if (hat === 'bow') { const pk = Mt('#FF8FB8'); [-1, 1].forEach(s => ball(.15, pk, .38 + s * .13, HC + .5, .22, 1, .75, .45).rotation.z = s * .5); ball(.06, Mt('#FF5FA2'), .38, HC + .5, .25); }
+  if (hat === 'bow') { const pk = Mt(VC.hat || '#FF8FB8'); [-1, 1].forEach(s => ball(.15, pk, .38 + s * .13, HC + .5, .22, 1, .75, .45).rotation.z = s * .5); ball(.06, Mt(VC.hat ? '#FFFFFF' : '#FF5FA2'), .38, HC + .5, .25); }
   if (hat === 'flower') { const wf = Mt('#FFFFFF'); for (let i = 0; i < 5; i++) { const a = i * 1.257; ball(.07, wf, -.38 + Math.cos(a) * .08, HC + .4 + Math.sin(a) * .08, .45, 1, 1, .5); } ball(.05, Mt('#FFD23D'), -.38, HC + .4, .48); }
   if (hat === 'catband') { const wm = Mt('#F4F4F6'); add(new T.TorusGeometry(R * 1.06, .035, 8, 32, Math.PI), wm, 0, HC, .08); [-1, 1].forEach(s => { ear(s * .34, HC + .66, .06, .15, .34, wm, -s * .35); ear(s * .33, HC + .64, .1, .08, .2, Mt('#FFB3CC'), -s * .35); }); ball(.07, Mt('#FF8FB8'), .22, HC + .6, .3, 1.4, 1, .6); }
   if (hat === 'catbeanie') { const bw = Mt('#EEF1F6', true); cap(1.3, -.22, 1.13, bw); add(new T.TorusGeometry(R * 1.02, .07, 8, 32), Mt('#DADFEA'), 0, HC + .17, -.05).rotation.x = Math.PI / 2 - .22; [-1, 1].forEach(s => ear(s * .4, HC + .7, -.05, .16, .34, bw, -s * .3)); }
-  if (hat === 'cap') { cap(1.25, -.15, 1.09, Mt('#3D7BFF', true)); const b = add(new T.CylinderGeometry(.42, .42, .04, 24), Mt('#2B5ED8'), 0, HC + .3, .55); b.scale.z = .75; b.rotation.x = .18; ball(.06, Mt('#FFFFFF'), 0, HC + .66, -.05); }
-  if (hat === 'beanie') { const bm = Mt('#FF7A3D', true); cap(1.3, -.2, 1.12, bm); add(new T.TorusGeometry(R * 1.02, .08, 8, 32), Mt('#FFD23D'), 0, HC + .18, -.05).rotation.x = Math.PI / 2 - .2; ball(.14, Mt('#FFFFFF'), 0, HC + .72, -.05); }
-  if (hat === 'cat') [-1, 1].forEach(s => { ear(s * .34, HC + .62, 0, .15, .34, Mt('#2A2A35'), -s * .35); ear(s * .33, HC + .6, .05, .08, .2, Mt('#FF9EC0'), -s * .35); });
-  if (hat === 'phones') { const pm = Mt('#2A2C38'); add(new T.TorusGeometry(R * 1.08, .05, 8, 32, Math.PI), pm, 0, HC, 0); [-1, 1].forEach(s => { const c = add(new T.CylinderGeometry(.2, .2, .14, 20), pm, s * .64, HC, 0); c.rotation.z = Math.PI / 2; const gl = add(new T.CylinderGeometry(.13, .13, .02, 20), new T.MeshBasicMaterial({ color: '#3DF5C8' }), s * .72, HC, 0); gl.rotation.z = Math.PI / 2; }); }
+  if (hat === 'cap') { cap(1.25, -.15, 1.09, Mt(VC.hat || '#3D7BFF', true)); const b = add(new T.CylinderGeometry(.42, .42, .04, 24), Mt(VC.hat || '#2B5ED8'), 0, HC + .3, .55); b.scale.z = .75; b.rotation.x = .18; ball(.06, Mt('#FFFFFF'), 0, HC + .66, -.05); }
+  if (hat === 'beanie') { const bm = Mt(VC.hat || '#FF7A3D', true); cap(1.3, -.2, 1.12, bm); add(new T.TorusGeometry(R * 1.02, .08, 8, 32), VC.hat ? bm : Mt('#FFD23D'), 0, HC + .18, -.05).rotation.x = Math.PI / 2 - .2; ball(.14, Mt('#FFFFFF'), 0, HC + .72, -.05); }
+  if (hat === 'cat') [-1, 1].forEach(s => { ear(s * .34, HC + .62, 0, .15, .34, Mt(VC.hat || '#2A2A35'), -s * .35); ear(s * .33, HC + .6, .05, .08, .2, Mt('#FF9EC0'), -s * .35); });
+  if (hat === 'phones') { const pm = Mt(VC.hat || '#2A2C38'); add(new T.TorusGeometry(R * 1.08, .05, 8, 32, Math.PI), pm, 0, HC, 0); [-1, 1].forEach(s => { const c = add(new T.CylinderGeometry(.2, .2, .14, 20), pm, s * .64, HC, 0); c.rotation.z = Math.PI / 2; const gl = add(new T.CylinderGeometry(.13, .13, .02, 20), new T.MeshBasicMaterial({ color: '#3DF5C8' }), s * .72, HC, 0); gl.rotation.z = Math.PI / 2; }); }
   if (hat === 'crown') { const gold = new T.MeshToonMaterial({ color: '#F2B705', emissive: '#7A5200', emissiveIntensity: .4, side: T.DoubleSide }); add(new T.CylinderGeometry(.4, .4, .22, 24, 1, true), gold, 0, HC + .62, 0); for (let i = 0; i < 5; i++) { const a = i * 1.257; add(new T.ConeGeometry(.08, .22, 8), gold, Math.sin(a) * .4, HC + .84, Math.cos(a) * .4); } ball(.06, Mt('#D8432B'), 0, HC + .62, .41); }
+  if (hat === 'halo') { const hm = new T.MeshLambertMaterial({ color: VC.hat || '#FFD86B', emissive: VC.hat || '#FFB800', emissiveIntensity: .9 }); const h = add(new T.TorusGeometry(.42, .055, 10, 36), hm, 0, HC + 1.05, -.05); h.rotation.x = Math.PI / 2 - .15; for (let i = 0; i < 6; i++) { const a = i / 6 * 6.28; const sp = add(new T.ConeGeometry(.05, .22, 6), hm, Math.cos(a) * .55, HC + 1.05, -.05 + Math.sin(a) * .55); sp.rotation.z = -Math.cos(a) * 1.4; sp.rotation.x = Math.sin(a) * 1.4; } }
+  if (hat === 'horns') { const hm = Mt(VC.hat || '#26232E'); [-1, 1].forEach(sd => { for (let k = 0; k < 4; k++) { const c = add(new T.SphereGeometry(.1 - k * .018, 10, 8), hm, sd * (.38 + k * .09), HC + .55 + k * .12 - k * k * .02, -.05 - k * .05); } const tip = add(new T.ConeGeometry(.05, .2, 8), hm, sd * .72, HC + .82, -.22); tip.rotation.z = -sd * .9; }); }
   if (hat === 'bubble') { add(new T.SphereGeometry(R * 1.5, 28, 20), new T.MeshLambertMaterial({ color: '#BFE8FF', transparent: true, opacity: .3 }), 0, HC, 0); add(new T.TorusGeometry(.45, .1, 10, 28), Mt('#D5DAE5'), 0, HC - .72, 0).rotation.x = Math.PI / 2; }
   // ----- eyewear -----
   const ew = o.eyewear || 'none';
@@ -645,17 +767,19 @@ function makeSmooth(o, target = scene) {
   if (O.belt && !pantsLike && lower !== 'skirt') add(new T.TorusGeometry(.35, .035, 6, 28), Mt(O.belt), 0, 1.3, 0).rotation.x = Math.PI / 2;
   // ----- neck -----
   const nk = o.neck || 'none';
-  if (nk === 'scarf') { const pl = patS('plaid', '#E8F4FF'); const sc = add(new T.TorusGeometry(.28, .11, 10, 24), pl, 0, 1.95, 0); sc.rotation.x = Math.PI / 2; ball(1, pl, .16, 1.65, .33, .11, .28, .05).rotation.z = .15; }
-  if (nk === 'chain') { const ch = add(new T.TorusGeometry(.2, .016, 6, 24, Math.PI), Mt('#D5DAE5'), 0, 1.9, .3); ch.rotation.z = Math.PI; ball(.045, Mt('#D5DAE5'), 0, 1.68, .33); }
-  if (nk === 'tie') { ball(.06, Mt('#C21F2E'), 0, 1.88, .3); const t2 = add(new T.ConeGeometry(.09, .45, 4), Mt('#C21F2E'), 0, 1.6, .33); t2.scale.z = .3; t2.rotation.y = Math.PI / 4; }
-  if (nk === 'phonesN') { const pm = Mt('#2A2C38'); add(new T.TorusGeometry(.3, .05, 8, 24), pm, 0, 1.97, 0).rotation.x = Math.PI / 2; [-1, 1].forEach(s => { const c = add(new T.CylinderGeometry(.13, .13, .08, 16), pm, s * .25, 1.9, .25); c.rotation.x = Math.PI / 2 - .4; }); }
+  if (nk === 'scarf') { const pl = patS('plaid', VC.neck || '#E8F4FF'); const sc = add(new T.TorusGeometry(.28, .11, 10, 24), pl, 0, 1.95, 0); sc.rotation.x = Math.PI / 2; ball(1, pl, .16, 1.65, .33, .11, .28, .05).rotation.z = .15; }
+  if (nk === 'chain') { const ch = add(new T.TorusGeometry(.2, .016, 6, 24, Math.PI), Mt(VC.neck || '#D5DAE5'), 0, 1.9, .3); ch.rotation.z = Math.PI; ball(.045, Mt(VC.neck || '#D5DAE5'), 0, 1.68, .33); }
+  if (nk === 'tie') { ball(.06, Mt(VC.neck || '#C21F2E'), 0, 1.88, .3); const t2 = add(new T.ConeGeometry(.09, .45, 4), Mt(VC.neck || '#C21F2E'), 0, 1.6, .33); t2.scale.z = .3; t2.rotation.y = Math.PI / 4; }
+  if (nk === 'phonesN') { const pm = Mt(VC.neck || '#2A2C38'); add(new T.TorusGeometry(.3, .05, 8, 24), pm, 0, 1.97, 0).rotation.x = Math.PI / 2; [-1, 1].forEach(s => { const c = add(new T.CylinderGeometry(.13, .13, .08, 16), pm, s * .25, 1.9, .25); c.rotation.x = Math.PI / 2 - .4; }); }
   // ----- back -----
   const back = o.back || 'none'; let wings = null;
-  if (back === 'bag') { ball(1, Mt('#3D7BFF'), 0, 1.45, -.38, .36, .4, .18); ball(1, Mt('#2B5ED8'), 0, 1.28, -.53, .22, .13, .06); }
-  if (back === 'cape') { const c = add(new T.CylinderGeometry(.4, .66, 1.35, 14, 1, true, Math.PI - 1.25, 2.5), Mt('#D8432B', true), 0, 1.25, 0); c.scale.z = .85; }
+  if (back === 'bag') { ball(1, Mt(VC.back || '#3D7BFF'), 0, 1.45, -.38, .36, .4, .18); ball(1, Mt(VC.back || '#2B5ED8'), 0, 1.28, -.53, .22, .13, .06); }
+  if (back === 'cape') { const c = add(new T.CylinderGeometry(.4, .66, 1.35, 14, 1, true, Math.PI - 1.25, 2.5), Mt(VC.back || '#D8432B', true), 0, 1.25, 0); c.scale.z = .85; }
   if (back === 'jet') [-1, 1].forEach(s => { ball(1, Mt('#8E97AB'), s * .2, 1.45, -.4, .15, .34, .15); const f = add(new T.ConeGeometry(.12, .35, 10), new T.MeshBasicMaterial({ color: '#FFB347' }), s * .2, .95, -.4); f.rotation.x = Math.PI; });
-  if (back === 'wings') { const wm = new T.MeshLambertMaterial({ color: '#FFFFFF', emissive: '#B9D8FF', emissiveIntensity: .45, side: T.DoubleSide }); wings = [-1, 1].map(s => { const p = new T.Group(); p.position.set(s * .15, 1.65, -.3); body.add(p); ball(1, wm, s * .55, .05, 0, .55, .36, .04, p); ball(1, wm, s * .45, -.32, 0, .36, .22, .04, p); p.userData.s = s; return p; }); }
+  if (back === 'wings') { const wc = VC.back || '#FFFFFF', wm = new T.MeshLambertMaterial({ color: wc, emissive: VC.back ? wc : '#B9D8FF', emissiveIntensity: VC.back ? .25 : .45, side: T.DoubleSide }); wings = [-1, 1].map(s => { const p = new T.Group(); p.position.set(s * .15, 1.65, -.3); body.add(p); ball(1, wm, s * .55, .05, 0, .55, .36, .04, p); ball(1, wm, s * .45, -.32, 0, .36, .22, .04, p); p.userData.s = s; return p; }); }
   if (back === 'catpal') { const cw = Mt('#F4F4F6'), cat = new T.Group(); cat.position.set(-.5, 2.0, -.05); body.add(cat); ball(1, cw, 0, 0, 0, .16, .13, .27, cat); ball(.14, cw, 0, .1, .24, 1, 1, 1, cat); [-1, 1].forEach(e => { const ea = new T.Mesh(new T.ConeGeometry(.05, .1, 8), cw); ea.position.set(e * .07, .25, .24); cat.add(ea); ball(.018, Mt('#2A2A30'), e * .05, .12, .37, 1, 1, 1, cat); }); ball(1, cw, 0, .1, -.32, .04, .04, .18, cat).rotation.x = -.6; }
+  if (back === 'aura') { const ac = VC.back || '#8A5CFF', am = new T.MeshBasicMaterial({ color: ac, transparent: true, opacity: .75, depthWrite: false }); const ag = new T.Group(); ag.position.y = 1.4; body.add(ag); for (let i = 0; i < 9; i++) { const a = i / 9 * 6.28, bolt = new T.Group(); bolt.position.set(Math.cos(a) * .85, (i % 3) * .5 - .4, Math.sin(a) * .85); bolt.rotation.y = -a; ag.add(bolt); for (let k = 0; k < 3; k++) { const z = new T.Mesh(new T.BoxGeometry(.05, .38, .05), am); z.position.y = k * .3; z.rotation.z = k % 2 ? .6 : -.6; bolt.add(z); } } const ring = new T.Mesh(new T.TorusGeometry(.95, .03, 6, 40), am); ring.rotation.x = Math.PI / 2; ring.position.y = -1.3; ag.add(ring); ag.userData.spin = 1; body.userData.aura = ag; }
+  if (back === 'katana') { const kg = new T.Group(); kg.position.set(0, 1.5, -.42); kg.rotation.z = .75; body.add(kg); add(new T.BoxGeometry(.07, 1.7, .05), Mt('#E6E8EE'), 0, .25, 0, kg); add(new T.BoxGeometry(.11, 1.25, .08), Mt(VC.back || '#1D1F26'), 0, .05, -.02, kg); add(new T.CylinderGeometry(.13, .13, .04, 12), Mt('#F2B705'), 0, -.6, 0, kg); add(new T.CylinderGeometry(.05, .05, .45, 8), Mt('#7A2335'), 0, -.85, 0, kg); }
   if (back === 'shark') { const sk2 = new T.Group(); sk2.position.set(.6, 1.3, .2); sk2.rotation.z = -.35; body.add(sk2); ball(1, Mt('#4A7FC1'), 0, 0, 0, .22, .6, .22, sk2); ball(1, Mt('#F7D9D2'), 0, -.05, .1, .17, .46, .14, sk2); const fin = new T.Mesh(new T.ConeGeometry(.1, .25, 8), Mt('#4A7FC1')); fin.position.set(0, 0, -.25); fin.rotation.x = -Math.PI / 2; sk2.add(fin); ball(1, Mt('#4A7FC1'), 0, -.6, 0, .28, .1, .08, sk2); ball(.025, Mt('#1E1626'), .09, .38, .19, 1, 1, 1, sk2); }
   if (o.name && !o.me) { const l = label([o.name], { tag: 1, w: 1.9 }); l.position.y = hat === 'crown' || hat === 'catband' || hat === 'catbeanie' || hs === 'buns' || hat === 'bubble' ? 4.55 : 4.15; A.add(l); }
   A.userData = { arms, legs, body, wings, ph: Math.random() * 6, vy: 0, y: 0, smooth: 1 }; target.add(A); return A;
@@ -683,21 +807,36 @@ let coins = loadJ('proto3d-coins', ME.teacher ? 9999 : 0);
 if (!loadJ('party-c0', false)) { coins = ME.teacher ? Math.max(coins, 9999) : 0; save('proto3d-coins', coins); save('party-c0', true); }
 const owned = new Set(loadJ('proto3d-owned', []));
 const CHARS = {
-  mind: ['มายด์ · โกธิคหวาน', 220, '#1E1416', { g: 'g', hair: 'hime', hairC: '#1E1416', face: 'cute', hat: 'catband', outfit: 'goth', shoe: 'bowshoe', eyewear: 'none', neck: 'none', back: 'none' }],
-  mew: ['มิว · วายทูเค', 200, '#B98A6A', { g: 'g', hair: 'wavy', hairC: '#B98A6A', face: 'sparkle', hat: 'flower', outfit: 'y2k', shoe: 'fluffy', eyewear: 'glasses', neck: 'none', back: 'none' }],
-  pim: ['พิม · เดรสขาว', 200, '#1E1416', { g: 'g', hair: 'buns', hairC: '#1E1416', face: 'sleepy', hat: 'bow', outfit: 'dress', shoe: 'warmers', eyewear: 'none', neck: 'none', back: 'none' }],
-  khaohom: ['ข้าวหอม · นางฟ้าสตรีท', 260, '#F2E6C8', { g: 'g', hair: 'braids', hairC: '#F2E6C8', face: 'wink', hat: 'none', outfit: 'street', shoe: 'fluffy', eyewear: 'none', neck: 'none', back: 'wings' }],
-  pond: ['ปอนด์ · หนุ่มแมวขาว', 200, '#BFE3FF', { g: 'b', hair: 'messy', hairC: '#BFE3FF', face: 'happy', hat: 'catbeanie', outfit: 'track', shoe: 'chunky', eyewear: 'glasses', neck: 'scarf', back: 'none' }],
-  boss: ['บอส · สายดาร์ก', 220, '#16161C', { g: 'b', hair: 'emo', hairC: '#16161C', face: 'bored', hat: 'cat', outfit: 'leather', shoe: 'auto', eyewear: 'none', neck: 'chain', back: 'catpal' }],
-  ton: ['ต้น · ฮู้ดแดง', 200, '#16161C', { g: 'b', hair: 'wolf', hairC: '#16161C', face: 'cool', hat: 'none', outfit: 'redjk', shoe: 'chunky', eyewear: 'none', neck: 'phonesN', back: 'none' }],
-  fluke: ['ฟลุ๊ค · วาร์ซิตี้', 220, '#F2E6C8', { g: 'b', hair: 'messy', hairC: '#F2E6C8', face: 'frown', hat: 'shadestop', outfit: 'varsity', shoe: 'chunky', eyewear: 'none', neck: 'none', back: 'shark' }],
-  phum: ['ภูมิ · ชุดนอนหมี', 180, '#F4F4F4', { g: 'b', hair: 'messy', hairC: '#F4F4F4', face: 'sleepy', hat: 'none', outfit: 'pajama', shoe: 'auto', eyewear: 'none', neck: 'none', back: 'catpal' }]
+  mind: ['มายด์ · โกธิคหวาน', 2200, '#1E1416', { g: 'g', hair: 'hime', hairC: '#1E1416', face: 'cute', hat: 'catband', outfit: 'goth', shoe: 'bowshoe', eyewear: 'none', neck: 'none', back: 'none' }],
+  mew: ['มิว · วายทูเค', 2000, '#B98A6A', { g: 'g', hair: 'wavy', hairC: '#B98A6A', face: 'sparkle', hat: 'flower', outfit: 'y2k', shoe: 'fluffy', eyewear: 'glasses', neck: 'none', back: 'none' }],
+  pim: ['พิม · เดรสขาว', 2000, '#1E1416', { g: 'g', hair: 'buns', hairC: '#1E1416', face: 'sleepy', hat: 'bow', outfit: 'dress', shoe: 'warmers', eyewear: 'none', neck: 'none', back: 'none' }],
+  khaohom: ['ข้าวหอม · นางฟ้าสตรีท', 2600, '#F2E6C8', { g: 'g', hair: 'braids', hairC: '#F2E6C8', face: 'wink', hat: 'none', outfit: 'street', shoe: 'fluffy', eyewear: 'none', neck: 'none', back: 'wings' }],
+  pond: ['ปอนด์ · หนุ่มแมวขาว', 2000, '#BFE3FF', { g: 'b', hair: 'messy', hairC: '#BFE3FF', face: 'happy', hat: 'catbeanie', outfit: 'track', shoe: 'chunky', eyewear: 'glasses', neck: 'scarf', back: 'none' }],
+  boss: ['บอส · สายดาร์ก', 2200, '#16161C', { g: 'b', hair: 'emo', hairC: '#16161C', face: 'bored', hat: 'cat', outfit: 'leather', shoe: 'auto', eyewear: 'none', neck: 'chain', back: 'catpal' }],
+  ton: ['ต้น · ฮู้ดแดง', 2000, '#16161C', { g: 'b', hair: 'wolf', hairC: '#16161C', face: 'cool', hat: 'none', outfit: 'redjk', shoe: 'chunky', eyewear: 'none', neck: 'phonesN', back: 'none' }],
+  fluke: ['ฟลุ๊ค · วาร์ซิตี้', 2200, '#F2E6C8', { g: 'b', hair: 'messy', hairC: '#F2E6C8', face: 'frown', hat: 'shadestop', outfit: 'varsity', shoe: 'chunky', eyewear: 'none', neck: 'none', back: 'shark' }],
+  phum: ['ภูมิ · ชุดนอนหมี', 1800, '#F4F4F4', { g: 'b', hair: 'messy', hairC: '#F4F4F4', face: 'sleepy', hat: 'none', outfit: 'pajama', shoe: 'auto', eyewear: 'none', neck: 'none', back: 'catpal' }],
+  kurogiri: ['คุโระ · นักเดินทางหมอกขาวดำ', 3800, '#1E1416', { g: 'b', hair: 'messy', hairC: '#1E1416', face: 'sleepy', hat: 'none', outfit: 'bwvars', shoe: 'chunky', eyewear: 'none', neck: 'chain', back: 'bag_blk' }],
+  hikari: ['ฮิคาริ · อัศวินแสงทอง', 5200, '#F4F4F4', { g: 'g', hair: 'hime', hairC: '#F4F4F4', face: 'sparkle', hat: 'halo', outfit: 'whitesuit', shoe: 'auto', eyewear: 'none', neck: 'chain_gold', back: 'wings_gold' }],
+  raiden: ['ไรเดน · จอมพลังพายุม่วง', 5600, '#1E1416', { g: 'b', hair: 'wolf', hairC: '#1E1416', face: 'cool', hat: 'none', outfit: 'techwear', shoe: 'chunky', eyewear: 'none', neck: 'none', back: 'aura' }],
+  sora: ['โซระ · เด็กหมอกฟ้า', 3200, '#E6E8EE', { g: 'b', hair: 'messy', hairC: '#E6E8EE', face: 'happy', hat: 'cat_wht', outfit: 'skypuff', shoe: 'fluffy', eyewear: 'none', neck: 'none', back: 'none' }],
+  umi: ['อุมิ · หนุ่มคลื่นฟ้า', 3400, '#2E3E6B', { g: 'b', hair: 'emo', hairC: '#2E3E6B', face: 'cute', hat: 'none', outfit: 'skypuff', shoe: 'chunky', eyewear: 'none', neck: 'tie_nvy', back: 'none' }],
+  yami: ['ยามิ · เทวดาตกสวรรค์', 4800, '#16161C', { g: 'b', hair: 'emo', hairC: '#16161C', face: 'bored', hat: 'halo_dark', outfit: 'blacksuit', shoe: 'auto', eyewear: 'none', neck: 'chain', back: 'wings_blk' }],
+  shiro: ['ชิโระ · นักเวทฮู้ดขาวดำ', 3600, '#F4F4F4', { g: 'b', hair: 'messy', hairC: '#F4F4F4', face: 'sleepy', hat: 'none', outfit: 'techwear', shoe: 'chunky', eyewear: 'none', neck: 'none', back: 'catpal' }],
+  kage: ['คาเงะ · นินจาเงาดำ', 4200, '#16161C', { g: 'b', hair: 'wolf', hairC: '#16161C', face: 'cool', hat: 'none', outfit: 'ninja', shoe: 'auto', eyewear: 'mask', neck: 'none', back: 'katana' }],
+  ren: ['เร็น · หนุ่มสูทดำนักเดินถนน', 3900, '#16161C', { g: 'b', hair: 'emo', hairC: '#16161C', face: 'bored', hat: 'none', outfit: 'blacksuit', shoe: 'auto', eyewear: 'none', neck: 'tie_blk', back: 'none' }],
+  gin: ['กิน · ซามูไรผมเงิน', 5000, '#E6E8EE', { g: 'g', hair: 'hime', hairC: '#E6E8EE', face: 'cool', hat: 'horns_wht', outfit: 'whitesuit', shoe: 'auto', eyewear: 'none', neck: 'chain_gold', back: 'katana_wht' }],
+  kaminari: ['คามินาริ · นักรบสายฟ้าฟ้า', 5400, '#BFE3FF', { g: 'b', hair: 'wolf', hairC: '#BFE3FF', face: 'cool', hat: 'horns', outfit: 'ninjapurple', shoe: 'chunky', eyewear: 'none', neck: 'none', back: 'aura_blue' }],
+  mofu: ['โมฟุ · หนุ่มเขาแกะ', 3500, '#F4E2B8', { g: 'b', hair: 'messy', hairC: '#F4E2B8', face: 'sleepy', hat: 'horns_wht', outfit: 'whitefit', shoe: 'chunky', eyewear: 'none', neck: 'none', back: 'none' }],
+  maou: ['มาโอ · จอมมารปีกดำ', 6000, '#16161C', { g: 'b', hair: 'wolf', hairC: '#16161C', face: 'frown', hat: 'horns', outfit: 'ninja', shoe: 'auto', eyewear: 'mask', neck: 'none', back: 'wings_blk' }],
+  yuki: ['ยูกิ · ซามูไรขนนกหิมะ', 4600, '#F4F4F4', { g: 'g', hair: 'wavy', hairC: '#F4F4F4', face: 'cute', hat: 'none', outfit: 'kpopstage', shoe: 'auto', eyewear: 'none', neck: 'none', back: 'cape_wht' }],
+  tenshi: ['เทนชิ · ผู้พิทักษ์ปีกทอง', 5800, '#F4E2B8', { g: 'g', hair: 'wavy', hairC: '#F4E2B8', face: 'sparkle', hat: 'halo', outfit: 'whitesuit', shoe: 'auto', eyewear: 'none', neck: 'none', back: 'wings_gold' }]
 };
 const CATS = {
   char: ['ตัวละคร', [['block', 'ตัวบล็อคแบบเดิม', 0, '#8FA0D8'], ['smooth', 'ตัวอนิเมะ (ฟรี)', 0, '#FF8FB8'], ...Object.entries(CHARS).map(([v, [n, p, c]]) => [v, n, p, c])]],
   outfit: ['ชุด', Object.entries(OUTFITS).map(([v, o]) => [v, o.n, o.p, o.shirt])],
   hair: ['ทรงผม', Object.entries(HAIRS).map(([v, [n, p]]) => [v, n, p])],
-  hairC: ['สีผม', HAIRC.map(([v, n], i) => [v, n, i < 4 ? 0 : 20, v])],
+  hairC: ['สีผม', HAIRC.map(([v, n], i) => [v, n, i < 4 ? 0 : i < 8 ? 20 : 40, v])],
   hat: ['หมวก/กิ๊บ', Object.entries(HATS).map(([v, [n, p]]) => [v, n, p])],
   face: ['หน้า', Object.entries(EXPR).map(([v, [n, p]]) => [v, n, p])],
   eyewear: ['แว่น/หน้ากาก', Object.entries(FACES).map(([v, [n, p]]) => [v, n, p])],
@@ -707,6 +846,7 @@ const CATS = {
   g: ['ชาย/หญิง', [['b', 'ผู้ชาย', 0], ['g', 'ผู้หญิง', 0]]]
 };
 const ICOL = { catbeanie: '#EEF1F6', shadestop: '#111111', scarf: '#9FD0FF', chain: '#C0C4CE', tie: '#C21F2E', phonesN: '#2A2C38', chunky: '#F4F4F4', bearslip: '#FFFFFF', catpal: '#F4F4F6', shark: '#4A7FC1', bow: '#FF8FB8', flower: '#FFFFFF', catband: '#F4F4F6', bowshoe: '#17171C', warmers: '#E8E8F0', fluffy: '#C8A27A', auto: '#17171C', cap: '#3D7BFF', beanie: '#FF7A3D', cat: '#2A2A35', phones: '#3DF5C8', crown: '#F2B705', bubble: '#9FD8FF', glasses: '#2A2C38', shades: '#111111', mask: '#1D1F2A', bag: '#3D7BFF', cape: '#D8432B', jet: '#8E97AB', wings: '#B9D8FF' };
+Object.entries(VARI).forEach(([k, v]) => { ICOL[k] = v[2]; });
 const anySmooth = () => true;
 const charOn = (L, v) => v === 'block' ? L.body !== 'smooth' : L.body === 'smooth' && (v === 'smooth' ? !Object.keys(CHARS).some(k => charOn(L, k)) : Object.entries(CHARS[v][3]).every(([k, x]) => (L[k] || ({ face: 'basic', shoe: 'auto' })[k] || 'none') === x));
 const isOwned = (cat, v) => { if (cat === 'char') return v === 'block' || (v === 'smooth' ? true : owned.has('char:' + v)); if (v === 'none' || v === 'auto' || v === 'basic') return true; const it = CATS[cat][1].find(x => x[0] === v); return !it || it[2] === 0 || owned.has(cat + ':' + v); };
@@ -729,30 +869,57 @@ function icon(cat, v, c) {
   return `<svg width="40" height="40" viewBox="0 0 40 40" aria-hidden="true">${P[cat]}</svg>`;
 }
 // preview renderer
-const pvC = $('pv'); let pv = null, pvScene, pvCam, pvAv = null, pvYaw = .5, tryLook = null, curCat = 'char', sel = null;
+const pvC = $('pv'); let pv = null, pvScene, pvCam, pvAv = null, pvYaw = .5, tryLook = null, curCat = 'all', sel = null;
 function pvInit() { if (pv) return; pv = new T.WebGLRenderer({ canvas: pvC, antialias: true, alpha: true }); pv.setPixelRatio(Math.min(devicePixelRatio || 1, 2));
   pvScene = new T.Scene(); pvScene.add(new T.HemisphereLight('#FFFFFF', '#8A7CC0', .9)); const d = new T.DirectionalLight('#FFFFFF', .7); d.position.set(3, 6, 5); pvScene.add(d);
-  const pod = new T.Mesh(new T.CylinderGeometry(1.9, 2.1, .4, 32), Mc('#FFD23D')); pod.position.y = -.2; pvScene.add(pod);
-  const ring = new T.Mesh(new T.TorusGeometry(2.0, .08, 8, 40), new T.MeshBasicMaterial({ color: '#FF4D8D' })); ring.rotation.x = Math.PI / 2; pvScene.add(ring);
+  const pod = new T.Mesh(new T.CylinderGeometry(1.9, 2.1, .4, 32), Mc('#FFFFFF')); pod.position.y = -.2; pvScene.add(pod);
+  const ring = new T.Mesh(new T.TorusGeometry(2.0, .08, 8, 40), new T.MeshBasicMaterial({ color: '#C9B5F0' })); ring.rotation.x = Math.PI / 2; pvScene.add(ring);
   pvCam = new T.PerspectiveCamera(32, 1, .1, 50); pvCam.position.set(0, 3.0, 10.5); pvCam.lookAt(0, 2.1, 0);
   let drag = null; pvC.addEventListener('pointerdown', e => { drag = e.clientX; pvC.setPointerCapture(e.pointerId); e.stopPropagation(); }); pvC.addEventListener('pointermove', e => { if (drag != null) { pvYaw += (e.clientX - drag) * .012; drag = e.clientX; } }); pvC.addEventListener('pointerup', () => drag = null); }
 function pvBuild() { if (pvAv) pvScene.remove(pvAv); pvAv = makeAvatar({ ...tryLook }, pvScene); }
-function pvFrame(dt) { if (!pv || !$('shop').classList.contains('on')) return; const w = pvC.clientWidth, h = pvC.clientHeight; if (pvC.width !== Math.round(w * pv.getPixelRatio())) { pv.setSize(w, h, false); pvCam.aspect = w / h; pvCam.updateProjectionMatrix(); }
-  pvYaw += dt * .5; pvAv.rotation.y = pvYaw; animate(pvAv, 0, dt); pv.render(pvScene, pvCam); }
+function pvFrame(dt) { if (!pv || !$('shop').classList.contains('on')) return; const w = pvC.clientWidth, h = pvC.clientHeight; if (pvC.width !== Math.round(w * pv.getPixelRatio())) { pv.setSize(w, h, false); pvCam.aspect = w / h; pvCam.updateProjectionMatrix(); const dist = Math.max(11.5, 8.5 / Math.max(.3, w / h) + 3); pvCam.position.set(0, 3.0, dist); pvCam.lookAt(0, 2.0, 0); }
+  pvYaw += dt * .5; pvAv.rotation.y = pvYaw; animate(pvAv, 0, dt); pv.render(pvScene, pvCam); thPump(); }
+// ---------- ภาพตัวอย่างของในร้าน (เรนเดอร์ 3D จริง) ----------
+const TH = { r: null, scene: null, cam: null, cache: new Map(), q: [], base: { body: 'smooth', g: 'b', hair: 'short', hairC: '#1E1410', outfit: 'uniform', hat: 'none', face: 'basic', eyewear: 'none', shoe: 'auto', neck: 'none', back: 'none' } };
+function thInit() { if (TH.r) return; const c = TH.c = document.createElement('canvas'); c.width = 240; c.height = 300; TH.r = new T.WebGLRenderer({ canvas: c, antialias: true, alpha: true, preserveDrawingBuffer: true }); TH.r.setSize(240, 300, false);
+  TH.scene = new T.Scene(); TH.scene.add(new T.HemisphereLight('#FFFFFF', '#9A92C8', .95)); const d = new T.DirectionalLight('#FFFFFF', .65); d.position.set(3, 6, 6); TH.scene.add(d); TH.cam = new T.PerspectiveCamera(30, .8, .1, 60); }
+const thKey = (cat, v) => cat + ':' + v;
+function thLook(cat, v) { const B = { ...TH.base };
+  if (cat === 'char') { if (CHARS[v]) return { ...B, ...CHARS[v][3] }; return { ...B, body: v === 'block' ? 'block' : 'smooth' }; }
+  if (cat === 'g') return { ...B, g: v, hair: v === 'g' ? 'long' : 'short' }; if (cat === 'hairC') return { ...B, hairC: v, hair: 'messy' }; B[cat] = v; if (cat === 'hair' && ['twin', 'buns', 'braids', 'hime', 'long', 'pony', 'wavy', 'bob'].includes(v)) B.g = 'g'; return B; }
+function thRender(cat, v) { thInit(); const L = thLook(cat, v), A = makeAvatar(L, TH.scene), head = ['hat', 'hair', 'hairC', 'face', 'eyewear'].includes(cat), back = cat === 'back';
+  A.rotation.y = back ? Math.PI * .85 : -.35; animate(A, 0, .016);
+  if (head) { TH.cam.position.set(0, 3.15, 5.6); TH.cam.lookAt(0, 2.85, 0); } else if (cat === 'shoe') { TH.cam.position.set(0, 1.2, 6); TH.cam.lookAt(0, .7, 0); } else { TH.cam.position.set(0, 2.6, 10.8); TH.cam.lookAt(0, 2.0, 0); }
+  TH.r.render(TH.scene, TH.cam); const url = TH.c.toDataURL('image/png'); TH.scene.remove(A); const walk = o => { if (o.geometry && o.geometry.dispose) o.geometry.dispose(); (o.children || []).forEach(walk); }; walk(A); return url; }
+function thWant(cat, v) { const k = thKey(cat, v); if (TH.cache.has(k)) return TH.cache.get(k); if (!TH.q.some(x => x[0] === k)) TH.q.push([k, cat, v]); return null; }
+function thPump() { if (!TH.q.length || !$('shop').classList.contains('on')) return; const t0 = performance.now(); while (TH.q.length && performance.now() - t0 < 14) { const [k, cat, v] = TH.q.shift(); let url = null; try { url = thRender(cat, v); } catch (e) { url = ''; console.warn('thumb', k, e && e.message); } TH.cache.set(k, url);
+    document.querySelectorAll(`[data-th="${k}"]`).forEach(el => { if (url) el.innerHTML = `<img src="${url}" alt="">`; }); } }
+const SHOP_TABS = [['all', 'ทั้งหมด'], ['char', 'อวาตาร์'], ['outfit', 'เสื้อผ้า'], ['hair', 'ทรงผม'], ['hairC', 'สีผม'], ['hat', 'หมวก/เขา'], ['face', 'หน้า'], ['eyewear', 'แว่น'], ['neck', 'สร้อย/คอ'], ['shoe', 'รองเท้า'], ['back', 'หลัง/ปีก'], ['g', 'ชาย/หญิง']];
+function shopCard(cat, it) { const [v, n, p, c] = it, own = isOwned(cat, v), on = cat === 'char' ? charOn(look, v) : (look[cat] || ({ face: 'basic', shoe: 'auto' })[cat] || 'none') === v, tr = sel && sel.cat === cat && sel.v === v;
+  const url = v === 'none' ? null : thWant(cat, v), k = thKey(cat, v), isNew = cat === 'outfit' && OUTFITS[v] && Object.keys(OUTFITS).indexOf(v) >= 16 || cat === 'char' && Object.keys(CHARS).indexOf(v) >= 9;
+  return `<button class="item${tr ? ' sel' : ''}" data-cat="${cat}" data-v="${esc(v)}">${isNew ? '<em class="tag">ใหม่</em>' : ''}<span class="th" data-th="${k}">${url ? `<img src="${url}" alt="">` : `<span class="ph">${icon(cat, v, c)}</span>`}</span><b>${esc(n)}</b><span class="${on ? 'on' : own ? 'own' : 'pr'}">${on ? 'ใส่อยู่' : own ? 'มีแล้ว' : p.toLocaleString()}</span></button>`; }
+function shopSec(title, cat, items, goto) { return `<div class="shSec"><div class="shSecH"><h3>${title}</h3>${goto ? `<button class="shAll" data-goto="${goto}">ดูทั้งหมด</button>` : ''}</div><div class="shRow">${items.map(([c2, it]) => shopCard(c2, it)).join('')}</div></div>`; }
 function shopDraw() {
   $('sCoins').textContent = coins;
-  $('sTabs').innerHTML = Object.entries(CATS).map(([k, [n]]) => `<button class="tab${k === curCat ? ' on' : ''}" data-cat="${k}">${n}</button>`).join('');
-  $('sGrid').innerHTML = CATS[curCat][1].map(([v, n, p, c]) => { const own = isOwned(curCat, v), on = curCat === 'char' ? charOn(look, v) : (look[curCat] || ({ face: 'basic', shoe: 'auto' })[curCat] || 'none') === v, tr = curCat === 'char' ? sel && sel.cat === 'char' && sel.v === v : tryLook[curCat] === v;
-    return `<button class="item${tr ? ' sel' : ''}" data-v="${v}">${icon(curCat, v, c)}<b>${n}</b><span class="${on ? 'on' : own ? 'own' : 'pr'}">${on ? 'ใส่อยู่' : own ? 'มีแล้ว' : p + ' เหรียญ'}</span></button>`; }).join('');
+  $('sTabs').innerHTML = SHOP_TABS.map(([k, n]) => `<button class="tab${k === curCat ? ' on' : ''}" data-cat="${k}">${n}</button>`).join('');
+  const keepScroll = $('sGrid').scrollTop;
+  if (curCat === 'all') { const L = (cat, arr) => arr.map(it => [cat, it]);
+    const chars = L('char', CATS.char[1].filter(x => CHARS[x[0]]).slice().reverse()), outs = L('outfit', CATS.outfit[1].slice(16).slice().reverse().slice(0, 14));
+    const hot = [...L('back', CATS.back[1].filter(x => ['aura', 'aura_blue', 'aura_red', 'wings', 'wings_blk', 'wings_gold', 'katana', 'jet'].includes(x[0]))), ...L('hat', CATS.hat[1].filter(x => ['halo', 'halo_dark', 'horns', 'horns_wht', 'crown', 'ph_wht'].includes(x[0])))];
+    const pool = Object.keys(CATS).filter(k => !['char', 'g', 'hairC'].includes(k)).flatMap(k => L(k, CATS[k][1].filter(x => x[0] !== 'none' && x[0] !== 'auto' && !isOwned(k, x[0]))));
+    let sd = (ME.name.length * 31 + new Date().getDate()) | 0; const rec = pool.map(x => [x, (sd = sd * 16807 % 2147483647)]).sort((a, b) => a[1] - b[1]).slice(0, 14).map(x => x[0]);
+    $('sGrid').innerHTML = shopSec('สำรวจสไตล์ต่าง ๆ', 'char', chars, 'char') + shopSec('ชุดมาใหม่', 'outfit', outs, 'outfit') + shopSec('ไอเท็มที่กำลังนิยม', 'back', hot) + shopSec('แนะนำสำหรับคุณ', '', rec); }
+  else $('sGrid').innerHTML = `<div class="shGrid">${CATS[curCat][1].map(it => shopCard(curCat, it)).join('')}</div>`;
+  $('sGrid').scrollTop = keepScroll;
   const it = sel && CATS[sel.cat][1].find(x => x[0] === sel.v), act = $('sAct');
   if (!it) { $('sInfo').textContent = 'แตะของเพื่อลองใส่ · ลากตัวละครเพื่อหมุนดู'; act.textContent = 'ใส่ชุดที่ลอง'; act.disabled = !(Object.keys(CATS).some(k => k !== 'char' && (tryLook[k] || 'none') !== (look[k] || 'none') && isOwned(k, tryLook[k] || 'none')) || ((tryLook.body || 'block') !== (look.body || 'block') && (tryLook.body !== 'smooth' || anySmooth()))); return; }
   const own = isOwned(sel.cat, sel.v), on = sel.cat === 'char' ? charOn(look, sel.v) : (look[sel.cat] || ({ face: 'basic', shoe: 'auto' })[sel.cat] || 'none') === sel.v;
   $('sInfo').textContent = `${it[1]}${own ? '' : ' · ' + it[2] + ' เหรียญ'}`;
   act.disabled = on || (!own && coins < it[2]); act.textContent = on ? 'ใส่อยู่แล้ว' : own ? 'ใส่เลย' : coins < it[2] ? `เหรียญไม่พอ (ขาด ${it[2] - coins})` : `ซื้อ ${it[2]} เหรียญ`;
 }
-function openShop() { pvInit(); tryLook = { ...look }; sel = null; $('shop').classList.add('on'); pvBuild(); shopDraw(); }
-$('sTabs').addEventListener('click', e => { const b = e.target.closest('[data-cat]'); if (!b) return; curCat = b.dataset.cat; sel = null; shopDraw(); });
-$('sGrid').addEventListener('click', e => { const b = e.target.closest('[data-v]'); if (!b) return; sel = { cat: curCat, v: b.dataset.v }; if (curCat === 'char') { if (CHARS[sel.v]) Object.assign(tryLook, CHARS[sel.v][3], { body: 'smooth' }); else tryLook.body = sel.v === 'block' ? 'block' : 'smooth'; } else tryLook[curCat] = sel.v; pvBuild(); shopDraw(); });
+function openShop() { pvInit(); tryLook = { ...look }; sel = null; curCat = 'all'; $('shop').classList.add('on'); pvBuild(); shopDraw(); $('sGrid').scrollTop = 0; }
+$('sTabs').addEventListener('click', e => { const b = e.target.closest('[data-cat]'); if (!b) return; curCat = b.dataset.cat; sel = null; shopDraw(); $('sGrid').scrollTop = 0; });
+$('sGrid').addEventListener('click', e => { const g = e.target.closest('[data-goto]'); if (g) { curCat = g.dataset.goto; sel = null; shopDraw(); $('sGrid').scrollTop = 0; return; } const b = e.target.closest('[data-v]'); if (!b) return; const cat = b.dataset.cat || curCat; sel = { cat, v: b.dataset.v }; if (cat === 'char') { if (CHARS[sel.v]) Object.assign(tryLook, CHARS[sel.v][3], { body: 'smooth' }); else tryLook.body = sel.v === 'block' ? 'block' : 'smooth'; } else tryLook[cat] = sel.v; pvBuild(); shopDraw(); });
 $('sAct').addEventListener('click', () => {
   if (sel) { const it = CATS[sel.cat][1].find(x => x[0] === sel.v); if (!isOwned(sel.cat, sel.v)) { if (coins < it[2]) return; coins -= it[2]; owned.add(sel.cat + ':' + sel.v); if (sel.cat === 'char' && CHARS[sel.v]) Object.entries(CHARS[sel.v][3]).forEach(([k, x]) => { if (CATS[k] && k !== 'g') owned.add(k + ':' + x); }); save('proto3d-owned', [...owned]); save('proto3d-coins', coins); toast(`ซื้อ "${it[1]}" แล้ว!` + (sel.cat === 'char' && CHARS[sel.v] ? ' ได้ของทุกชิ้นของตัวนี้ด้วย' : '')); }
     if (sel.cat === 'char') { if (CHARS[sel.v]) Object.assign(look, CHARS[sel.v][3], { body: 'smooth' }); else look.body = sel.v === 'block' ? 'block' : 'smooth'; } else look[sel.cat] = sel.v; }
@@ -760,7 +927,7 @@ $('sAct').addEventListener('click', () => {
   rebuildMe(); shopDraw(); });
 $('sClose').addEventListener('click', () => { $('shop').classList.remove('on'); });
 $('shopBtn').addEventListener('click', openShop); $('enter').addEventListener('click', openShop);
-function rebuildMe() { const p = me.position.clone(), r = me.rotation.y; scene.remove(me); me = makeAvatar({ ...look, name: ME.name, me: true }); me.position.copy(p); me.rotation.y = r; save('proto3d-look', look); $('coinN').textContent = coins; if (typeof NET !== 'undefined') netHelloAll(); }
+function rebuildMe() { const p = me.position.clone(), r = me.rotation.y; scene.remove(me); me = makeAvatar({ ...look, name: ME.name, me: true }); me.position.copy(p); me.rotation.y = r; save('proto3d-look', look); $('coinN').textContent = coins; if (typeof NET !== 'undefined') netHelloAll(); if (typeof FR !== 'undefined') rosterTrack(); }
 let toastT = 0; function toast(t) { const el = $('toast'); el.textContent = t; el.classList.add('on'); clearTimeout(toastT); toastT = setTimeout(() => el.classList.remove('on'), Math.min(5000, 1800 + t.length * 45)); }
 
 // ---------- ป้ายจัดอันดับในลาน ----------
@@ -1852,7 +2019,7 @@ function netJoin(game, inst = 1) {
   ch.on('presence', { event: 'sync' }, () => { if (ch === NET.ch) netSync(); })
     .on('broadcast', { event: 'sig' }, ({ payload }) => { if (ch === NET.ch) netSig(payload); })
     .on('broadcast', { event: 'rl' }, ({ payload }) => { if (ch !== NET.ch || !payload.to.includes(NET.id)) return; const p = NET.peers.get(payload.f); if (p) netMsg(p, payload.d); })
-    .subscribe(async st => { if (ch !== NET.ch) return; if (st === 'SUBSCRIBED') { NET.ok = true; try { await ch.track({ name: ME.name, room: ME.room, at: NET.joinAt }); } catch (e) {} netStatus(); } else if (st === 'CHANNEL_ERROR' || st === 'TIMED_OUT' || st === 'CLOSED') { NET.ok = false; netStatus(); } });
+    .subscribe(async st => { if (ch !== NET.ch) return; if (st === 'SUBSCRIBED') { NET.ok = true; try { await ch.track({ name: ME.name, room: ME.room, at: NET.joinAt }); } catch (e) {} netStatus(); rosterJoin(); rosterTrack(); } else if (st === 'CHANNEL_ERROR' || st === 'TIMED_OUT' || st === 'CLOSED') { NET.ok = false; netStatus(); } });
 }
 function netLeave() { const ch = NET.ch; NET.ch = null; NET.ok = false; for (const p of [...NET.peers.values()]) netDrop(p); if (ch) { try { ch.untrack(); } catch (e) {} try { NET.sb.removeChannel(ch); } catch (e) {} } }
 function netSync() { const st = NET.ch.presenceState(); const list = Object.entries(st).map(([id, a]) => ({ id, ...(a && a[0] || {}) })).sort((a, b) => ((a.at || 0) - (b.at || 0)) || (a.id < b.id ? -1 : 1));
@@ -1964,12 +2131,67 @@ function matchPlayers() { const ids = NETM ? NETM.ids : [NET.id], ps = [];
   ids.forEach((id, g) => { if (id === NET.id) ps.unshift({ av: me, name: ME.name, me: 1, pts: 0, ok: 0, g }); else { const p = NET.peers.get(id); if (!p || !p.av) return; ps.push({ av: p.av, name: p.name, net: p, id, pts: 0, ok: 0, g }); } });
   if (!ps[0] || !ps[0].me) ps.unshift({ av: me, name: ME.name, me: 1, pts: 0, ok: 0, g: 0 });
   ps.forEach(p => Object.assign(p.av.userData, { y: 0, vy: 0, fall: 0 })); return ps; }
-function netMatchBegin() { const M = MG; M.t0 = performance.now(); if (!NETM) return; M.mid = NETM.mid; M.ids = NETM.ids; NET.stLast = ''; NET.sendT = 0;
+function netMatchBegin() { const M = MG; M.t0 = performance.now(); setTimeout(() => rosterTrack(), 50); if (!NETM) return; M.mid = NETM.mid; M.ids = NETM.ids; NET.stLast = ''; NET.sendT = 0;
   const E = NET.early.splice(0); E.forEach(([p, d]) => { if (d.mid === M.mid) netGame(p, d); }); }
-function netMatchEnd() { const M = MG; if (M && M.mid) netAll({ t: 'bye', mid: M.mid }, true);
+function netMatchEnd() { const M = MG; setTimeout(() => rosterTrack(), 600); if (M && M.mid) netAll({ t: 'bye', mid: M.mid }, true);
   if (M && M.players) M.players.forEach(pl => { if (!pl.net) return; const U = pl.av.userData; Object.assign(U, { fall: 0, vy: 0, y: 0 }); if (U.body) { U.body.rotation.x = 0; U.body.position.y = 0; } pl.av.rotation.z = 0; pl.net.placed = 0; });
   NETM = null; setTimeout(() => { for (const p of NET.peers.values()) if (p.pendLook && !netInMatch(p)) { p.pendLook = 0; netAvatar(p); } }, 500); }
 addEventListener('pagehide', () => { if (MG && MG.mid) netAll({ t: 'bye', mid: MG.mid }, true); netLeave(); });
+
+// ================= เพื่อน: เพิ่มเพื่อน · ดูว่าเพื่อนอยู่เกมไหน · ตามเพื่อนเข้าเกม =================
+// ใช้ห้องรายชื่อรวม (presence) ห้องเดียวทั้งเว็บ บอกว่าใครออนไลน์อยู่สนามไหน · รายชื่อเพื่อนเก็บในเครื่องของแต่ละคน
+const UID = ME.sid ? 's:' + ME.sid : (() => { let u = null; try { u = localStorage.getItem(ME.teacher ? 'party-tuid' : 'party-uid'); if (!u) { u = (ME.teacher ? 't:' : 'p:') + Math.random().toString(36).slice(2, 10); localStorage.setItem(ME.teacher ? 'party-tuid' : 'party-uid', u); } } catch (e) { u = 'p:' + Math.random().toString(36).slice(2, 10); } return u; })();
+var FR = { list: loadJ('party-friends', []), inbox: loadJ('party-freq', []), sent: {}, online: new Map(), ch: null, trackT: 0, view: null, open: false };
+function frSave() { save('party-friends', FR.list); save('party-freq', FR.inbox); }
+const isFriend = uid => FR.list.some(f => f.uid === uid);
+function rosterJoin() { if (!NET.sb || FR.ch) return; const ch = FR.ch = NET.sb.channel('party:roster', { config: { broadcast: { self: false }, presence: { key: NET.id } } });
+  ch.on('presence', { event: 'sync' }, () => { const st = ch.presenceState(); FR.online.clear(); Object.values(st).forEach(a => (a || []).forEach(x => { if (x && x.uid && x.uid !== UID) FR.online.set(x.uid, x); }));
+      FR.list.forEach(f => { const o = FR.online.get(f.uid); if (o) { f.name = o.name; f.room = o.room; f.look = o.look; } }); frDraw(); })
+    .on('broadcast', { event: 'fr' }, ({ payload: d }) => frMsg(d))
+    .subscribe(st => { if (st === 'SUBSCRIBED') rosterTrack(true); }); }
+function rosterInfo() { return { uid: UID, name: ME.name, room: ME.room, g: CUR_GAME, inst: NET.inst, m: MG && MG.mid ? 1 : 0, look: { ...look } }; }
+function rosterTrack(now) { if (!FR.ch) return; clearTimeout(FR.trackT); FR.trackT = setTimeout(() => { try { FR.ch.track(rosterInfo()); } catch (e) {} }, now ? 0 : 900); }
+function frSend(to, k) { if (!FR.ch) return; try { FR.ch.send({ type: 'broadcast', event: 'fr', payload: { to, from: UID, k, name: ME.name, room: ME.room, look: { ...look } } }); } catch (e) {} }
+function frMsg(d) { if (!d || d.to !== UID) return; const who = { uid: d.from, name: String(d.name || 'เพื่อน').slice(0, 14), room: String(d.room || '').slice(0, 18), look: d.look || {} };
+  if (d.k === 'req') { if (isFriend(who.uid)) { frSend(who.uid, 'ok'); return; } if (!FR.inbox.some(x => x.uid === who.uid)) FR.inbox.push(who); frSave(); sfx('join'); toast(`${who.name} ขอเป็นเพื่อน · ไปที่หน้าเลือกเกมเพื่อตอบรับ`); $('toast').style.background = '#7C6CF0'; frDraw(); }
+  else if (d.k === 'ok') { if (!isFriend(who.uid)) FR.list.push(who); FR.inbox = FR.inbox.filter(x => x.uid !== who.uid); delete FR.sent[who.uid]; frSave(); sfx('found'); toast(`${who.name} เป็นเพื่อนกับคุณแล้ว!`); $('toast').style.background = '#2FCB7A'; frDraw(); }
+  else if (d.k === 'del') { FR.list = FR.list.filter(f => f.uid !== who.uid); frSave(); frDraw(); } }
+// รูปหน้าเพื่อน (เรนเดอร์ตัวละครจริงของเพื่อน)
+function frFace(f) { const L = { ...TH.base, ...(f.look || {}), body: 'smooth' }, k = 'face:' + JSON.stringify(L); if (TH.cache.has(k)) return TH.cache.get(k);
+  try { thInit(); const A = makeAvatar(L, TH.scene); A.rotation.y = -.25; animate(A, 0, .016); TH.cam.position.set(0, 3.0, 5.2); TH.cam.lookAt(0, 2.75, 0); TH.r.render(TH.scene, TH.cam); const u = TH.c.toDataURL('image/png'); TH.scene.remove(A); TH.cache.set(k, u); return u; } catch (e) { TH.cache.set(k, ''); return ''; } }
+function frBody(f) { const L = { ...TH.base, ...(f.look || {}), body: 'smooth' }, k = 'body:' + JSON.stringify(L); if (TH.cache.has(k)) return TH.cache.get(k);
+  try { thInit(); const A = makeAvatar(L, TH.scene); A.rotation.y = -.3; animate(A, 0, .016); TH.cam.position.set(0, 2.6, 10.8); TH.cam.lookAt(0, 2.0, 0); TH.r.render(TH.scene, TH.cam); const u = TH.c.toDataURL('image/png'); TH.scene.remove(A); TH.cache.set(k, u); return u; } catch (e) { return ''; } }
+const frStatus = o => !o ? 'ออฟไลน์' : o.m ? `กำลังเล่น ${GINFO[o.g] ? GINFO[o.g].n : ''}` : `อยู่สนาม ${GINFO[o.g] ? GINFO[o.g].n : ''}`;
+function frDraw() { const box = $('gFriends'); if (!box) return; const L = FR.list.slice().sort((a, b) => (FR.online.has(b.uid) ? 1 : 0) - (FR.online.has(a.uid) ? 1 : 0));
+  box.innerHTML = `<button class="fr add" id="frAdd" aria-label="เพิ่มเพื่อน"><span class="fav"><svg viewBox="0 0 24 24" width="30" height="30" aria-hidden="true"><circle cx="10" cy="8" r="4" fill="none" stroke="currentColor" stroke-width="2"/><path d="M3 20c0-4 3-6 7-6s7 2 7 6" fill="none" stroke="currentColor" stroke-width="2"/><path d="M19 8v6M16 11h6" stroke="currentColor" stroke-width="2" stroke-linecap="round"/></svg>${FR.inbox.length ? `<i class="badge">${FR.inbox.length}</i>` : ''}</span><b>เพิ่มเพื่อน</b></button>` +
+    L.map(f => { const o = FR.online.get(f.uid), u = frFace(f); return `<button class="fr${o ? ' on' : ''}" data-fr="${esc(f.uid)}"><span class="fav">${u ? `<img src="${u}" alt="">` : esc([...f.name][0] || '?')}${o ? '<i class="dot"></i>' : ''}</span><b>${esc(f.name)}</b><small>${esc(o ? (GINFO[o.g] || {}).n || 'ออนไลน์' : 'ออฟไลน์')}</small></button>`; }).join('');
+  if (FR.view) frPanel(FR.view); }
+function frPanel(view) { FR.view = view; const P = $('frPanel'); P.classList.add('on'); let h = '';
+  if (view === 'add') { const q = (FR.q || '').trim(), on = [...FR.online.values()].filter(o => !isFriend(o.uid) && (!q || o.name.includes(q) || (o.room || '').includes(q))).slice(0, 40);
+    h = `<div class="frH"><h3>เพิ่มเพื่อน</h3><button class="frX" data-frx aria-label="ปิด">✕</button></div>
+      ${FR.inbox.length ? `<h4>คำขอเป็นเพื่อน</h4>${FR.inbox.map(f => `<div class="frRow"><img src="${frFace(f)}" alt=""><span><b>${esc(f.name)}</b><small>${esc(f.room)}</small></span><button class="frB ok" data-acc="${esc(f.uid)}">ยอมรับ</button><button class="frB" data-rej="${esc(f.uid)}">ไม่รับ</button></div>`).join('')}` : ''}
+      <h4>คนที่ออนไลน์ตอนนี้</h4><input class="frQ" id="frQ" placeholder="ค้นหาชื่อหรือห้อง" value="${esc(q)}" autocomplete="off">
+      ${on.length ? on.map(o => `<div class="frRow"><img src="${frFace(o)}" alt=""><span><b>${esc(o.name)}</b><small>${esc(o.room)} · ${esc(frStatus(o))}</small></span><button class="frB${FR.sent[o.uid] ? '' : ' ok'}" data-req="${esc(o.uid)}" ${FR.sent[o.uid] ? 'disabled' : ''}>${FR.sent[o.uid] ? 'ส่งคำขอแล้ว' : 'ขอเป็นเพื่อน'}</button></div>`).join('') : `<p class="frE">${NET.ok ? 'ยังไม่มีคนอื่นออนไลน์ หรือเป็นเพื่อนกันหมดแล้ว' : 'ยังไม่ได้ต่ออินเทอร์เน็ต'}</p>`}`; }
+  else { const f = FR.list.find(x => x.uid === view); if (!f) { frClose(); return; } const o = FR.online.get(f.uid);
+    h = `<div class="frH"><span></span><button class="frX" data-frx aria-label="ปิด">✕</button></div><div class="frBig"><img src="${frBody(f)}" alt=""></div>
+      <div class="frWho"><img src="${frFace(f)}" alt=""><span><b>${esc(f.name)}</b><small>${esc(f.room)}</small></span></div>
+      <p class="frSt${o ? ' on' : ''}">${esc(frStatus(o))}</p>
+      <div class="frBtns">${o ? `<button class="frB ok big" data-follow="${esc(f.uid)}">${o.m ? 'ไปรอที่สนามเดียวกัน' : 'ไปหาเพื่อน'}</button>` : '<button class="frB big" disabled>เพื่อนออฟไลน์อยู่</button>'}<button class="frB" data-unf="${esc(f.uid)}">ลบเพื่อน</button></div>`; }
+  P.innerHTML = h; }
+function frClose() { FR.view = null; $('frPanel').classList.remove('on'); }
+function frFollow(uid) { const o = FR.online.get(uid); if (!o) return; frClose(); sfx('portal');
+  if (Q) { qp.classList.remove('on'); Q = null; } $('gsel').classList.remove('on'); document.body.classList.remove('gsel');
+  if (CUR_GAME !== o.g) setPlaza(o.g); netJoin(o.g, o.inst || 1); me.position.set((Math.random() - .5) * 6, 0, 6); rosterTrack();
+  toast(o.m ? `${o.name} กำลังเล่นอยู่ รอที่สนาม ${GINFO[o.g].n} แล้วเข้าวาร์ปรอบหน้าด้วยกัน` : `มาหา ${o.name} ที่สนาม ${GINFO[o.g].n} แล้ว!`); $('toast').style.background = '#7C6CF0'; }
+document.addEventListener('click', e => { const t = e.target;
+  if (t.closest('#frAdd')) { FR.q = ''; frPanel('add'); return; } const fb = t.closest('[data-fr]'); if (fb) { frPanel(fb.dataset.fr); return; }
+  if (t.closest('[data-frx]')) { frClose(); return; }
+  const rq = t.closest('[data-req]'); if (rq) { FR.sent[rq.dataset.req] = 1; frSend(rq.dataset.req, 'req'); sfx('click'); frPanel('add'); return; }
+  const ac = t.closest('[data-acc]'); if (ac) { const f = FR.inbox.find(x => x.uid === ac.dataset.acc); if (f && !isFriend(f.uid)) FR.list.push(f); FR.inbox = FR.inbox.filter(x => x.uid !== ac.dataset.acc); frSave(); frSend(ac.dataset.acc, 'ok'); sfx('found'); frDraw(); frPanel('add'); return; }
+  const rj = t.closest('[data-rej]'); if (rj) { FR.inbox = FR.inbox.filter(x => x.uid !== rj.dataset.rej); frSave(); frDraw(); frPanel('add'); return; }
+  const fo = t.closest('[data-follow]'); if (fo) { frFollow(fo.dataset.follow); return; }
+  const un = t.closest('[data-unf]'); if (un) { if (!un.classList.contains('sure')) { un.classList.add('sure'); un.textContent = 'แตะอีกครั้งเพื่อลบ'; return; } FR.list = FR.list.filter(f => f.uid !== un.dataset.unf); frSave(); frSend(un.dataset.unf, 'del'); frClose(); frDraw(); } });
+document.addEventListener('input', e => { if (e.target.id === 'frQ') { FR.q = e.target.value; const pos = e.target.selectionStart; frPanel('add'); const n = $('frQ'); n.focus(); try { n.setSelectionRange(pos, pos); } catch (x) {} } });
 
 // ---------- ธีมสนามกลางของแต่ละเกม + ของเล่นระหว่างรอเพื่อน ----------
 const gtex = (base, fn) => tex(64, 64, g => { g.fillStyle = base; g.fillRect(0, 0, 64, 64); fn && fn(g); }, 84);
@@ -2063,9 +2285,24 @@ const GART = {
   race: '<rect width="160" height="90" fill="#8FD3FF"/><path d="M50 90 70 34h20l20 56z" fill="#fff"/><rect x="40" y="16" width="80" height="6" fill="#1A2350"/><g><rect x="42" y="22" width="18" height="22" fill="#FF4D6D"/><rect x="61" y="22" width="18" height="22" fill="#3D7BFF"/><rect x="80" y="22" width="18" height="22" fill="#FFC21A"/><rect x="99" y="22" width="18" height="22" fill="#2FCB7A"/></g><rect x="62" y="58" width="36" height="6" fill="#7C6CF0"/>' };
 let CUR_GAME = loadJ('proto3d-game', 'bridge'); if (!GINFO[CUR_GAME]) CUR_GAME = 'bridge';
 const plazaSign = label(['', ''], { w: 9, bg: 'rgba(26,35,80,.88)', sub: '#FFD23D' }); plazaSign.position.set(0, 6.6, -5); scene.add(plazaSign);
-function drawGsel() { $('gCoins').textContent = coins; $('gCards').innerHTML = Object.entries(GINFO).map(([k, g]) => `<button class="gcard${k === CUR_GAME ? ' cur' : ''}" data-g="${k}" style="--c:${g.c}"><svg viewBox="0 0 160 90" preserveAspectRatio="xMidYMid slice" aria-hidden="true">${GART[k]}</svg><b>${g.n}</b><span class="gd">${g.d}</span><i class="gcnt" data-cnt="${k}" hidden></i><span class="gfoot"><i>${g.p}</i><em>เข้าสนาม</em></span></button>`).join(''); }
-function openGsel() { playSong('menu'); drawGsel(); $('gsel').classList.add('on'); document.body.classList.add('gsel'); }
-function setPlaza(k) { playSong(k); netJoin(k); CUR_GAME = k; save('proto3d-game', k); applyTheme(k); BOARD_GAME = k; BOARD_NAME = GINFO[k].n; drawBoard(); plazaSign.userData.redraw([GINFO[k].n, 'เดินเข้าวาร์ปเพื่อหาผู้เล่น']);
+// ---------- ภาพตัวอย่างเกม: ถ่ายจากฉากจริงในเกม ----------
+const GPREV = {};
+const PVCAM = { quiz: [[0, 16, -238], [0, 1, -262]], race: [[300, 9, 14], [300, 0, -30]], bridge: [[-300, 9, 13], [-300, -1, -26]], light: [[0, 12, 600], [0, 3, 545]], tug: [[300, 9, -282], [300, 1, -300]],
+  tower: [[-272, 36, -272], [-300, 26, -300]], lava: [[-287, 30, 314], [-300, 9, 298]], color: [[300, 22, 327], [300, 0, 300]], floor: [[0, 14, -571], [0, -5, -600]], meteor: [[600, 28, 44], [600, 0, 0]] };
+function gPreviews() { if (gPreviews.done || MG) return; gPreviews.done = 1; try {
+    const B = { tower: [TWX, TWZ, s => towerBuild(s)], lava: [LVX, LVZ, s => lavaBuild(s)], color: [CBX, CBZ, () => colorBuild()], floor: [FFX, FFZ, () => floorBuild()], meteor: [MTX, MTZ, s => meteorBuild(s)] };
+    Object.entries(B).forEach(([k, [x, z, f]]) => { const W = w3(k, x, z); if (!W.userData.decor && DECO[k]) DECO[k](); MG = { seed: 4242, el: 30, players: [], type: k, mtR: MT_R0, open: 0 }; try { f(4242); } catch (e) { console.warn('preview build', k, e); } MG = null; });
+    const worlds = { quiz: arena, race: course, bridge: bridgeW, light: lightW, tug: tugW, ...W3 }, all = Object.values(worlds), hv = hills.visible;
+    renderer.setSize(480, 300, false); cam.aspect = 1.6; cam.fov = 50; cam.updateProjectionMatrix(); hills.visible = clouds.visible = false; me.visible = false;
+    Object.keys(GINFO).forEach(k => { const w = worlds[k], P = PVCAM[k]; if (!w || !P) return; all.forEach(x => x.visible = x === w); applyTheme(k); hubProps[k] && (hubProps[k].visible = false);
+      cam.position.set(...P[0]); cam.lookAt(...P[1]); skyDome.position.copy(cam.position); sun.position.set(P[1][0] + 20, 40, P[1][2] + 14); sun.target.position.set(...P[1]); sun.target.updateMatrixWorld && sun.target.updateMatrixWorld();
+      renderer.render(scene, cam); try { GPREV[k] = canvas.toDataURL('image/jpeg', .82); } catch (e) {} });
+    all.forEach(x => x.visible = false); hills.visible = clouds.visible = hv; me.visible = true; applyTheme(CUR_GAME); resize(); camPos.copy(me.position).add(new T.Vector3(0, 8, 16));
+  } catch (e) { console.warn('previews', e); MG = null; }
+  if ($('gsel').classList.contains('on')) drawGsel(); }
+function drawGsel() { $('gCoins').textContent = coins; $('gCards').innerHTML = Object.entries(GINFO).map(([k, g]) => `<button class="gcard${k === CUR_GAME ? ' cur' : ''}" data-g="${k}" style="--c:${g.c}">${GPREV[k] ? `<img class="gimg" src="${GPREV[k]}" alt="">` : `<svg viewBox="0 0 160 90" preserveAspectRatio="xMidYMid slice" aria-hidden="true">${GART[k]}</svg>`}<b>${g.n}</b><span class="gd">${g.d}</span><i class="gcnt" data-cnt="${k}" hidden></i><span class="gfoot"><i>${g.p}</i><em>เข้าสนาม</em></span></button>`).join(''); }
+function openGsel() { setTimeout(() => frDraw(), 0); playSong('menu'); drawGsel(); $('gsel').classList.add('on'); document.body.classList.add('gsel'); }
+function setPlaza(k) { playSong(k); netJoin(k); CUR_GAME = k; if (typeof FR !== 'undefined') rosterTrack(); save('proto3d-game', k); applyTheme(k); BOARD_GAME = k; BOARD_NAME = GINFO[k].n; drawBoard(); plazaSign.userData.redraw([GINFO[k].n, 'เดินเข้าวาร์ปเพื่อหาผู้เล่น']);
   MODES.forEach(m => { m.g.visible = !(k === 'tug' && m.max < 2); }); MODES.forEach(m => m.sign.userData.redraw([m.name, k === 'tug' && m.max < 2 ? 'ต้องมี 2 คนขึ้นไป' : `${GINFO[k].n} · ${m.max} คน`])); $('gName').textContent = GINFO[k].n; }
 $('gCards').addEventListener('click', e => { const b = e.target.closest('[data-g]'); if (!b) return; $('flash').style.opacity = 1; setTimeout(() => { setPlaza(b.dataset.g); $('gsel').classList.remove('on'); document.body.classList.remove('gsel'); me.position.set(0, 0, 6); yaw = 0; $('flash').style.opacity = 0; toast(`เข้าสนาม ${GINFO[b.dataset.g].n} แล้ว · เดินเข้าวาร์ปเพื่อเริ่ม`); $('toast').style.background = ''; }, 350); });
 $('gameBtn').addEventListener('click', () => { sfx('back'); openGsel(); }); $('gShop').addEventListener('click', openShop);
@@ -2105,7 +2342,7 @@ function frame(now) {
   sun.position.set(me.position.x + 20, 35, me.position.z + 14); sun.target.position.copy(me.position);
   renderer.render(scene, cam); requestAnimationFrame(frame);
 }
-$('load').style.display = 'none'; openGsel(); netJoin(CUR_GAME);
+$('load').style.display = 'none'; openGsel(); netJoin(CUR_GAME); setTimeout(gPreviews, 600);
 requestAnimationFrame(frame);
 }
 </script>
