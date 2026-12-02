@@ -126,11 +126,11 @@ body.specmode #joy,body.specmode #knobBase,body.specmode #run,body.specmode #jum
 .gcard:active{transform:translateY(0) scale(.98)}.gcard:focus-visible{outline:3px solid #fff;outline-offset:3px}
 .gcard svg{width:100%;aspect-ratio:16/10;display:block;border-radius:17px}
 .gcard b{font:600 20px Mitr,Kanit,sans-serif;margin:12px 8px 4px}.gcard .gd{display:block;font-size:13.5px;margin:0 8px;color:rgba(255,255,255,.68);line-height:1.45;flex:1}
-.gfoot{display:flex!important;align-items:center;gap:8px;margin:12px 8px 0}.gfoot i,.gfoot em{white-space:nowrap}.gfoot i{font-style:normal;font-size:12.5px;font-weight:600;color:rgba(255,255,255,.75);background:rgba(255,255,255,.08);padding:5px 10px;border-radius:99px}
+.gfoot{display:flex!important;align-items:center;gap:8px;margin:12px 8px 0}.gfoot i,.gfoot em{white-space:nowrap}.gfoot .gcnt{background:rgba(47,203,122,.18);color:#7CF0B0}.gfoot i{font-style:normal;font-size:12.5px;font-weight:600;color:rgba(255,255,255,.75);background:rgba(255,255,255,.08);padding:5px 10px;border-radius:99px}
 .gfoot em{margin-left:auto;font-style:normal;font:600 14px Mitr,Kanit,sans-serif;color:#10102A;background:var(--c);padding:7px 16px;border-radius:99px}
 .gcard.cur{border-color:var(--c);box-shadow:0 0 0 3px color-mix(in srgb,var(--c) 45%,transparent),0 22px 46px -16px color-mix(in srgb,var(--c) 60%,transparent)}
 .gcard.cur::after{content:"สนามล่าสุด";position:absolute;top:16px;left:16px;font:600 12px Kanit,sans-serif;color:#fff;background:rgba(16,16,42,.72);padding:4px 10px;border-radius:99px}
-@media (max-width:560px){.gtop{flex-wrap:wrap;row-gap:8px}.gwho{order:1;flex:1 1 calc(100% - 120px)}.gcoin{order:2;margin-left:0}.gback{order:3}.gtop .gsnd{order:4}.gtop #gShop{order:5;margin-left:auto}#gCards{grid-template-columns:repeat(2,minmax(0,1fr));gap:10px}.gcard{border-radius:20px;padding:6px 6px 12px}.gcard svg{border-radius:15px}.gcard b{font-size:17px;margin:10px 6px 2px}.gcard .gd{font-size:12.5px;margin:0 6px}.gfoot{margin:10px 6px 0;gap:6px}.gfoot i{padding:4px 8px;font-size:11.5px}.gfoot em{padding:6px 11px;font-size:13px}.gcard.cur::after{top:12px;left:12px}}
+@media (max-width:560px){.gtop{flex-wrap:wrap;row-gap:8px}.gwho{order:1;flex:1 1 calc(100% - 120px)}.gcoin{order:2;margin-left:0}.gback{order:3}.gtop .gsnd{order:4}.gtop #gShop{order:5;margin-left:auto}#gCards{grid-template-columns:repeat(2,minmax(0,1fr));gap:10px}.gcard{border-radius:20px;padding:6px 6px 12px}.gcard svg{border-radius:15px}.gcard b{font-size:17px;margin:10px 6px 2px}.gcard .gd{font-size:12.5px;margin:0 6px}.gfoot{margin:10px 6px 0;gap:6px}.gfoot i{padding:4px 8px;font-size:11.5px}.gfoot em{padding:6px 11px;font-size:13px}.gcard.cur::after{top:12px;left:12px}.gfoot .gcnt:not([hidden])~em{display:none}}
 @media (max-height:430px){#gsel{padding-top:8px}.ghead{margin:10px 0 10px}#gsel h1{font-size:26px}.gsub{display:none}#gCards{display:flex;overflow-x:auto;gap:12px;padding-bottom:12px;scroll-snap-type:x mandatory}.gcard{flex:0 0 220px;scroll-snap-align:start}.gcard .gd{font-size:12.5px}.gcard svg{aspect-ratio:16/8}}
 @media (prefers-reduced-motion:reduce){.gcard{transition:none}}
 #pq.on ~ #toast{top:100px;bottom:auto}
@@ -1488,9 +1488,9 @@ function netStatus() { const n = [...NET.peers.values()].filter(p => p.look).len
 function netJoin(game, inst = 1) {
   if (!window.supabase || !window.RTCPeerConnection) { netStatus(); return; }
   if (!NET.sb) try { NET.sb = window.supabase.createClient(SB_URL, SB_KEY, { auth: { persistSession: false, autoRefreshToken: false, detectSessionInUrl: false, storageKey: 'party-anon' } }); } catch (e) { netStatus(); return; }
-  if (NET.ch && NET.game === game && NET.inst === inst) return;
+  if (NET.ch && NET.inst === inst) { NET.game = game; return; }
   netLeave(); NET.game = game; NET.inst = inst; NET.joinAt = Date.now(); NET.ok = false; netStatus();
-  const ch = NET.ch = NET.sb.channel(`party:${ME.space}:${game}:${inst}`, { config: { broadcast: { self: false, ack: false }, presence: { key: NET.id } } });
+  const ch = NET.ch = NET.sb.channel(`party:all:${inst}`, { config: { broadcast: { self: false, ack: false }, presence: { key: NET.id } } });
   ch.on('presence', { event: 'sync' }, () => { if (ch === NET.ch) netSync(); })
     .on('broadcast', { event: 'sig' }, ({ payload }) => { if (ch === NET.ch) netSig(payload); })
     .on('broadcast', { event: 'rl' }, ({ payload }) => { if (ch !== NET.ch || !payload.to.includes(NET.id)) return; const p = NET.peers.get(payload.f); if (p) netMsg(p, payload.d); })
@@ -1554,8 +1554,8 @@ function netTick(dt) {
   if (!NET.ch) return;
   // ส่งตำแหน่งตัวเอง 12 ครั้ง/วินาทีเมื่อขยับ และทุก 1 วินาทีเมื่ออยู่นิ่ง
   NET.sendT -= dt; NET.hb -= dt;
-  const P = me.position, d = { t: 'p', x: Math.round(P.x * 100) / 100, y: Math.round(P.y * 100) / 100, z: Math.round(P.z * 100) / 100, r: Math.round(me.rotation.y * 100) / 100, s: Math.round((me.userData.animS || 0) * 100) / 100, v: me.visible ? 1 : 0, m: MG && MG.mid || 0 };
-  const key = [d.x, d.y, d.z, d.r, d.v, d.m, d.s > 0].join();
+  const P = me.position, d = { t: 'p', x: Math.round(P.x * 100) / 100, y: Math.round(P.y * 100) / 100, z: Math.round(P.z * 100) / 100, r: Math.round(me.rotation.y * 100) / 100, s: Math.round((me.userData.animS || 0) * 100) / 100, v: me.visible ? 1 : 0, m: MG && MG.mid || 0, g: CUR_GAME };
+  const key = [d.x, d.y, d.z, d.r, d.v, d.m, d.g, d.s > 0].join();
   if (NET.sendT <= 0 && (key !== NET.last || NET.hb <= 0)) { NET.sendT = 1 / 12; NET.hb = 1; NET.last = key; netAll(d, false); }
   NET.relayT -= dt; if (NET.relayT <= 0) { NET.relayT = .25; if (NET.relayPos && (NET.relayPosT = (NET.relayPosT || 0) - .25) <= 0) { NET.relayPosT = 1; const to = [...NET.peers.values()].filter(p => p.relay && !p.open).map(p => p.id); if (to.length) NET.relayQ.push({ d: NET.relayPos, to }); NET.relayPos = null; } netRelayFlush(); }
   // ส่งสถานะในเกม (คะแนน ตาย ถึงเส้นชัย ฯลฯ)
@@ -1574,12 +1574,14 @@ function netTick(dt) {
     if (!p.placed || Math.hypot(T0.x - a.position.x, T0.z - a.position.z) > 8) { a.position.set(T0.x, T0.y, T0.z); a.rotation.y = T0.r; p.placed = 1; }
     else { a.position.x += (T0.x - a.position.x) * k; a.position.y += (T0.y - a.position.y) * k; a.position.z += (T0.z - a.position.z) * k; let dr = T0.r - a.rotation.y; dr = Math.atan2(Math.sin(dr), Math.cos(dr)); a.rotation.y += dr * Math.min(1, dt * 10); }
     a.userData.y = a.position.y; animate(a, T0.s || 0, dt); }
+  NET.cntT = (NET.cntT || 0) - dt; if (NET.cntT <= 0) { NET.cntT = 1; const C = {}; for (const p of NET.peers.values()) if (p.look && p.tgt && p.tgt.g) C[p.tgt.g] = (C[p.tgt.g] || 0) + 1;
+    document.querySelectorAll('[data-cnt]').forEach(el => { const n = C[el.dataset.cnt] || 0; el.hidden = !n; el.textContent = `อยู่ในสนาม ${n} คน`; }); }
   NET.boardT -= dt; if (NET.boardDirty && NET.boardT <= 0) { NET.boardDirty = 0; NET.boardT = 1; drawBoard(); }
 }
 function boardDirty() { NET.boardDirty = 1; }
 // ---------- หาเพื่อนเข้าวาร์ป ----------
 function qMembers(i) { const L = []; if (Q && Q.i === i && !Q.done) L.push({ id: NET.id, at: Q.at, lt: Q.at, me: 1, name: ME.name });
-  for (const p of NET.peers.values()) if ((p.open || p.relay) && p.look && p.q && p.q.m === i && !p.mid) L.push({ id: p.id, at: p.q.at, lt: p.q.lt, name: p.name });
+  for (const p of NET.peers.values()) if ((p.open || p.relay) && p.look && p.q && p.q.m === i && !p.mid && p.tgt && p.tgt.g === CUR_GAME) L.push({ id: p.id, at: p.q.at, lt: p.q.lt, name: p.name });
   return L.sort((a, b) => (a.at - b.at) || (a.id < b.id ? -1 : 1)); }
 function netStartMsg(d) { if (!Q || Q.done || MG || d.g !== CUR_GAME || d.i !== Q.i || !d.ids.includes(NET.id)) return; qGo(MODES[d.i], { mid: d.mid, ids: d.ids }); }
 function qGo(m, net) { Q.done = true; netAll({ t: 'q', m: -1 }); setTimeout(() => { $('flash').style.opacity = 1; setTimeout(() => {
@@ -1686,7 +1688,7 @@ const GART = {
   race: '<rect width="160" height="90" fill="#8FD3FF"/><path d="M50 90 70 34h20l20 56z" fill="#fff"/><rect x="40" y="16" width="80" height="6" fill="#1A2350"/><g><rect x="42" y="22" width="18" height="22" fill="#FF4D6D"/><rect x="61" y="22" width="18" height="22" fill="#3D7BFF"/><rect x="80" y="22" width="18" height="22" fill="#FFC21A"/><rect x="99" y="22" width="18" height="22" fill="#2FCB7A"/></g><rect x="62" y="58" width="36" height="6" fill="#7C6CF0"/>' };
 let CUR_GAME = loadJ('proto3d-game', 'bridge'); if (!GINFO[CUR_GAME]) CUR_GAME = 'bridge';
 const plazaSign = label(['', ''], { w: 9, bg: 'rgba(26,35,80,.88)', sub: '#FFD23D' }); plazaSign.position.set(0, 6.6, -5); scene.add(plazaSign);
-function drawGsel() { $('gCoins').textContent = coins; $('gCards').innerHTML = Object.entries(GINFO).map(([k, g]) => `<button class="gcard${k === CUR_GAME ? ' cur' : ''}" data-g="${k}" style="--c:${g.c}"><svg viewBox="0 0 160 90" preserveAspectRatio="xMidYMid slice" aria-hidden="true">${GART[k]}</svg><b>${g.n}</b><span class="gd">${g.d}</span><span class="gfoot"><i>${g.p}</i><em>เข้าสนาม</em></span></button>`).join(''); }
+function drawGsel() { $('gCoins').textContent = coins; $('gCards').innerHTML = Object.entries(GINFO).map(([k, g]) => `<button class="gcard${k === CUR_GAME ? ' cur' : ''}" data-g="${k}" style="--c:${g.c}"><svg viewBox="0 0 160 90" preserveAspectRatio="xMidYMid slice" aria-hidden="true">${GART[k]}</svg><b>${g.n}</b><span class="gd">${g.d}</span><span class="gfoot"><i>${g.p}</i><i class="gcnt" data-cnt="${k}" hidden></i><em>เข้าสนาม</em></span></button>`).join(''); }
 function openGsel() { playSong('menu'); drawGsel(); $('gsel').classList.add('on'); document.body.classList.add('gsel'); }
 function setPlaza(k) { playSong(k); netJoin(k); CUR_GAME = k; save('proto3d-game', k); applyTheme(k); BOARD_GAME = k; BOARD_NAME = GINFO[k].n; drawBoard(); plazaSign.userData.redraw([GINFO[k].n, 'เดินเข้าวาร์ปเพื่อหาผู้เล่น']);
   MODES.forEach(m => { m.g.visible = !(k === 'tug' && m.max < 2); }); MODES.forEach(m => m.sign.userData.redraw([m.name, k === 'tug' && m.max < 2 ? 'ต้องมี 2 คนขึ้นไป' : `${GINFO[k].n} · ${m.max} คน`])); $('gName').textContent = GINFO[k].n; }
@@ -1727,7 +1729,7 @@ function frame(now) {
   sun.position.set(me.position.x + 20, 35, me.position.z + 14); sun.target.position.copy(me.position);
   renderer.render(scene, cam); requestAnimationFrame(frame);
 }
-$('load').style.display = 'none'; openGsel();
+$('load').style.display = 'none'; openGsel(); netJoin(CUR_GAME);
 requestAnimationFrame(frame);
 }
 </script>
