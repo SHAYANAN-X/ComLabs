@@ -1357,7 +1357,7 @@ function decoTower(W) { const d = decoGroup(W);
 // ลาวาขึ้น: ผนังหินภูเขาไฟ เสาหิน ไฟแดงเรือง ลูกไฟลอย ป้ายเตือน
 function decoLava(W) { const d = decoGroup(W), rock = Mc('#3A2E3F'), rock2 = Mc('#4A3A4E');
   for (let i = 0; i < 28; i++) { const a = i / 28 * 6.28, r = 24 + (i % 3) * 3, h = 30 + (i * 37 % 40); const c = add3(d, new T.ConeGeometry(4 + (i % 3), h, 6), i % 2 ? rock : rock2, Math.cos(a) * r, h / 2 - 4, Math.sin(a) * r); c.rotation.z = (i % 5 - 2) * .04; }
-  for (let i = 0; i < 18; i++) { const a = i / 18 * 6.28, r = 21; const v = add3(d, new T.BoxGeometry(.3, 50, .3), gl3('#FF6A1F', .9), Math.cos(a) * r, 22, Math.sin(a) * r); v.castShadow = false; }
+  for (let i = 0; i < 18; i++) { const a = i / 18 * 6.28, r = 21; const v = add3(d, new T.BoxGeometry(.3, 100, .3), gl3('#FF6A1F', .9), Math.cos(a) * r, 48, Math.sin(a) * r); v.castShadow = false; }
   [[0, 18.6], [0, -18.6], [18.6, 0], [-18.6, 0]].forEach(([x, z], i) => { for (let k = 0; k < 9; k++) { const s = add3(d, new T.BoxGeometry(i < 2 ? 4 : .2, .5, i < 2 ? .2 : 4), Mc(k % 2 ? '#1A1A1A' : '#FFD23D'), x + (i < 2 ? (k - 4) * 4 : 0), .6, z + (i < 2 ? 0 : (k - 4) * 4)); s.castShadow = false; } });
   const sg = label(['ระวังลาวา!', 'ปีนให้สูงที่สุด'], { w: 6, bg: 'rgba(255,90,31,.95)', sub: '#FFE3B0' }); sg.position.set(0, 7, -20); d.add(sg);
   const embers = []; const em = new T.MeshBasicMaterial({ color: '#FFB347' }); for (let i = 0; i < 40; i++) { const e = add3(d, new T.SphereGeometry(.12, 5, 4), em, (Math.random() - .5) * 34, Math.random() * 50, (Math.random() - .5) * 34); e.castShadow = false; e.userData.v = 1 + Math.random() * 2.5; embers.push(e); }
@@ -1461,21 +1461,30 @@ function towerEnd() { const M = MG, rank = towerRank(); pqHide(); rank.forEach((
 
 // ---------- 2) ลาวาขึ้น ----------
 const LVX = -300, LVZ = 300;
-const lavaY = el => el < 12 ? -1.5 : Math.min(48.6, -1.5 + (el - 12) * .16 + (el - 12) * (el - 12) * .0006);
+const LV_N = 40, LV_TOP = LV_N * 2.4;
+const lavaY = el => el < 5 ? -1.5 : Math.min(LV_TOP - 1.4, -1.5 + (el - 5) * .5 + (el - 5) * (el - 5) * .0022);
 function startLava(m) { const W = w3('lava', LVX, LVZ);
   arenaStart('lava', m, W, { camDist: 14, pitch: .42, spawn: (g, n) => [Math.cos(g * .9) * 5, Math.sin(g * .9) * 5], intro: 'ลาวากำลังขึ้น! ปีนหนีให้สูงไว้ ตอบคำถามถูกได้พลังกระโดดสูง',
     clamp: p => { p.x = Math.min(LVX + 17, Math.max(LVX - 17, p.x)); p.z = Math.min(LVZ + 17, Math.max(LVZ - 17, p.z)); },
     ground: (x, z, y) => lavaGround(x - LVX, z - LVZ, y), build: lavaBuild, hud: lavaHud, tick: lavaTick, extra: { boost: 0, askT: 8 } }); }
 function lavaBuild(seed) { const W = W3.lava, M = MG, R = mulberry(seed); w3Clear(W);
   const fl = new T.Mesh(new T.BoxGeometry(36, 1, 36), Mc('#5A4E6E')); fl.position.y = -.5; W.add(fl);
-  [[0, 18.5, 37, 1], [0, -18.5, 37, 1], [18.5, 0, 1, 37], [-18.5, 0, 1, 37]].forEach(([x, z, w, d]) => { const m = new T.Mesh(new T.BoxGeometry(w, 60, d), new T.MeshLambertMaterial({ color: '#3B2F55', transparent: true, opacity: .35 })); m.position.set(x, 30, z); W.add(m); });
+  [[0, 18.5, 37, 1], [0, -18.5, 37, 1], [18.5, 0, 1, 37], [-18.5, 0, 1, 37]].forEach(([x, z, w, d]) => { const m = new T.Mesh(new T.BoxGeometry(w, 110, d), new T.MeshLambertMaterial({ color: '#3B2F55', transparent: true, opacity: .35 })); m.position.set(x, 55, z); W.add(m); });
   const P = [];
   let cx = 0, cz = 0; const add = (x, z, y, w, d, col) => { const m = new T.Mesh(new T.BoxGeometry(w, .7, d), Mc('#6E6478')); m.position.set(x, y - .35, z); m.castShadow = m.receiveShadow = true; W.add(m); const top = new T.Mesh(new T.BoxGeometry(w - .1, .14, d - .1), Mc(col)); top.position.y = .4; m.add(top); P.push({ x, z, y, w, d }); };
-  for (let L = 1; L <= 28; L++) { const y = L * 1.8, a = R() * 6.28, dd = 3.6 + R() * 1.6; cx = Math.max(-14, Math.min(14, cx + Math.cos(a) * dd)); cz = Math.max(-14, Math.min(14, cz + Math.sin(a) * dd)); add(cx, cz, y, 3 + R() * 1.2, 3 + R() * 1.2, RAIN[L % 7]);
-    for (let j = 0; j < 2; j++) { const b = R() * 6.28, r = 5 + R() * 5; add(Math.max(-15, Math.min(15, cx + Math.cos(b) * r)), Math.max(-15, Math.min(15, cz + Math.sin(b) * r)), y - .9 + R() * 1.6, 2.6 + R() * 1.4, 2.6 + R() * 1.4, RAIN[(L + j + 3) % 7]); } }
-  const top = label(['จุดสูงสุด'], { w: 3.4, bg: 'rgba(47,203,122,.95)', ink: '#06381D' }); top.position.set(cx, 28 * 1.8 + 3, cz); W.add(top);
+  // ทางขึ้นหลัก: ห่างกันพอต้องเล็งกระโดด สูงขึ้นทีละ 2.2–2.6 เมตร มีแท่นหลอกบ้างประปราย
+  let yy = 0; for (let L = 1; L <= LV_N; L++) { yy += 2.2 + R() * .4; const a = R() * 6.28, dd = 4.4 + R() * 1.6; cx = Math.max(-14, Math.min(14, cx + Math.cos(a) * dd)); cz = Math.max(-14, Math.min(14, cz + Math.sin(a) * dd)); const sz = L === LV_N ? 3.6 : 2.4 + R() * .8; add(cx, cz, yy, sz, sz, L === LV_N ? '#2FCB7A' : RAIN[L % 7]);
+    if (L % 3 === 0 && L < LV_N) { const b = R() * 6.28, r = 6 + R() * 5; add(Math.max(-15, Math.min(15, cx + Math.cos(b) * r)), Math.max(-15, Math.min(15, cz + Math.sin(b) * r)), yy - 1.2 + R() * 1.2, 2.2, 2.2, RAIN[(L + 3) % 7]); } }
+  const top = label(['จุดสูงสุด'], { w: 3.4, bg: 'rgba(47,203,122,.95)', ink: '#06381D' }); top.position.set(cx, yy + 3, cz); W.add(top); M.topY = yy;
   M.plats = P;
-  const lava = new T.Mesh(new T.BoxGeometry(36, 1, 36), new T.MeshLambertMaterial({ color: '#FF5A1F', emissive: '#FF3D00', emissiveIntensity: .9, transparent: true, opacity: .92 })); lava.position.y = -1.5; W.add(lava); M.lava = lava;
+  // ลาวาที่ไหลและเป็นคลื่นจริง: พื้นผิวกระเพื่อม ลายลาวาเลื่อน เปลือกดำลอย และลาวาพุ่ง
+  const lt = tex(256, 256, g => { const gr = g.createLinearGradient(0, 0, 256, 256); gr.addColorStop(0, '#FF7A00'); gr.addColorStop(.5, '#FF3D00'); gr.addColorStop(1, '#FF9A1F'); g.fillStyle = gr; g.fillRect(0, 0, 256, 256);
+    for (let i = 0; i < 90; i++) { const x = Math.random() * 256, y = Math.random() * 256, r = 6 + Math.random() * 22, rg = g.createRadialGradient(x, y, 0, x, y, r); rg.addColorStop(0, i % 3 ? 'rgba(255,230,120,.85)' : 'rgba(255,255,200,.9)'); rg.addColorStop(1, 'rgba(255,120,0,0)'); g.fillStyle = rg; g.beginPath(); g.arc(x, y, r, 0, 7); g.fill(); } });
+  const ct = tex(256, 256, g => { g.clearRect(0, 0, 256, 256); for (let i = 0; i < 26; i++) { g.fillStyle = `rgba(${40 + i % 3 * 10},18,12,${.55 + (i % 4) * .1})`; g.beginPath(); const x = Math.random() * 256, y = Math.random() * 256; for (let k = 0; k < 7; k++) { const a = k / 7 * 6.28, r = 10 + Math.random() * 18; g.lineTo(x + Math.cos(a) * r, y + Math.sin(a) * r); } g.fill(); } });
+  [lt, ct].forEach(t => { t.wrapS = t.wrapT = T.RepeatWrapping; if (t.repeat) t.repeat.set(3, 3); });
+  const geo = new T.PlaneGeometry(36, 36, 28, 28), lava = new T.Mesh(geo, new T.MeshLambertMaterial({ color: '#FFFFFF', map: lt, emissive: '#FF4A00', emissiveMap: lt, emissiveIntensity: .95 })); lava.rotation.x = -Math.PI / 2; lava.position.y = -1.5; W.add(lava); M.lava = lava;
+  const crust = new T.Mesh(new T.PlaneGeometry(36, 36), new T.MeshLambertMaterial({ map: ct, transparent: true, depthWrite: false })); crust.position.z = .3; lava.add(crust); M.crust = crust; M.lavaT = [lt, ct];
+  M.spurt = []; for (let i = 0; i < 16; i++) { const d = new T.Mesh(new T.SphereGeometry(.28, 8, 6), gl3('#FFB347', 1)); d.visible = false; W.add(d); M.spurt.push({ m: d, vy: 0, vx: 0, vz: 0, on: 0 }); } M.spT = 0;
   const glowL = new T.PointLight('#FF6A00', 1.2, 30); W.add(glowL); M.lavaL = glowL; }
 function lavaGround(x, z, y) { const M = MG; let best = (Math.abs(x) <= 18 && Math.abs(z) <= 18 && y >= -.6) ? 0 : null; if (!M.plats) return best;
   for (const p of M.plats) if (Math.abs(x - p.x) <= p.w / 2 + .25 && Math.abs(z - p.z) <= p.d / 2 + .25 && p.y <= y + .6 && (best == null || p.y > best)) best = p.y; return best; }
@@ -1484,10 +1493,14 @@ function lavaHud() { const M = MG, P = M.players[0], alive = M.players.filter(p 
   $('mgTop').textContent = M.ph === 'intro' ? `${M.m.name} · ลาวาขึ้น · คำถาม ${M.lv}` : `${M.lv} · ลาวาสูง ${Math.max(0, lavaY(M.el)).toFixed(1)} ม. · คุณสูง ${Math.max(0, me.position.y).toFixed(1)} ม. · รอด ${alive}/${M.players.length}`;
   $('mgQ').textContent = M.ph === 'intro' ? 'ปีนขึ้นที่สูง ลาวาจะขึ้นเร็วขึ้นเรื่อย ๆ' : M.boost > 0 ? `พลังกระโดดสูงเหลือ ${Math.ceil(M.boost)} วินาที` : 'ตอบคำถามที่เด้งขึ้นมาให้ถูกเพื่อรับพลังกระโดดสูง'; }
 function lavaTick(dt) { const M = MG; M.t -= dt;
-  if (M.ph === 'intro') return w3Intro(dt, 210);
+  if (M.ph === 'intro') return w3Intro(dt, 150);
   M.el += dt; w3Timer(); pqTick(dt); const ly = lavaY(M.el), P = M.players[0];
-  if (M.lava) { M.lava.position.y = ly - .5; M.lava.material.emissiveIntensity = .8 + Math.sin(M.el * 4) * .15; M.lavaL.position.y = ly + 2; }
-  if (M.boost > 0) { M.boost -= dt; M.jumpMul = 1.4; } else M.jumpMul = 1;
+  if (M.lava) { const L = M.lava, t = M.el; L.position.y = ly - .05; L.material.emissiveIntensity = .85 + Math.sin(t * 3) * .12; M.lavaL.position.y = ly + 2; M.lavaL.intensity = 1.1 + Math.sin(t * 5) * .3;
+    const [lt, ct] = M.lavaT; if (lt.offset) { lt.offset.x = t * .035; lt.offset.y = Math.sin(t * .3) * .05; ct.offset.x = -t * .02; ct.offset.y = t * .012; }
+    const pa = L.geometry.attributes && L.geometry.attributes.position; if (pa) { const A = pa.array; for (let i = 0; i < A.length; i += 3) A[i + 2] = Math.sin(A[i] * .45 + t * 2.2) * .22 + Math.cos(A[i + 1] * .5 + t * 1.7) * .18 + Math.sin((A[i] + A[i + 1]) * .3 - t * 3) * .1; pa.needsUpdate = true; if ((M.vnT = (M.vnT || 0) + 1) % 4 === 0 && L.geometry.computeVertexNormals) L.geometry.computeVertexNormals(); }
+    M.spT -= dt; if (M.spT <= 0) { M.spT = .25 + Math.random() * .35; const S = M.spurt.find(s => !s.on); if (S) { S.on = 1; S.m.visible = true; S.m.position.set((Math.random() - .5) * 32, ly, (Math.random() - .5) * 32); S.vy = 6 + Math.random() * 6; S.vx = (Math.random() - .5) * 2; S.vz = (Math.random() - .5) * 2; } }
+    M.spurt.forEach(S => { if (!S.on) return; S.vy -= 20 * dt; S.m.position.x += S.vx * dt; S.m.position.z += S.vz * dt; S.m.position.y += S.vy * dt; if (S.m.position.y < ly - .5) { S.on = 0; S.m.visible = false; } }); }
+  if (M.boost > 0) { M.boost -= dt; M.jumpMul = 1.22; } else M.jumpMul = 1;
   M.askT -= dt; if (M.askT <= 0) { M.askT = 15; w3Ask('ตอบถูก = กระโดดสูง 10 วินาที', 9, () => { M.boost = 10; sfx('power'); }); }
   M.bubT = (M.bubT || 0) - dt; if (M.bubT <= 0) { M.bubT = .8 + Math.random() * 1.4; sfx('bubble'); }
   if (!M.meDead) { P.pts = Math.round(M.el * 2) + P.ok * 40; P.row = Math.round(me.position.y); if (me.userData.y < ly + .15) { sfx('fall'); meOut(`รอดได้ ${M.el.toFixed(0)} วินาที`); } }
@@ -2033,7 +2046,7 @@ const GINFO = {
   quiz: { n: 'ยืนให้ถูกช่อง', d: 'วิ่งไปยืนช่องคำตอบที่ถูก ช่องผิดถล่ม ตกรอบทันที', p: '1–8 คน', c: '#2FCB7A' },
   race: { n: 'วิ่งผ่านประตูคำตอบ', d: 'วิ่งเข้าประตูที่ถูก 10 ประตู กระโดดข้ามช่อง ตกเหวคือตกรอบ', p: '1–8 คน', c: '#3D7BFF' },
   tower: { n: 'ปีนหอคอย', d: 'กระโดดขึ้นแท่น 72 ขั้นถึงยอด ตอบถูกที่เช็กพอยต์เพื่อเซฟจุดเกิด', p: '1–8 คน', c: '#B55CFF' },
-  lava: { n: 'ลาวาขึ้น', d: 'ลาวาขึ้นเร็วขึ้นเรื่อย ๆ ปีนหนีให้รอด ตอบถูกกระโดดสูง', p: '1–8 คน', c: '#FF6A1F' },
+  lava: { n: 'ลาวาขึ้น', d: 'ลาวาไหลขึ้นเร็วขึ้นเรื่อย ๆ ปีน 40 แท่นหนีให้รอด ตอบถูกกระโดดสูง', p: '1–8 คน', c: '#FF6A1F' },
   color: { n: 'บล็อกสี', d: 'ยืนบนสีของคำตอบที่ถูก สีอื่นหายไป 15 รอบ เร็วขึ้นทุกรอบ', p: '1–8 คน', c: '#FFC21A' },
   floor: { n: 'พื้นถล่ม', d: 'เหยียบตรงไหนพื้นร่วง 3 ชั้น อย่าหยุดเดิน คนสุดท้ายชนะ', p: '1–8 คน', c: '#3DC9F5' },
   meteor: { n: 'หลบหินลาวา', d: 'หินลาวาตกทั่วเกาะ 8 คลื่น เกาะหดเล็กลงเรื่อย ๆ เดินหนีวงแดง', p: '1–8 คน', c: '#FF4D6D' } };
