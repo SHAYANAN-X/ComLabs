@@ -97,6 +97,9 @@ body.gsel #zoom{display:none}
 @media (orientation:portrait) and (max-width:600px){#zoom{top:40%}}
 #zoom .sndBtn{color:#FF4D8D}.sndBtn.off{opacity:.55;text-decoration:line-through}.gsnd{margin-left:auto;width:46px;height:46px;border-radius:50%;border:0;background:#fff;color:#FF4D8D;font:800 22px Kanit,sans-serif;box-shadow:0 4px 0 rgba(26,35,80,.25);cursor:pointer}.gtop .gsnd + .btn{margin-left:0}
 .netp{background:rgba(47,203,122,.92)!important;color:#fff!important}.netp.off{background:rgba(26,35,80,.7)!important}.qn{display:inline-block;padding:4px 10px;border-radius:99px;background:#EEF1FF;color:#1A2350;font:600 13px Kanit,sans-serif;margin:2px}
+body.motomode #toast{top:auto!important;bottom:150px!important;max-width:min(52vw,460px);font-size:14px!important;padding:8px 14px!important;opacity:.95}
+#slBtn{color:#1A2350}#slBtn.on{background:#3D7BFF!important;color:#fff}
+body.slock::after{content:"";position:fixed;left:50%;top:46%;width:14px;height:14px;margin:-7px 0 0 -7px;border-radius:50%;border:3px solid #fff;box-shadow:0 0 0 2px rgba(26,35,80,.6);pointer-events:none;z-index:4}
 #edge{position:fixed;inset:0;z-index:4;pointer-events:none;display:none;transition:box-shadow .15s}body.ingame[data-light] #edge{display:block}body[data-light=green] #edge{box-shadow:inset 0 0 0 8px #2FCB7A,inset 0 0 70px rgba(47,203,122,.55)}body[data-light=turn] #edge{box-shadow:inset 0 0 0 8px #FFC21A,inset 0 0 70px rgba(255,194,26,.6)}body[data-light=red] #edge{box-shadow:inset 0 0 0 12px #FF4D6D,inset 0 0 110px rgba(255,77,109,.7)}
 #tugHud{position:fixed;z-index:8;left:50%;top:8px;transform:translateX(-50%);display:none;align-items:stretch;gap:8px;width:min(620px,94vw)}#tugHud.on{display:flex}
 #tugHud .ts{flex:0 0 120px;border-radius:18px;color:#fff;display:flex;flex-direction:column;align-items:center;justify-content:center;padding:4px 6px;box-shadow:0 6px 0 rgba(0,0,0,.25)}#tugHud .a{background:#3D7BFF}#tugHud .b{background:#FF4D8D}
@@ -241,7 +244,7 @@ body.ingame #hint,body.ingame #tr,body.ingame #enter{display:none!important}
 <div class="panel" id="vote" role="dialog" aria-label="โหวตเลือกระดับคำถาม"><div class="mgRow"><small id="vTop">ทุกคนมาครบแล้ว · โหวตเลือกคำถาม</small><b id="vSec"></b></div><h2 id="vH">อยากได้คำถามระดับไหน?</h2><div id="vBtns"><button class="btn" data-lv="m3">ม.3<small>ข้อมูลและสารสนเทศ</small><i id="vc-m3"></i></button><button class="btn" data-lv="m5">ม.5<small>Web Application</small><i id="vc-m5"></i></button></div><small id="vNote">เสียงมากที่สุดชนะ · ถ้าเสมอจะสุ่ม</small></div>
 <div class="panel" id="pq" aria-live="polite"><div class="mgRow"><small id="pqTop"></small><b id="pqSec"></b></div><h2 id="pqQ"></h2><div id="pqCh"></div></div>
 <div id="edge" aria-hidden="true"></div>
-<div id="zoom"><button class="sndBtn" aria-pressed="true" aria-label="ปิดเสียง">♪</button><button id="zIn" aria-label="ซูมเข้า">+</button><button id="zOut" aria-label="ซูมออก">−</button></div>
+<div id="zoom"><button id="slBtn" aria-pressed="false" aria-label="ล็อกจอ (Shift)" title="ล็อกจอ (Shift)"><svg viewBox="0 0 24 24" width="22" height="22" aria-hidden="true"><circle cx="12" cy="12" r="8" fill="none" stroke="currentColor" stroke-width="2.2"/><path d="M12 2v5M12 17v5M2 12h5M17 12h5" stroke="currentColor" stroke-width="2.2" stroke-linecap="round"/></svg></button><button class="sndBtn" aria-pressed="true" aria-label="ปิดเสียง">♪</button><button id="zIn" aria-label="ซูมเข้า">+</button><button id="zOut" aria-label="ซูมออก">−</button></div>
 <div id="tugHud" aria-live="polite"><div class="ts a" id="tsBoxA"><small>ทีมฟ้า (คุณ)</small><b id="tsA">0</b></div><div class="tmid"><b id="tsSec">50</b><div class="tbar"><i id="tbarA"></i></div><small id="tsMsg"></small></div><div class="ts b" id="tsBoxB"><small>ทีมชมพู</small><b id="tsB">0</b></div></div>
 <div class="panel" id="dead" role="dialog" aria-label="ตกรอบ"></div>
 <div id="spec"><button class="sarr" id="specPrev" aria-label="ดูเพื่อนคนก่อนหน้า">◀</button><span class="sname"><small>ตกรอบแล้ว · กำลังดู</small><b id="specN"></b></span><button class="sarr" id="specNext" aria-label="ดูเพื่อนคนถัดไป">▶</button><button class="btn" id="specOut">ไปเกมต่อไป</button></div>
@@ -965,8 +968,15 @@ let me = makeAvatar({ ...look, name: ME.name, me: true }); me.position.set((Math
 let running = false; function setRun(v) { running = v; $('run').classList.toggle('on', v); $('run').setAttribute('aria-pressed', v); $('runT').textContent = v ? 'กำลังวิ่ง' : 'วิ่ง'; }
 $('run').addEventListener('pointerdown', e => { e.preventDefault(); setRun(!running); });
 // ---------- input ----------
-const keys = {}; addEventListener('keydown', e => { keys[e.code] = true; if (e.code === 'Space') { jump(); e.preventDefault(); } if (e.code === 'ShiftLeft' || e.code === 'ShiftRight') setRun(true); }); addEventListener('keyup', e => { if (e.code === 'ShiftLeft' || e.code === 'ShiftRight') setRun(false); }); addEventListener('keyup', e => { keys[e.code] = false; });
+const keys = {}; addEventListener('keydown', e => { keys[e.code] = true; if (e.code === 'Space') { jump(); e.preventDefault(); } if ((e.code === 'ShiftLeft' || e.code === 'ShiftRight') && !e.repeat) setShiftLock(!shiftLock); if (e.code === 'ControlLeft' || e.code === 'ControlRight') setRun(true); }); addEventListener('keyup', e => { if (e.code === 'ControlLeft' || e.code === 'ControlRight') setRun(false); }); addEventListener('keyup', e => { keys[e.code] = false; });
 const joy = { x: 0, y: 0, id: null, ox: 0, oy: 0 }, camDrag = { id: null, x: 0, y: 0 };
+// ล็อกจอแบบ Roblox: กด Shift (หรือปุ่มล็อกจอบนมือถือ) กล้องหมุนตามเมาส์ ตัวละครหันตามกล้อง
+let shiftLock = false;
+function setShiftLock(on) { shiftLock = on; document.body.classList.toggle('slock', on); const b = $('slBtn'); if (b) { b.classList.toggle('on', on); b.setAttribute('aria-pressed', on); }
+  if (on && matchMedia('(pointer:fine)').matches && canvas.requestPointerLock) { try { const r = canvas.requestPointerLock(); if (r && r.catch) r.catch(() => {}); } catch (e) {} } else if (!on && document.pointerLockElement && document.exitPointerLock) document.exitPointerLock();
+  sfx('click'); }
+document.addEventListener('pointerlockchange', () => { if (!document.pointerLockElement && shiftLock && matchMedia('(pointer:fine)').matches) { shiftLock = false; document.body.classList.remove('slock'); const b = $('slBtn'); if (b) b.classList.remove('on'); } });
+document.addEventListener('mousemove', e => { if (document.pointerLockElement !== canvas || !shiftLock) return; yaw -= e.movementX * .0028; pitch = Math.max(.12, Math.min(1.2, pitch + e.movementY * .0022)); });
 let yaw = 0, pitch = .38, ZOOM = 1; const ptrs = new Map(); let pinch0 = 0, zoom0 = 1;
 const setZoom = z => { ZOOM = Math.max(.45, Math.min(1.9, z)); };
 const pdist = () => { const v = [...ptrs.values()]; return Math.hypot(v[0].x - v[1].x, v[0].y - v[1].y) || 1; };
@@ -979,6 +989,7 @@ canvas.addEventListener('pointerdown', e => { ptrs.set(e.pointerId, { x: e.clien
 canvas.addEventListener('pointermove', e => { if (ptrs.has(e.pointerId)) ptrs.set(e.pointerId, { x: e.clientX, y: e.clientY }); if (ptrs.size >= 2) { setZoom(zoom0 * pinch0 / pdist()); return; } if (e.pointerId !== camDrag.id) return; yaw -= (e.clientX - camDrag.x) * .008; pitch = Math.max(.12, Math.min(1.05, pitch + (e.clientY - camDrag.y) * .005)); camDrag.x = e.clientX; camDrag.y = e.clientY; });
 const camEnd = e => { ptrs.delete(e.pointerId); if (e.pointerId === camDrag.id) camDrag.id = null; };
 canvas.addEventListener('wheel', e => { e.preventDefault(); setZoom(ZOOM * (1 + Math.sign(e.deltaY) * .1)); }, { passive: false });
+$('slBtn').addEventListener('click', () => setShiftLock(!shiftLock));
 $('zIn').addEventListener('click', () => setZoom(ZOOM / 1.2)); $('zOut').addEventListener('click', () => setZoom(ZOOM * 1.2)); canvas.addEventListener('pointerup', camEnd); canvas.addEventListener('pointercancel', camEnd);
 function jump() { const U = me.userData; if ((MG && MG.ground ? U.onG : U.y === 0) && !(MG && (MG.meDead || (MG.frozen && MG.frozen())))) { U.vy = 17 * (MG && MG.jumpMul || 1); U.onG = 0; sfx('jump'); } }
 $('jump').addEventListener('pointerdown', e => { e.preventDefault(); jump(); });
@@ -1828,7 +1839,9 @@ function motoBuild(seed) { const W = W3.moto, M = MG, R = mulberry(seed); w3Clea
     if (i % 3 === 0) [-1, 1].forEach(sd => { const d = MO_W / 2 + 4 + R() * 10, tx = cx + Math.cos(h) * sd * d, tz = cz - Math.sin(h) * sd * d; const tr = new T.Group(); tr.position.set(tx, 0, tz); W.add(tr); const k = R(); add3(tr, new T.CylinderGeometry(.25, .35, 2.2, 7), Mc('#8A5A3A'), 0, 1.1, 0); if (k < .5) { add3(tr, new T.ConeGeometry(1.6, 3.4, 9), Mc('#2F8F45'), 0, 3.6, 0); add3(tr, new T.ConeGeometry(1.2, 2.6, 9), Mc('#3FA34D'), 0, 4.9, 0); } else add3(tr, new T.SphereGeometry(1.7, 12, 10), Mc(['#4CB85A', '#FF9EC7', '#FFC14D'][(k * 3) | 0]), 0, 3.4, 0); });
     if (i % 9 === 4) [-1, 1].forEach(sd => { const px = cx + Math.cos(h) * sd * (MO_W / 2 + 1.6), pz = cz - Math.sin(h) * sd * (MO_W / 2 + 1.6); add3(W, new T.CylinderGeometry(.1, .12, 5, 8), Mc('#8E97AB'), px, 2.5, pz); add3(W, new T.SphereGeometry(.3, 10, 8), gl3('#FFF4C2', .9), px, 5.1, pz); }); }
   // ภูเขาไกล ๆ และเมฆ
-  for (let i = 0; i < 16; i++) { const a = i / 16 * 6.28, r = 420; add3(W, new T.ConeGeometry(60 + (i % 4) * 15, 90 + (i % 3) * 40, 7), Mc(i % 2 ? '#7FA8C9' : '#93B8D6'), MO_PTS[120][0] + Math.cos(a) * r, 30, MO_PTS[120][1] + Math.sin(a) * r); }
+  // ภูเขาไกล ๆ: วางเฉพาะจุดที่ห่างถนนเกิน 140 เมตร จะได้ไม่บังทาง
+  { const cx = MO_PTS.reduce((a, p) => a + p[0], 0) / MO_PTS.length, cz = MO_PTS.reduce((a, p) => a + p[1], 0) / MO_PTS.length; let n = 0; for (let i = 0; i < 48 && n < 18; i++) { const a = i / 48 * 6.28 * 3, r = 560 + (i % 5) * 60, mx = cx + Math.cos(a) * r, mz = cz + Math.sin(a) * r, rad = 50 + (i % 4) * 14;
+    if (MO_PTS.some(p => Math.hypot(p[0] - mx, p[1] - mz) < rad + 140)) continue; n++; add3(W, new T.ConeGeometry(rad, 80 + (i % 3) * 40, 7), Mc(i % 2 ? '#7FA8C9' : '#93B8D6'), mx, 30, mz); } }
   // ประตูคำตอบ: ซ้าย-ขวา
   M.gates = MO_GATES.map((pi, gi) => { const q = M.qs[gi % M.qs.length], wrong = q.ch.filter((c, i) => i !== q.ans)[Math.floor(R() * 3)], side = R() < .5 ? 0 : 1, [x, z] = MO_PTS[pi], h = moHead(pi), gg = new T.Group(); gg.position.set(x, 0, z); gg.rotation.y = h; W.add(gg);
     [-1, 0, 1].forEach(k => add3(gg, new T.BoxGeometry(.5, 5.2, .5), Mc('#1A2350'), k * (MO_W / 2), 2.6, 0)); add3(gg, new T.BoxGeometry(MO_W + .5, .5, .6), Mc('#1A2350'), 0, 5.2, 0);
@@ -2479,7 +2492,8 @@ function frame(now) {
   if (me.userData.marker) { const mk = me.userData.marker; mk.position.y = mk.userData.base + Math.sin(performance.now() / 260) * .18; mk.rotation.y += .03; }
   const SPD = (running && !(MG && (MG.type === 'light' || MG.noRun)) ? 15 : 9) * (MG && (MG.meDead || (MG.frozen && MG.frozen()) || MG.ph === 'result' || me.userData.fall || (MG.type === 'race' && (MG.ph === 'intro' || MG.ph === 'vote' || MG.ph === 'voted' || MG.players[0].stun > 0))) ? 0 : 1), vx = (rx * ix - fx * iy) * SPD, vz = (rz * ix - fz * iy) * SPD, sp = Math.hypot(vx, vz);
   if (shopOn()) { /* แต่งตัวอยู่: หยุดเดิน */ } else { me.position.x += vx * dt; me.position.z += vz * dt; }
-  if (sp > .1 && !shopOn()) { const tgt = Math.atan2(vx, vz); let d = tgt - me.rotation.y; d = Math.atan2(Math.sin(d), Math.cos(d)); me.rotation.y += d * Math.min(1, dt * 12); }
+  if (shiftLock && !shopOn() && !(MG && MG.localPos) && !(MG && MG.type === 'tug')) { const tgt = Math.atan2(fx, fz); let d = tgt - me.rotation.y; d = Math.atan2(Math.sin(d), Math.cos(d)); me.rotation.y += d * Math.min(1, dt * 16); }
+  else if (sp > .1 && !shopOn()) { const tgt = Math.atan2(vx, vz); let d = tgt - me.rotation.y; d = Math.atan2(Math.sin(d), Math.cos(d)); me.rotation.y += d * Math.min(1, dt * 12); }
   const U = me.userData; if (MG && MG.ground && !U.fall) { U.vy -= (U.vy > 0 ? 46 : 66) * dt; const ny = U.y + U.vy * dt, gy = MG.ground(me.position.x, me.position.z, U.y); if (gy != null && U.vy <= 0 && ny <= gy && U.y >= gy - 1.2) { U.y = gy; U.vy = 0; U.onG = 1; } else { U.y = Math.max(-80, ny); U.onG = 0; } }
   else if (MG && U.fall) { U.vy -= 40 * dt; U.y = Math.max(-15, U.y + U.vy * dt); } else { U.vy -= (U.vy > 0 ? 46 : 66) * dt; U.y = Math.max(0, U.y + U.vy * dt); if (U.y === 0) U.vy = 0; } me.position.y = U.y; U.air = MG && MG.ground ? !U.onG : U.y > .05;
   if (MG && MG.clamp) MG.clamp(me.position);
@@ -2494,7 +2508,7 @@ function frame(now) {
   STALL.keeper.rotation.y = Math.atan2(me.position.x - STALL.x, me.position.z - STALL.z) - STALL.keeper.parent.rotation.y; animate(STALL.keeper, 0, dt);
   pvFrame(dt);
   // camera follow
-  const CT = MG && MG.camAt ? MG.camAt() : me.position, dist = (MG ? (MG.camDist || (MG.type === 'race' ? 12 : 17)) : 11) * ZOOM, tx = CT.x + Math.sin(yaw) * Math.cos(pitch) * dist, ty = CT.y + 1.8 + Math.sin(pitch) * dist, tz = CT.z + Math.cos(yaw) * Math.cos(pitch) * dist;
+  let CT = MG && MG.camAt ? MG.camAt() : me.position; if (shiftLock && !(MG && MG.camAt)) CT = new T.Vector3(CT.x + rx * 1.4, CT.y, CT.z + rz * 1.4); const dist = (MG ? (MG.camDist || (MG.type === 'race' ? 12 : 17)) : 11) * ZOOM, tx = CT.x + Math.sin(yaw) * Math.cos(pitch) * dist, ty = CT.y + 1.8 + Math.sin(pitch) * dist, tz = CT.z + Math.cos(yaw) * Math.cos(pitch) * dist;
   camPos.lerp(new T.Vector3(tx, ty, tz), Math.min(1, dt * 8)); cam.position.copy(camPos); cam.lookAt(CT.x, CT.y + 2.2, CT.z); skyDome.position.copy(cam.position); crowdTick(now / 1000); hills.visible = clouds.visible = !MG; clouds.rotation.y += dt * .004; dustTick(dt, sp);
   sun.position.set(me.position.x + 20, 35, me.position.z + 14); sun.target.position.copy(me.position);
   renderer.render(scene, cam); requestAnimationFrame(frame);
