@@ -988,7 +988,7 @@ function makeSmooth(o, target = scene) {
     const isFront = ph => Math.abs(Math.atan2(Math.sin(ph - crX), Math.cos(ph - crX))) < .95;
     // 4 ชั้น: ชั้นฐานปอยใหญ่สีเข้ม → ชั้นกลาง → ชั้นบนปอยเล็ก → ชั้นรายละเอียดเส้นบางสีสว่าง
     // ===== ผมแบบเปลือกเรียบชิ้นเดียว (แบบผมตัวละครเกม): ด้านบนเรียบมน ปลายผมเป็นปอยแหลมมนเรียงรอบหัว ไม่มีปอยหลุดตัดกันมั่ว =====
-    { const M = 192, K = 30, NL = Math.round(20 + G.jit * 10), Rh = R * (topHat ? 1.04 : 1.1 + G.puff * .06), thEq = 1.72, isH = topHat;
+    const shellLayer = LY => { const M = 192, K = 30, NL = Math.round(20 + G.jit * 10) + LY.nl, Rh = R * (topHat ? 1.04 : 1.1 + G.puff * .06) * LY.r, thEq = 1.72, isH = topHat;
       const lockRnd = []; for (let i = 0; i < NL; i++) lockRnd.push(rnd());
       const Lf0 = Rh * 1.6, Ls0 = Rh * thEq + Math.max(.12, G.s - .2), Lb0 = Rh * thEq + Math.max(.1, G.b - .32);
       const sm = (a, b, x) => { const t = Math.max(0, Math.min(1, (x - a) / (b - a))); return t * t * (3 - 2 * t); };
@@ -999,18 +999,20 @@ function makeSmooth(o, target = scene) {
         const tQ = thQ(ph); if (th <= tQ) return sph(th); const P0 = sph(tQ), d = (th - tQ) * Rh, out = nrm([P0[0], 0, P0[2]]), fl = .1 + G.puff * .25, wv = G.curl ? Math.sin(d * 7 + ph * 3) * G.curl * .06 : 0, endT = Math.max(0, (sArc - (Lx - .22)) / .22), tin = (G.tipIn || .15) * endT * endT * .3;
         const fk = FK * endT * .25, cv = CV * Math.min(d, .35) * d * .9, sdv = [Math.cos(ph), 0, -Math.sin(ph)]; return [P0[0] + out[0] * (d * fl + wv - tin + fk) + sdv[0] * cv, P0[1] - d + fk * .4, P0[2] + out[2] * (d * fl + wv - tin + fk) + sdv[2] * cv]; };
       const v0 = P.length / 3, cols = [];
-      for (let j = 0; j <= M; j++) { const ph = j / M * Math.PI * 2 - Math.PI, x = (j / M) * NL + .5, li = Math.floor(x) % NL, fr = x - Math.floor(x), c = 1 - Math.abs(2 * fr - 1), ap = Math.abs(ph);
-        const front = false, dep = (front ? .2 : .14 + G.jit * .14) + (ap > 1.6 ? .06 : 0), Lx = baseL(ph) * (1 + (lockRnd[li] - .5) * G.jit * .35), Lend = Lx - dep * 1.8 + dep * 1.8 * Math.pow(c, 1.15);
+      for (let j = 0; j <= M; j++) { const ph = j / M * Math.PI * 2 - Math.PI, x = (j / M) * NL + .5 + LY.ph + Math.sin(j / M * 6.283 * 5 + LY.ph * 7) * .45, li = Math.floor(x) % NL, fr = x - Math.floor(x), c = 1 - Math.abs(2 * fr - 1), ap = Math.abs(ph);
+        const front = false, dep = (front ? .2 : .14 + G.jit * .14) + (ap > 1.6 ? .06 : 0), Lx0 = baseL(ph) * (1 + (lockRnd[li] - .5) * G.jit * .35), Lx = LY.L ? Math.max(Rh * 1.15, Lx0 * (ap < .9 ? .8 : .54 + .3 * lockRnd[li])) : Lx0, Lend = Lx - dep * 1.8 + dep * 1.8 * Math.pow(c, 1.15);
         cols.push({ ph, c, li, Lend, sel: alt && ((hs === 'split' && Math.sin(ph) > 0) || (hs === 'streak' && lockRnd[li] < .3) || ((hs === 'layered') && ap < 1.4 && ap > .6)) }); }
       cols.forEach(({ ph, c, li, Lend, sel }) => { CV = (lockRnd[(li + 5) % NL] - .5) * .9; LO = 1 + (lockRnd[li] - .5) * (.025 + G.jit * .05) * (isH ? 0 : 1); FK = isH ? 0 : G.jit > .4 ? (lockRnd[(li + 3) % NL] < .5 ? 1 : 0) * G.jit * .55 : 0; for (let k = 0; k <= K; k++) { const t = k / K, sA = t * Lend, pt = prof(ph, sA, Lend); P.push(pt[0], pt[1], pt[2]); UV.push(.5, 1 - t);
           let col = (sel ? alt : base).slice(); if (hs === 'ombre' && alt) { const u = sm(.4, 1, sA / Math.max(.6, Lend)); col = col.map((v, j) => v + (alt[j] - v) * u); }
-          const out = nrm([pt[0], pt[1] - cy0, pt[2]]), lam = (hdark ? .78 : .84) + .26 * Math.max(0, out[0] * .3 + out[1] * .75 + out[2] * .58), groove = 1 - (.2 + .25 * t) * Math.pow(1 - c, 3) * sm(.05, .3, t), ring = Math.exp(-Math.pow((sA / Rh - (isH ? 1.2 : .62)) / .12, 2)) * .1 * (.6 + .4 * c), root = 1 - .08 * (1 - sm(0, .25, t)), tip = 1 + .06 * sm(.75, 1, t);
-          const f = lam * groove * root * tip * (.97 + lockRnd[li] * .06) + ring;
+          const out = nrm([pt[0], pt[1] - cy0, pt[2]]), lam = (hdark ? .78 : .84) + .26 * Math.max(0, out[0] * .3 + out[1] * .75 + out[2] * .58), groove = 1 - (.22 + .25 * t) * Math.pow(1 - c, 3) * sm(.45, 1.15, sA / Rh) * (isH ? 1 : 1), ring = Math.exp(-Math.pow((sA / Rh - (isH ? 1.2 : .62)) / .12, 2)) * .1 * (.6 + .4 * c), root = 1 - .08 * (1 - sm(0, .25, t)), tip = 1 + .06 * sm(.75, 1, t);
+          const f = lam * groove * root * tip * (.97 + lockRnd[li] * .06) * (LY.L ? 1.02 : .95 - .05 * sm(.6, 1, t)) + ring;
           if (WHITE) { const dk = Math.max(0, Math.min(1, (1.02 - f) * 1.25)), hi = Math.max(0, f - 1.02) * .8; C.push(...col.map((v, j) => Math.min(1, v * (1 - dk) + v * SHD[j] * dk + hi))); } else C.push(...col.map(v => Math.min(1, v * f))); } });
       for (let j = 0; j < M; j++) for (let k = 0; k < K; k++) { const a = v0 + j * (K + 1) + k, b = a + 1, cc = a + K + 1, d = cc + 1; I.push(a, cc, b, b, cc, d); }
       // ด้านในของผม (สีเข้มกว่า) ให้มีความหนา เวลามองจากด้านล่าง/ข้างไม่เห็นเป็นแผ่นบาง
       const v1 = P.length / 3; for (let j = 0; j <= M; j++) { const { ph, Lend, li } = cols[j]; CV = (lockRnd[(li + 5) % NL] - .5) * .9; LO = 1 + (lockRnd[li] - .5) * (.025 + G.jit * .05) * (isH ? 0 : 1); FK = isH ? 0 : G.jit > .4 ? (lockRnd[(li + 3) % NL] < .5 ? 1 : 0) * G.jit * .55 : 0; for (let k = 0; k <= K; k++) { const t = k / K, pt = prof(ph, t * Lend, Lend), o = nrm([pt[0], 0, pt[2]]); P.push(pt[0] - o[0] * .035, pt[1] + .01, pt[2] - o[2] * .035); UV.push(.5, 1 - t); const dkc = (cols[j].sel ? alt : base).map(v => v * (hdark ? .55 : WHITE ? .82 : .68)); C.push(...dkc); } }
-      for (let j = 0; j < M; j++) for (let k = 0; k < K; k++) { const a = v1 + j * (K + 1) + k, b = a + 1, cc = a + K + 1, d = cc + 1; I.push(a, b, cc, b, d, cc); } }
+      for (let j = 0; j < M; j++) for (let k = 0; k < K; k++) { const a = v1 + j * (K + 1) + k, b = a + 1, cc = a + K + 1, d = cc + 1; I.push(a, b, cc, b, d, cc); } };
+    // 2 ชั้น: ชั้นล่างยาวถึงต้นคอ + ชั้นบนสั้นกว่าซ้อนทับ ปอยไม่ตรงกัน ให้ผมมีมิติแบบผมคนจริง
+    shellLayer({ nl: 0, r: 1, L: 0, ph: 0 }); if (!topHat) shellLayer({ nl: -5, r: 1.05, L: 1, ph: .5 });
     // หนังศีรษะมีผม: ชั้นผมแนบกะโหลกคลุมด้านข้าง-ท้ายทอยถึงต้นคอ ไม่ให้เห็นหนังหัวโล่งใต้ปอยผม (ไม่เหมือนวิกแปะหัวล้าน)
     { const SM = 96, SK = 22, sm2 = (a, b, x) => { const t = Math.max(0, Math.min(1, (x - a) / (b - a))); return t * t * (3 - 2 * t); }, v2 = P.length / 3, cS = WHITE ? base.map((v, j) => v * [.86, .86, .9][j]) : base.map(v => v * (hdark ? .8 : .76));
       for (let j = 0; j <= SM; j++) { const ph = j / SM * Math.PI * 2 - Math.PI, a = Math.abs(ph), lim = .8 + (2.55 - .8) * sm2(.55, 2.3, a) + Math.sin(ph * 9) * .03;
