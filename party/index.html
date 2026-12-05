@@ -50,7 +50,7 @@ body.ingame .seg{display:none}
 .slot{width:34px;height:34px;border-radius:9px;background:#E6EBF5;border:2px dashed #B9C1E6}
 .row{display:flex;gap:8px;flex-wrap:wrap;align-items:center;margin-top:8px}
 #shop{position:fixed;inset:0;z-index:9;display:none;background:#F4F5F9;font-family:Kanit,sans-serif;color:#1A1C2E}#shop.on{display:flex}
-.shMain{flex:1;min-width:0;display:flex;flex-direction:column;padding:12px max(14px,env(safe-area-inset-left)) 0 18px}
+.shMain{flex:1 1 0;min-width:0;min-height:0;display:flex;flex-direction:column;padding:12px max(14px,env(safe-area-inset-left)) 0 18px}
 .shTop{display:flex;align-items:center;gap:10px}.shTop h2{flex:1;margin:0;font:600 24px Mitr,Kanit,sans-serif}
 .shCoin{display:flex;align-items:center;gap:7px;height:38px;padding:0 14px 0 8px;border-radius:99px;background:#fff;box-shadow:0 1px 0 #E1E4EE;font:600 16px Mitr,Kanit,sans-serif}.shCoin i{width:22px;height:22px;border-radius:50%;background:radial-gradient(circle at 35% 35%,#FFF2B3,#FFD23D 45%,#E0A400)}
 .shX{height:38px;padding:0 16px;border:0;border-radius:99px;background:#1A1C2E;color:#fff;font:600 15px Kanit,sans-serif;cursor:pointer}
@@ -746,7 +746,15 @@ const HAIRF = { hidelong: { f: .32, s: 1.45, b: 1.75, curl: .25, puff: .18, cove
   spikyup: { f: .3, s: .35, b: .4, puff: .85, grav: .3, jit: .4 }, split: { f: .38, s: .45, b: .5, puff: .28, jit: .45, grav: 1.5 }, topknot: { f: .3, s: .35, b: .38 }, lowpony: { f: .32, s: .45, b: .45 },
   longspike: { f: .4, s: 1.0, b: 1.4, puff: .45, jit: .6 }, streak: { f: .42, s: .8, b: 1.0, puff: .3, jit: .5, cover: .8 }, shaggy: { f: .5, s: .55, b: .6, puff: .28, jit: .5, eye: 1, grav: 1.6 }, fluffspike: { f: .42, s: .5, b: .55, puff: .4, jit: .55, grav: 1.4 },
   wolfcat: { f: .42, s: .85, b: 1.1, puff: .45, jit: .55, eye: 1 }, sidepart: { f: .3, s: .4, b: .42, puff: .3, cover: .7 }, twinlong: { f: .32, s: .45, b: .5 } };
-const HVM = {}; const HAIRVM = () => HVM.m || (HVM.m = new T.MeshLambertMaterial({ color: '#FFFFFF', vertexColors: true, emissive: '#FFFFFF', emissiveIntensity: .08, side: T.DoubleSide }));
+// เท็กซ์เจอร์ปอยผม: เส้นผมเส้นเล็กหลายสิบเส้น โคนเข้ม ปลายแยกเป็นปลายแหลมหลายแฉก (เหมือนผมในเกม Roblox ที่ทำจาก hair card)
+const HVM = {}; function hairTex() { if (HVM.t) return HVM.t; const W = 64, H = 256, c = document.createElement('canvas'); c.width = W; c.height = H; const g = c.getContext('2d'), img = g.createImageData(W, H), rr = mulberry(4242);
+  const val = new Float32Array(W).fill(.9); for (let i = 0; i < 18; i++) { const x0 = rr() * W, a = (rr() - .5) * .17, wd = .8 + rr() * 1.8; for (let x = 0; x < W; x++) { const d = Math.min(Math.abs(x - x0), W - Math.abs(x - x0)); val[x] += a * Math.exp(-d * d / (wd * wd)); } }
+  const subs = []; let x = 0; while (x < W) { const w = 20 + Math.floor(rr() * 12), x1 = Math.min(W, x + w); subs.push({ x0: x, x1: W - x1 < 14 ? W : x1, ts: .52 + rr() * .14, te: .86 + rr() * .14, sh: (rr() - .5) * .08 }); x = subs[subs.length - 1].x1; }
+  for (let y = 0; y < H; y++) { const t = y / (H - 1), root = t < .14 ? .74 + t / .14 * .26 : 1, wav = Math.sin(t * 9) * 1.2; for (let xx = 0; xx < W; xx++) { const sx = Math.max(0, Math.min(W - 1, Math.round(xx + wav))), S = subs.find(q => xx >= q.x0 && xx < q.x1) || subs[subs.length - 1], u = (xx - S.x0) / Math.max(1, S.x1 - S.x0 - 1), e = Math.abs(2 * u - 1);
+      let al = 1; if (t > S.ts) { const f = (t - S.ts) / (S.te - S.ts); al = t > S.te || e > Math.pow(Math.max(0, 1 - f), .8) ? 0 : 1; }
+      const v = Math.max(0, Math.min(1, val[sx] * root * (1 - .2 * e * e) * (1 + S.sh))) * 255, o = (y * W + xx) * 4; img.data[o] = img.data[o + 1] = img.data[o + 2] = v; img.data[o + 3] = al * 255; } }
+  g.putImageData(img, 0, 0); const t = new T.CanvasTexture(c); t.anisotropy = 4; return HVM.t = t; }
+const HAIRVM = () => HVM.m || (HVM.m = new T.MeshLambertMaterial({ color: '#FFFFFF', vertexColors: true, map: hairTex(), alphaTest: .5, emissive: '#FFFFFF', emissiveIntensity: .06, side: T.DoubleSide }));
 const mixHex = (a, b, t) => { const A = parseInt(a.slice(1), 16), B = parseInt(b.slice(1), 16); return '#' + [16, 8, 0].map(sh => Math.round((A >> sh & 255) + ((B >> sh & 255) - (A >> sh & 255)) * t).toString(16).padStart(2, '0')).join(''); };
 // หัวทรงเหลี่ยมมนแบบ Roblox: ดันจุดบนทรงกลมออกเป็นทรง superellipsoid (n = 2.6)
 const SQN = 2.35, sqR = (x, y, z) => { const l = Math.hypot(x, y, z) || 1; return 1 / Math.pow(Math.abs(x / l) ** SQN + Math.abs(y / l * 1.06) ** SQN + Math.abs(z / l) ** SQN, 1 / SQN); };
@@ -935,35 +943,42 @@ function makeSmooth(o, target = scene) {
         if (G.tipIn && k > S - 2) { const hl = Math.hypot(p[0], p[2]) || 1; p[0] -= p[0] / hl * G.tipIn * ds; p[2] -= p[2] / hl * G.tipIn * ds; }
         if (front && !G.eye && p[2] > R * .45 && p[1] < cy0 + .1) break; pts.push(p.slice()); dirs.push(dir.slice()); }
       if (pts.length < 2) return; emit(pts, dirs, w, alt && ((hs === 'split' && Math.sin(ph) > 0) || (hs === 'streak' && rnd() < .28) || (hs === 'layered' && front === 2)), L); };
-    let shadeK = 1; const RING = [[1, 0], [.5, .8], [-.5, .8], [-1, 0], [-.5, -.8], [.5, -.8]];
-    const emit = (pts, dirs, w, sel, L, crown) => { const v0 = P.length / 3, m = pts.length - 1;
-      pts.forEach((pt, k) => { const t = k / m, d = dirs[k], out = nrm([pt[0], pt[1] - cy0, pt[2]]), bn = nrm(crs(d, out)), nn = nrm(crs(bn, d));
-        const ww = crown ? w * Math.min(1, .45 + t * 3.5) * (t < .55 ? 1 : Math.pow((1 - t) / .45, 1.5) + .004) : w * (t < .3 ? 1 + t * .5 : 1.15 * Math.pow((1 - t) / .7, 1.4) + .004), th2 = ww * .42;
-        RING.forEach(([cb, cn]) => P.push(pt[0] + bn[0] * ww * cb + nn[0] * th2 * cn, pt[1] + bn[1] * ww * cb + nn[1] * th2 * cn, pt[2] + bn[2] * ww * cb + nn[2] * th2 * cn));
-        let col = (sel ? alt : base).slice(); if (hs === 'ombre' && alt) { const u = Math.min(1, t * 1.3 * Math.min(1, L / .8)); col = col.map((c, j) => c + (alt[j] - c) * u); }
-        RING.forEach(([cb, cn]) => { const sh = (.74 + t * .3) * shadeK * (cn < 0 ? .86 : 1); C.push(Math.min(1, col[0] * sh), Math.min(1, col[1] * sh), Math.min(1, col[2] * sh)); }); });
-      for (let k = 0; k < m; k++) for (let j = 0; j < 6; j++) { const a = v0 + k * 6 + j, b = v0 + k * 6 + (j + 1) % 6, c = a + 6, d = b + 6; I.push(a, c, b, b, c, d); } };
+    let shadeK = 1; const UV = [], NC = 5;
+    const emit = (pts, dirs, w, sel, L, crown) => { const v0 = P.length / 3, m = pts.length - 1, thin = w < .1, u0 = thin ? .38 : 0, u1 = thin ? .58 : 1;
+      pts.forEach((pt, k) => { const t = k / m, d = dirs[k], out = nrm([pt[0], pt[1] - cy0, pt[2]]), bn = nrm(crs(d, out)); let nn = nrm(crs(bn, d)); if (dt3(nn, out) < 0) nn = nn.map(v => -v);
+        const ww = w * (crown ? Math.min(1, .5 + t * 3) : 1) * (1 - .2 * t), bul = ww * .3;
+        let col = (sel ? alt : base).slice(); if (hs === 'ombre' && alt) { const uu = Math.min(1, t * 1.3 * Math.min(1, L / .8)); col = col.map((c, j) => c + (alt[j] - c) * uu); }
+        const ring = pt[1] > cy0 + R * .35 && pt[1] < cy0 + R * .62 ? 1.06 : 1, sh = shadeK * ring * (.9 + t * .14);
+        for (let j = 0; j < NC; j++) { const c2 = j / (NC - 1) * 2 - 1, bb = (1 - c2 * c2) * bul; P.push(pt[0] + bn[0] * ww * c2 + nn[0] * bb, pt[1] + bn[1] * ww * c2 + nn[1] * bb, pt[2] + bn[2] * ww * c2 + nn[2] * bb); UV.push(u0 + (u1 - u0) * (c2 + 1) / 2, 1 - t); const ed = 1 - .1 * c2 * c2; C.push(Math.min(1, col[0] * sh * ed), Math.min(1, col[1] * sh * ed), Math.min(1, col[2] * sh * ed)); } });
+      for (let k = 0; k < m; k++) for (let j = 0; j < NC - 1; j++) { const a = v0 + k * NC + j, b = a + 1, c = a + NC, d = b + NC; I.push(a, c, b, b, c, d); } };
     // ผมไหลจากขวัญกลางกระหม่อม: แต่ละเส้นเริ่มที่ขวัญ ลากแนบหนังหัวไปถึงไรผม แล้วตกลงตามแรงโน้มถ่วง (ด้านบนเรียบ เส้นผมเป็นสาย แบบผมใน Roblox)
     const sp = (ph, th, r) => { const n = [Math.sin(th) * Math.sin(ph), Math.cos(th), Math.sin(th) * Math.cos(ph)], rr = R * r * sqR(n[0], n[1], n[2]); return [n[0] * rr, cy0 + n[1] * rr, n[2] * rr]; };
     const hairline = ph => { const ap = Math.abs(Math.atan2(Math.sin(ph), Math.cos(ph))); return .86 + (1.74 - .86) * (1 - Math.cos(ap)) / 2; };
     const crX = G.part || 0;
-    const flow = (ph, Lf, w, lay, front, sel) => { const thE = hairline(ph) + (lay - 1) * .04 + (topHat ? .06 : 0), th0 = topHat ? Math.min(thE - .05, .95) : .05 + rnd() * .1, ph0 = front ? crX + (ph - crX) * .35 : ph, NS = 7, pts = [], r0 = topHat ? 1.03 + lay * .02 : 1.055 + lay * .065;
-      for (let k = 0; k <= NS; k++) { const t = k / NS; pts.push(sp(ph0 + (ph - ph0) * t, th0 + (thE - th0) * t, r0 + (topHat ? 0 : .05 + G.puff * .15) * Math.sin(t * Math.PI * .85))); }
+    const dirOf = (th, ph) => [Math.sin(th) * Math.sin(ph), Math.cos(th), Math.sin(th) * Math.cos(ph)];
+    const onHead = (n, r) => { const rr = R * r * sqR(n[0], n[1], n[2]); return [n[0] * rr, cy0 + n[1] * rr, n[2] * rr]; };
+    // ปอยผม: เริ่มชิดแนวแสกกลาง (ด้านหน้า) หรือขวัญ (ด้านหลัง) ไล่แนบหนังหัวเป็นเส้นโค้ง (slerp) ถึงไรผม แล้วตกลงอิสระ มีพลิ้วเป็นรูปตัว S และปลายดีดออก
+    const flow = (ph, Lf, w, lay, front, sel, shade = 1) => { const thE = hairline(ph) + (lay - 1) * .035 + (topHat ? .06 : 0), rel = Math.atan2(Math.sin(ph - crX), Math.cos(ph - crX)), ap = Math.abs(rel), sg = rel >= 0 ? 1 : -1;
+      let n0; if (topHat) n0 = dirOf(Math.min(thE - .05, .95), ph); else if (ap < 1.7) { const along = ap / 1.7; n0 = dirOf(.44 - along * .34 + rnd() * .05, crX + sg * (.06 + rnd() * .05 + along * .2)); } else n0 = dirOf(.08 + rnd() * .07, ph);
+      const n1 = dirOf(thE, ph), om = Math.acos(Math.max(-1, Math.min(1, dt3(n0, n1)))), so = Math.sin(om) || 1, NS = 8, pts = [], r0 = (topHat ? 1.03 + lay * .015 : 1.05 + lay * .045) + rnd() * .012, bul = topHat ? 0 : .04 + G.puff * .12;
+      for (let k = 0; k <= NS; k++) { const t = k / NS, a1 = Math.sin((1 - t) * om) / so, a2 = Math.sin(t * om) / so, n = nrm([n0[0] * a1 + n1[0] * a2, n0[1] * a1 + n1[1] * a2, n0[2] * a1 + n1[2] * a2]); pts.push(onHead(n, r0 + bul * Math.sin(t * Math.PI * .85))); }
       let p = pts[NS].slice(), dir = nrm([p[0] - pts[NS - 1][0], p[1] - pts[NS - 1][1], p[2] - pts[NS - 1][2]]); const out = nrm([p[0], 0, p[2]]); dir = nrm([dir[0] + out[0] * G.puff * .6, dir[1], dir[2] + out[2] * G.puff * .6]);
-      const S = Math.max(2, Math.round(Lf / .12)), ds = Lf / S, wave = G.curl * (rnd() * .5 + .75), wph = rnd() * 6, sd = [Math.cos(ph), 0, -Math.sin(ph)];
-      for (let k = 1; k <= S && Lf > .03; k++) { dir[1] -= G.grav * ds * 1.2; if (wave) { const wv = Math.sin(k * .9 + wph) * wave * .45; dir[0] += sd[0] * wv; dir[2] += sd[2] * wv; } dir = nrm(dir); p = [p[0] + dir[0] * ds, p[1] + dir[1] * ds, p[2] + dir[2] * ds];
-        const q = [p[0], p[1] - cy0, p[2]], qn = nrm(q), mr = R * (1.06 + lay * .065) * sqR(q[0], q[1], q[2]); if (Math.hypot(...q) < mr && p[1] > cy0 - R * 1.2) { p = [qn[0] * mr, cy0 + qn[1] * mr, qn[2] * mr]; const dd = dt3(dir, qn); dir = nrm([dir[0] - qn[0] * dd, dir[1] - qn[1] * dd, dir[2] - qn[2] * dd]); }
+      const S = Math.max(2, Math.round(Lf / .1)), ds = Lf / S, wave = G.curl * (rnd() * .5 + .75), wph = rnd() * 6, sd = [Math.cos(ph), 0, -Math.sin(ph)], flick = (G.jit > .4 ? .3 : .12) * (rnd() < .6 ? 1 : -.5);
+      for (let k = 1; k <= S && Lf > .03; k++) { dir[1] -= G.grav * ds * 1.2; const sway = Math.sin(k * .7 + wph) * .07 + (wave ? Math.sin(k * .9 + wph) * wave * .45 : 0); dir[0] += sd[0] * sway; dir[2] += sd[2] * sway; if (k > S * .7) { dir[0] += out[0] * flick * ds * 4; dir[2] += out[2] * flick * ds * 4; }
+        dir = nrm(dir); p = [p[0] + dir[0] * ds, p[1] + dir[1] * ds, p[2] + dir[2] * ds];
+        const q = [p[0], p[1] - cy0, p[2]], qn = nrm(q), mr = R * (1.06 + lay * .045) * sqR(q[0], q[1], q[2]); if (Math.hypot(...q) < mr && p[1] > cy0 - R * 1.2) { p = [qn[0] * mr, cy0 + qn[1] * mr, qn[2] * mr]; const dd = dt3(dir, qn); dir = nrm([dir[0] - qn[0] * dd, dir[1] - qn[1] * dd, dir[2] - qn[2] * dd]); }
         if (p[1] < cy0 - R * .95 && p[2] > -R * .35 && Math.abs(p[0]) < R * 1.25) { p[2] = Math.min(p[2], -R * .35 + (Math.abs(p[0]) > R * .9 ? R * .6 : 0)); }
         if (front && !G.eye && p[2] > R * .4 && p[1] < cy0 - .03) break; pts.push(p.slice()); }
       const dirs = pts.map((pt, k) => { const a2 = pts[Math.max(0, k - 1)], b2 = pts[Math.min(pts.length - 1, k + 1)]; return nrm([b2[0] - a2[0], b2[1] - a2[1], b2[2] - a2[2]]); });
-      shadeK = (lay === 0 ? .8 : lay === 1 ? .92 : 1.03) * (.93 + rnd() * .14); emit(pts, dirs, w, sel, Lf + 1, 1); shadeK = 1; };
-    const isFront = ph => Math.abs(Math.atan2(Math.sin(ph), Math.cos(ph))) < .95;
-    [[0, 44, 1], [1, 40, .97], [2, 32, .84]].forEach(([lay, N, lk]) => { for (let i = 0; i < N; i++) { const ph = (i + rnd() * .6 + lay * .33) / N * Math.PI * 2, fr = isFront(ph); if (fr && G.cover && Math.sin(ph) < .15 && lay > 0) continue;
+      shadeK = [.84, .93, 1.0, 1.06][lay] * shade * (.95 + rnd() * .1); emit(pts, dirs, w, sel, Lf + 1, 1); shadeK = 1; };
+    const isFront = ph => Math.abs(Math.atan2(Math.sin(ph - crX), Math.cos(ph - crX))) < .95;
+    // 4 ชั้น: ชั้นฐานปอยใหญ่สีเข้ม → ชั้นกลาง → ชั้นบนปอยเล็ก → ชั้นรายละเอียดเส้นบางสีสว่าง
+    [[0, 22, 1, 2.0], [1, 22, .97, 1.8], [2, 26, .9, 1.5]].forEach(([lay, N, lk, wk]) => { for (let i = 0; i < N; i++) { const ph = (i + rnd() * .7 + lay * .29) / N * Math.PI * 2, fr = isFront(ph); if (fr && G.cover && Math.sin(ph - crX) < .15 && lay > 0) continue;
       let Lf = (fr && !G.eye ? Math.max(G.f, .46) : lenAt(ph, 1)) * lk * (1 + (rnd() - .5) * G.jit * 1.4); if (fr && !G.eye) Lf = Math.min(Lf, Math.max(G.f, .46) * 1.15); if (fr && topHat) Lf *= .75;
-      const sel = alt && ((hs === 'split' && Math.sin(ph) > 0) || (hs === 'streak' && rnd() < .28) || (hs === 'layered' && !fr && Math.cos(ph) > -.2 && lay === 2));
-      flow(ph, Lf, G.w * 1.6 * (fr ? .82 : 1) * (.8 + rnd() * .4), lay, fr ? 1 : 0, sel); } });
+      const sel = alt && ((hs === 'split' && Math.sin(ph) > 0) || (hs === 'streak' && rnd() < .28) || (hs === 'layered' && lay === 3 && Math.abs(Math.sin(ph)) > .55 && Math.cos(ph) > 0));
+      flow(ph, Lf, G.w * wk * (fr ? .85 : 1) * (.8 + rnd() * .4), lay, fr ? 1 : 0, sel); } });
     // เส้นผมเส้นเล็กลอยฟู (flyaway) ให้ดูมีรายละเอียดแบบรูปตัวอย่าง
-    for (let i = 0; i < (G.jit > .4 ? 14 : 7); i++) { const sd = i % 2 ? 1 : -1, ph = sd * (1.0 + rnd() * 1.4), th = .7 + rnd() * .45, pts = [sp(ph, th, 1.13)], out = nrm([Math.sin(ph), 0, Math.cos(ph)]); let q = pts[0].slice(), d = nrm([out[0], -.35, out[2]]); for (let k = 0; k < 6; k++) { d[1] -= .12; d = nrm([d[0] + out[0] * .08, d[1], d[2] + out[2] * .08]); q = [q[0] + d[0] * .07, q[1] + d[1] * .07, q[2] + d[2] * .07]; pts.push(q.slice()); } const dirs = pts.map((pt, k) => { const a2 = pts[Math.max(0, k - 1)], b2 = pts[Math.min(pts.length - 1, k + 1)]; return nrm([b2[0] - a2[0], b2[1] - a2[1], b2[2] - a2[2]]); }); shadeK = 1.05; emit(pts, dirs, G.w * .32, false, .5); shadeK = 1; }
+    for (let i = 0; i < (G.jit > .4 ? 14 : 7); i++) { const sd = i % 2 ? 1 : -1, ph = sd * (1.0 + rnd() * 1.4), th = .7 + rnd() * .45, pts = [sp(ph, th, 1.13)], out = nrm([Math.sin(ph), 0, Math.cos(ph)]); let q = pts[0].slice(), d = nrm([out[0], -.35, out[2]]); for (let k = 0; k < 6; k++) { d[1] -= .12; d = nrm([d[0] + out[0] * .08, d[1], d[2] + out[2] * .08]); q = [q[0] + d[0] * .07, q[1] + d[1] * .07, q[2] + d[2] * .07]; pts.push(q.slice()); } const dirs = pts.map((pt, k) => { const a2 = pts[Math.max(0, k - 1)], b2 = pts[Math.min(pts.length - 1, k + 1)]; return nrm([b2[0] - a2[0], b2[1] - a2[1], b2[2] - a2[2]]); }); shadeK = 1.05; emit(pts, dirs, G.w * .4, false, .5); shadeK = 1; }
     // ปอยกรอบหน้า (ยาวถึงอก) สองข้าง
     if (G.s > .6) [-1, 1].forEach(sd => { for (let i = 0; i < 4; i++) flow(sd * (.9 + i * .07), G.s * (.95 + rnd() * .2), G.w * 1.5, 2, 0, alt && hs === 'layered'); });
     else [-1, 1].forEach(sd => { for (let i = 0; i < 3; i++) flow(sd * (.95 + i * .1), Math.max(.42, G.s) * (1 + rnd() * .25), G.w * 1.3, 2, 0, false); });
@@ -971,19 +986,19 @@ function makeSmooth(o, target = scene) {
     if (G.jit > .4 && !topHat) for (let i = 0; i < 3; i++) { const ph = (rnd() - .5) * 2, p0 = sp(ph, .12, 1.08), pts = [p0], dirs = []; let d = nrm([Math.sin(ph) * .4, .9, Math.cos(ph) * .4 - .3]); let q = p0.slice(); for (let k = 0; k < 5; k++) { d[1] -= .35; d = nrm(d); q = [q[0] + d[0] * .07, q[1] + d[1] * .07, q[2] + d[2] * .07]; pts.push(q.slice()); } pts.forEach((pt, k) => { const a2 = pts[Math.max(0, k - 1)], b2 = pts[Math.min(pts.length - 1, k + 1)]; dirs.push(nrm([b2[0] - a2[0], b2[1] - a2[1], b2[2] - a2[2]])); }); emit(pts, dirs, G.w * .5, false, .4); }
     // ปอยผมปัดข้างปิดตาหนึ่งข้าง (cover = ความหนา 0..1): เส้นผมโค้งจากกลางกระหม่อมข้ามหน้าผากลงมาปิดตาขวาของตัวละคร
     if (G.cover) {
-      const N = Math.round(12 * G.cover); for (let i = 0; i < N; i++) { const u = i / Math.max(1, N - 1), ph0 = .55 + (rnd() - .5) * .25, th0 = topHat ? .95 : .3 + rnd() * .15, ph1 = -.35 - u * .55 + (rnd() - .5) * .12, th1 = 1.55 + u * .25 + rnd() * .2, pts = [], dirs = [];
+      const N = Math.round(11 * G.cover); for (let i = 0; i < N; i++) { const u = i / Math.max(1, N - 1), ph0 = .55 + (rnd() - .5) * .25, th0 = topHat ? .95 : .3 + rnd() * .15, ph1 = -.35 - u * .55 + (rnd() - .5) * .12, th1 = 1.55 + u * .25 + rnd() * .2, pts = [], dirs = [];
         for (let k = 0; k <= 9; k++) { const t = k / 9, e = t * t * (3 - 2 * t); pts.push(sp(ph0 + (ph1 - ph0) * e, th0 + (th1 - th0) * t, 1.07 + .06 * Math.sin(t * Math.PI) + i * .0015)); }
         for (let k = 0; k <= 9; k++) { const a = pts[Math.max(0, k - 1)], b = pts[Math.min(9, k + 1)]; dirs.push(nrm([b[0] - a[0], b[1] - a[1], b[2] - a[2]])); }
-        shadeK = .95 + rnd() * .1; emit(pts, dirs, G.w * (1.8 + rnd() * .5), false, .9, 1); shadeK = 1; } }
+        shadeK = 1 + rnd() * .08; emit(pts, dirs, G.w * (1.5 + rnd() * .5), false, .9, 1); shadeK = 1; } }
     // มัดผม (หางม้า/แกละ): เส้นผมหลายสิบเส้นห้อยลงจากจุดมัด
     const bundle = (tx, ty, tz, L, sp, cnt, out, curl = 0) => { for (let i = 0; i < cnt; i++) { const a = rnd() * 6.28, rr = Math.sqrt(rnd()) * sp; let p = [tx + Math.cos(a) * rr, ty + Math.sin(a) * rr * .8, tz + (rnd() - .5) * sp * .6], dir = nrm([out[0] + (rnd() - .5) * .5, out[1] + (rnd() - .5) * .3, out[2] + (rnd() - .5) * .5]);
       const S = 10, Li = L * (.8 + rnd() * .3), ds = Li / S, pts = [p.slice()], dirs = [dir.slice()], wph = rnd() * 6;
       for (let k = 1; k <= S; k++) { dir[1] -= G.grav * ds * 1.4; if (curl) { dir[0] += Math.cos(k * 1.4 + wph) * curl * .6; dir[2] += Math.sin(k * 1.4 + wph) * curl * .6; } dir = nrm(dir); p = [p[0] + dir[0] * ds, p[1] + dir[1] * ds, p[2] + dir[2] * ds];
         const q = [p[0], p[1] - cy0, p[2]], rq = Math.hypot(...q), mr = R * 1.12; if (rq < mr) { const qn = nrm(q); p = [qn[0] * mr, cy0 + qn[1] * mr, qn[2] * mr]; } if (p[1] < cy0 - R * .9 && Math.abs(p[0]) < .5 && p[2] > -.4 && p[2] < .4) p[2] = -.4; pts.push(p.slice()); dirs.push(dir.slice()); }
-      emit(pts, dirs, G.w * 1.5 * (.8 + rnd() * .4), false, Li); } };
+      emit(pts, dirs, G.w * 1.8 * (.8 + rnd() * .4), false, Li); } };
     const TAILS = { twin: [[1, .7, .15, -.14, .95]], twinlong: [[1, .7, .28, -.2, 2.0]], curlpig: [[1, .7, .15, -.16, 1.0, .9]], pony: [[0, 0, .38, -.68, 1.1]], lowpony: [[0, 0, -.22, -.66, 1.4]] }[hs];
-    if (TAILS) TAILS.forEach(([two, x, y, z, L, cu]) => (two ? [-1, 1] : [0]).forEach(sd => bundle(sd * x * R / .6 * .6, HC + y, z, L, .1, 16, two ? [sd * .9, -.2, -.2] : [0, y > 0 ? .3 : -.4, -1], cu || 0)));
-    const geo = new T.BufferGeometry(); geo.setAttribute('position', new T.Float32BufferAttribute(new Float32Array(P), 3)); geo.setAttribute('color', new T.Float32BufferAttribute(new Float32Array(C), 3)); geo.setIndex(I); geo.computeVertexNormals();
+    if (TAILS) TAILS.forEach(([two, x, y, z, L, cu]) => (two ? [-1, 1] : [0]).forEach(sd => bundle(sd * x * R / .6 * .6, HC + y, z, L, .1, 10, two ? [sd * .9, -.2, -.2] : [0, y > 0 ? .3 : -.4, -1], cu || 0)));
+    const geo = new T.BufferGeometry(); geo.setAttribute('position', new T.Float32BufferAttribute(new Float32Array(P), 3)); geo.setAttribute('color', new T.Float32BufferAttribute(new Float32Array(C), 3)); geo.setAttribute('uv', new T.Float32BufferAttribute(new Float32Array(UV), 2)); geo.setIndex(I); geo.computeVertexNormals();
     const hm = HAIRVM(); const hmesh = add(geo, hm, 0, 0, 0); hmesh.castShadow = true; }
   if (hs === 'short') { frontLocks(); [-1.25, 1.25].forEach(ph => lock(1.2, ph, .45, .16, .05)); }
   if (hs === 'spike') { frontLocks(); [[.15, 0], [.45, .7], [.45, -.7], [.5, 2.1], [.5, -2.1], [.35, Math.PI], [.8, Math.PI]].forEach(([th, ph]) => lock(th, ph, .5, .15, .85)); }
@@ -1295,7 +1310,7 @@ function shopSec(title, cat, items, goto) { return `<div class="shSec"><div clas
 function shopDraw() {
   $('sCoins').textContent = coins;
   $('sTabs').innerHTML = SHOP_TABS.map(([k, n]) => `<button class="tab${k === curCat ? ' on' : ''}" data-cat="${k}">${n}</button>`).join('');
-  const keepScroll = $('sGrid').scrollTop;
+  const scs = [$('sGrid'), $('sGrid').parentElement, $('shop'), document.scrollingElement].filter(Boolean), keepTops = scs.map(e => e.scrollTop), keepRows = [...$('sGrid').querySelectorAll('.shRow')].map(r => r.scrollLeft);
   if (curCat === 'all') { const L = (cat, arr) => arr.map(it => [cat, it]);
     const chars = L('char', CATS.char[1].filter(x => CHARS[x[0]]).slice().reverse()), outs = L('outfit', CATS.outfit[1].slice(16).slice().reverse().slice(0, 14));
     const hot = [...L('back', CATS.back[1].filter(x => ['aura', 'aura_blue', 'aura_red', 'wings', 'wings_blk', 'wings_gold', 'katana', 'jet'].includes(x[0]))), ...L('hat', CATS.hat[1].filter(x => ['halo', 'halo_dark', 'horns', 'horns_wht', 'crown', 'ph_wht'].includes(x[0])))];
@@ -1303,7 +1318,7 @@ function shopDraw() {
     let sd = (ME.name.length * 31 + new Date().getDate()) | 0; const rec = pool.map(x => [x, (sd = sd * 16807 % 2147483647)]).sort((a, b) => a[1] - b[1]).slice(0, 14).map(x => x[0]);
     $('sGrid').innerHTML = shopSec('สำรวจสไตล์ต่าง ๆ', 'char', chars, 'char') + shopSec('ชุดมาใหม่', 'outfit', outs, 'outfit') + shopSec('ไอเท็มที่กำลังนิยม', 'back', hot) + shopSec('แนะนำสำหรับคุณ', '', rec); }
   else $('sGrid').innerHTML = `<div class="shGrid">${CATS[curCat][1].map(it => shopCard(curCat, it)).join('')}</div>`;
-  $('sGrid').scrollTop = keepScroll;
+  scs.forEach((e, i) => { e.scrollTop = keepTops[i]; }); [...$('sGrid').querySelectorAll('.shRow')].forEach((r, i) => { if (keepRows[i]) r.scrollLeft = keepRows[i]; });
   const it = sel && CATS[sel.cat][1].find(x => x[0] === sel.v), act = $('sAct');
   if (!it) { $('sInfo').textContent = 'แตะของเพื่อลองใส่ · ลากตัวละครเพื่อหมุนดู'; act.textContent = 'ใส่ชุดที่ลอง'; act.disabled = !(Object.keys(CATS).some(k => k !== 'char' && (tryLook[k] || 'none') !== (look[k] || 'none') && isOwned(k, tryLook[k] || 'none')) || ((tryLook.body || 'block') !== (look.body || 'block') && (tryLook.body !== 'smooth' || anySmooth()))); return; }
   const own = isOwned(sel.cat, sel.v), on = sel.cat === 'char' ? charOn(look, sel.v) : (look[sel.cat] || ({ face: 'basic', shoe: 'auto' })[sel.cat] || 'none') === sel.v;
