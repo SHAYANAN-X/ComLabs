@@ -779,19 +779,18 @@ function drawFace2(g, k, girl, blink, eyeC) {
   const lash = (x, s) => { g.strokeStyle = ink; g.lineCap = 'round'; g.lineWidth = 4.2; g.beginPath(); g.moveTo(x - 13, EY - 13); g.quadraticCurveTo(x, EY - 22, x + 13, EY - 15); g.stroke(); if (girl) { g.lineWidth = 3; g.beginPath(); g.moveTo(x + s * 12, EY - 15); g.quadraticCurveTo(x + s * 16, EY - 16, x + s * 18, EY - 19); g.stroke(); } };
   const mixc = (a, b, t) => mixHex(a, b, t);
   // ตาเงาวาวหลายชั้นแบบรูปตัวอย่าง: ม่านตาเกือบเต็มช่องตา ไล่สีเข้มบน-สว่างล่าง เงาเปลือกตา ขนตาบนหนามีหางตา จุดสะท้อนแสงหลายจุด
-  const gemEye = (x, s, col, heavy = 0) => { const w = 13, top = EY - 7 + heavy * 1.6, bot = EY + 7;
-    const EP = [[-1, 2.5], [-.45, top - EY - 2.5], [.55, top - EY - 2], [1, 0], [.55, bot - EY], [-.5, bot - EY - .5]].map(([u, v]) => [x + s * u * w, EY + v]); const open = () => { g.beginPath(); EP.forEach(([px, py], i) => i ? g.lineTo(px, py) : g.moveTo(px, py)); g.closePath(); };
-    g.save(); open(); g.clip(); g.fillStyle = '#FBFAFF'; g.fillRect(x - 16, EY - 16, 32, 30);
-    const ir = g.createLinearGradient(0, EY - 7, 0, EY + 10); ir.addColorStop(0, '#120D1A'); ir.addColorStop(.38, mixc(col, '#000000', .5)); ir.addColorStop(.75, col); ir.addColorStop(1, mixc(col, '#FFFFFF', .55));
-    g.fillStyle = ir; g.beginPath(); g.arc(x + s * .4, EY + 1.5, 8.6, 0, 7); g.fill(); g.strokeStyle = 'rgba(18,12,28,.55)'; g.lineWidth = 1; g.stroke();
-    const gl = g.createRadialGradient(x, EY + 6, .5, x, EY + 6, 6); gl.addColorStop(0, mixc(col, '#FFFFFF', .78) + 'CC'); gl.addColorStop(1, mixc(col, '#FFFFFF', .78) + '00'); g.fillStyle = gl; g.fillRect(x - 8, EY, 16, 12);
-    g.fillStyle = '#0B0711'; g.beginPath(); g.ellipse(x + s * .4, EY + .8, 3, 4.6, 0, 0, 7); g.fill();
-    const sh = g.createLinearGradient(0, top - 4, 0, EY + 1.5 + heavy * 2.5); sh.addColorStop(0, 'rgba(16,10,26,.55)'); sh.addColorStop(1, 'rgba(16,10,26,0)'); g.fillStyle = sh; g.fillRect(x - 16, top - 6, 32, 16);
+  // ตาแบบรูปตัวอย่าง: เปลือกตาบนแบนเกือบตรง ขอบตาบนดำหนา ม่านตาใหญ่ดำเข้มด้านบน ไล่เป็นม่วงเทาเรืองด้านล่าง รูม่านตาเป็นขีดแนวตั้ง จุดสะท้อนแสงเล็ก 2 จุด
+  const gemEye = (x, s, col, heavy = 0) => { const w = 14, top = EY - 6.5, bot = EY + 9;
+    const open = () => { g.beginPath(); g.moveTo(x - s * w, top + 2.6); g.quadraticCurveTo(x - s * (w - 4), top - .4, x, top - .4); g.lineTo(x + s * (w - 2), top); g.quadraticCurveTo(x + s * (w + .5), top + 1, x + s * w, EY + 3); g.quadraticCurveTo(x + s * (w - 2), bot, x, bot); g.quadraticCurveTo(x - s * (w - 1), bot, x - s * w, EY + 3); g.closePath(); };
+    g.save(); open(); g.clip(); g.fillStyle = '#E9ECF4'; g.fillRect(x - 18, top - 4, 36, 24);
+    const ir = g.createLinearGradient(0, top, 0, bot); ir.addColorStop(0, '#0C0A16'); ir.addColorStop(.5, mixc(col, '#0C0A16', .72)); ir.addColorStop(.82, mixc(col, '#FFFFFF', .2)); ir.addColorStop(1, mixc(col, '#FFFFFF', .7));
+    g.fillStyle = ir; g.beginPath(); g.ellipse(x - s * .6, EY + 2.5, 10.6, 12, 0, 0, 7); g.fill();
+    const gl = g.createRadialGradient(x - s * 2, bot - 2, .5, x - s * 2, bot - 2, 7); gl.addColorStop(0, 'rgba(235,232,255,.75)'); gl.addColorStop(1, 'rgba(235,232,255,0)'); g.fillStyle = gl; g.fillRect(x - 12, EY, 24, 12);
+    g.fillStyle = 'rgba(8,6,14,.85)'; g.fillRect(x + s * .3 - .5, EY - 4, 1, 9);
+    const sh = g.createLinearGradient(0, top - 1, 0, top + 4); sh.addColorStop(0, 'rgba(10,8,18,.7)'); sh.addColorStop(1, 'rgba(10,8,18,0)'); g.fillStyle = sh; g.fillRect(x - 18, top - 2, 36, 8);
     g.restore();
-    g.strokeStyle = ink; g.lineJoin = 'miter'; g.lineCap = 'butt'; g.lineWidth = 3.4; g.beginPath(); g.moveTo(EP[0][0], EP[0][1]); g.lineTo(EP[1][0], EP[1][1] - .6); g.lineTo(EP[2][0], EP[2][1] - .6); g.lineTo(EP[3][0] + s * 1.2, EP[3][1]); g.stroke(); g.lineWidth = 1.1; g.beginPath(); g.moveTo(EP[3][0], EP[3][1]); g.lineTo(EP[4][0], EP[4][1]); g.lineTo(EP[5][0], EP[5][1]); g.stroke();
-    g.beginPath(); g.moveTo(x + s * (w - 1.5), EY + (s > 0 ? -2.4 : -.6)); g.lineTo(x + s * (w + 4.2), EY + (s > 0 ? .6 : 2.2)); g.lineTo(x + s * (w - 1), EY + (s > 0 ? .4 : 2)); g.closePath(); g.fill();
-    g.strokeStyle = 'rgba(26,18,34,.5)'; g.lineWidth = .9; g.lineCap = 'round'; g.beginPath(); g.moveTo(x + s * 2, bot + .4); g.quadraticCurveTo(x + s * (w - 3), bot - .4, x + s * (w - .5), EY + 2.5); g.stroke();
-    g.fillStyle = '#FFFFFF'; g.beginPath(); g.ellipse(x - 3.2, EY - 1.6, 3.1, 3.5, -.3, 0, 7); g.fill(); g.beginPath(); g.arc(x + 4, EY + 4.2, 1.6, 0, 7); g.fill(); g.globalAlpha = .8; g.beginPath(); g.arc(x + 4.4, EY - 2.6, .8, 0, 7); g.fill(); g.globalAlpha = 1; };
+    g.strokeStyle = ink; g.lineCap = 'round'; g.lineJoin = 'round'; g.lineWidth = 3.4; g.beginPath(); g.moveTo(x - s * (w + .3), top + 2.8); g.quadraticCurveTo(x - s * (w - 4), top - 1.2, x, top - 1.2); g.lineTo(x + s * (w - 2), top - .8); g.quadraticCurveTo(x + s * (w + 1.4), top + .2, x + s * (w + .8), EY + 3); g.stroke(); g.lineWidth = 1.5; g.beginPath(); g.moveTo(x + s * (w + .4), top + 1.5); g.lineTo(x + s * (w + 3.4), top + 4.5); g.stroke();
+    g.fillStyle = '#FFFFFF'; g.beginPath(); g.arc(x + s * .6, top + 6, 1.5, 0, 7); g.fill(); g.globalAlpha = .9; g.beginPath(); g.arc(x + s * 6.5, bot - 2.6, 1, 0, 7); g.fill(); g.globalAlpha = 1; };
   const glossy = (x, s, col) => gemEye(x, s, col);
   const deadpan = (x, s, col) => { // ตาง่วงเฉย ๆ แบบรูปตัวอย่าง: เปลือกตาหนาแบน ตาดำครึ่งวง
     g.save(); rr(x - 12, EY - 6, 24, 18, 8); g.clip(); g.fillStyle = '#FFFFFF'; g.fillRect(x - 13, EY - 7, 26, 20); g.fillStyle = col; g.beginPath(); g.arc(x + s * 1, EY + 2, 7.5, 0, 7); g.fill(); g.fillStyle = ink; g.beginPath(); g.arc(x + s * 1, EY + 2, 4, 0, 7); g.fill(); g.fillStyle = '#FFFFFF'; g.beginPath(); g.arc(x + s * 1 - 2.5, EY - 1, 1.8, 0, 7); g.fill(); g.restore();
@@ -815,7 +814,7 @@ function drawFace2(g, k, girl, blink, eyeC) {
   const lips = () => {}, nose = shift(() => nose0(), 11);
   const thinBrow = w2 => { g.save(); g.translate(0, 0); thinBrow0(w2); g.restore(); };
   const thinBrow0 = (worry) => { g.strokeStyle = 'rgba(70,46,40,.8)'; g.lineWidth = 2.2; g.lineCap = 'round'; EX.forEach((x, i) => { const s = i ? 1 : -1; g.beginPath(); if (worry) { g.moveTo(x - s * 10, EY - 25); g.quadraticCurveTo(x, EY - 31, x + s * 11, EY - 24); } else { g.moveTo(x - s * 11, EY - 22); g.quadraticCurveTo(x + s * 3, EY - 31, x + s * 13, EY - 23); } g.stroke(); }); };
-  if (k === 'gloomy') { eyes((x, s) => blink ? shut(x, s, 0) : gemEye(x, s, eyeC || '#A7A2CC', .6)); blush(.45); { const ns = g.createLinearGradient(58, 0, 70, 0); ns.addColorStop(0, 'rgba(190,150,165,0)'); ns.addColorStop(.5, 'rgba(190,150,165,.16)'); ns.addColorStop(1, 'rgba(190,150,165,0)'); g.fillStyle = ns; g.beginPath(); g.ellipse(64, 84, 5, 9, 0, 0, 7); g.fill(); } g.fillStyle = 'rgba(255,160,175,.3)'; g.beginPath(); g.ellipse(64, 91, 3, 2, 0, 0, 7); g.fill(); return; }
+  if (k === 'gloomy') { eyes((x, s) => blink ? shut(x, s, 0) : gemEye(x, s, eyeC || '#8E88C0', .6)); blush(.45); { const ns = g.createLinearGradient(58, 0, 70, 0); ns.addColorStop(0, 'rgba(190,150,165,0)'); ns.addColorStop(.5, 'rgba(190,150,165,.16)'); ns.addColorStop(1, 'rgba(190,150,165,0)'); g.fillStyle = ns; g.beginPath(); g.ellipse(64, 84, 5, 9, 0, 0, 7); g.fill(); } g.fillStyle = 'rgba(255,160,175,.3)'; g.beginPath(); g.ellipse(64, 91, 3, 2, 0, 0, 7); g.fill(); return; }
   if (k === 'laugh' || k === 'xd') { eyes((x, s) => { g.strokeStyle = ink; g.lineWidth = 4.6; g.lineCap = 'round'; g.lineJoin = 'round'; g.beginPath(); if (k === 'xd') { g.moveTo(x - s * 10, EY - 8); g.lineTo(x + s * 6, EY + 1); g.lineTo(x - s * 10, EY + 10); } else { g.moveTo(x - 12, EY + 5); g.quadraticCurveTo(x, EY - 10, x + 12, EY + 5); } g.stroke(); });
     blush(.45); return; }
   const GLAM = { glam: [.5, null, '#B8566A', 1], pinkglam: [.35, 'rgba(255,120,160,.55)', '#E0607E', 1], soft: [.2, null, '#D07C86', 0], blueglam: [.25, 'rgba(255,140,170,.35)', '#B95A6E', 1], winkglam: [.35, null, '#B23A4E', 1] };
@@ -910,7 +909,7 @@ function makeSmooth(o, target = scene) {
   const HC = 3.45, R = .6, big = O.big ? 1.1 : 1;
   // ----- head -----
   add(mochi(boxify(new T.SphereGeometry(R, 32, 24))), skin, 0, HC, 0);
-  const eyeC0 = HEXOK(o.eyeC) ? o.eyeC : undefined, fk = o.face || 'basic', faceM = add(mochi(boxify(new T.SphereGeometry(R * 1.006, 40, 40, Math.PI / 2 - 1.15, 2.3, .55, 2.3))), faceDecal(fk, girl, eyeC0), 0, HC, 0);
+  const eyeC0 = HEXOK(o.eyeC) ? o.eyeC : undefined, fk = o.face || 'basic', faceM = add(mochi(boxify(new T.SphereGeometry(R * 1.02, 40, 40, Math.PI / 2 - 1.15, 2.3, .55, 2.3))), faceDecal(fk, girl, eyeC0), 0, HC, 0);
   const faceU = { m: faceM, a: faceDecal(fk, girl, eyeC0), b: EYEBOX[fk === 'basic' ? 'round' : fk] ? faceDecal(fk + '~b', girl, eyeC0) : null };
   // hair helpers
   const cap = (L = 1.78, tilt = -.5, s = 1.07, mat = hairM, yo = 0) => { const m = add(boxify(new T.SphereGeometry(R * s, 28, 16, 0, Math.PI * 2, 0, L), tilt), mat, 0, HC + yo, 0); m.rotation.x = tilt; return m; };
@@ -985,7 +984,7 @@ function makeSmooth(o, target = scene) {
     // ===== ผมแบบเปลือกเรียบชิ้นเดียว (แบบผมตัวละครเกม): ด้านบนเรียบมน ปลายผมเป็นปอยแหลมมนเรียงรอบหัว ไม่มีปอยหลุดตัดกันมั่ว =====
     { const M = 192, K = 30, NL = Math.round(20 + G.jit * 10), Rh = R * (topHat ? 1.04 : 1.1 + G.puff * .06), thEq = 1.72, isH = topHat;
       const lockRnd = []; for (let i = 0; i < NL; i++) lockRnd.push(rnd());
-      const Lf0 = Rh * 1.7, Ls0 = Rh * thEq + Math.max(.12, G.s - .2), Lb0 = Rh * thEq + Math.max(.18, G.b - .15);
+      const Lf0 = Rh * 1.6, Ls0 = Rh * thEq + Math.max(.12, G.s - .2), Lb0 = Rh * thEq + Math.max(.18, G.b - .15);
       const sm = (a, b, x) => { const t = Math.max(0, Math.min(1, (x - a) / (b - a))); return t * t * (3 - 2 * t); };
       const baseL = ph => { const a = Math.abs(Math.atan2(Math.sin(ph), Math.cos(ph))), tf = sm(.55, 1.25, a), tb = sm(1.6, 2.6, a); let Lx = Lf0 + (Ls0 - Lf0) * tf; Lx += (Lb0 - Ls0) * tb; Lx += Math.exp(-Math.pow((a - .78) / .22, 2)) * (G.fl || .15) * Rh * 1.3;
         if (G.cover && !topHat) { const c = Math.exp(-Math.pow((ph + .3) / .38, 2)); Lx += c * G.cover * (Rh * 2.15 - Lf0); } return isH ? Math.max(.08, Lx - .98 * Rh) : Lx; };
