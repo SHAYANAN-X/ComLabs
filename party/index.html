@@ -54,7 +54,7 @@ body.ingame .seg{display:none}
 .shTop{display:flex;align-items:center;gap:10px}.shTop h2{flex:1;margin:0;font:600 24px Mitr,Kanit,sans-serif}
 .shCoin{display:flex;align-items:center;gap:7px;height:38px;padding:0 14px 0 8px;border-radius:99px;background:#fff;box-shadow:0 1px 0 #E1E4EE;font:600 16px Mitr,Kanit,sans-serif}.shCoin i{width:22px;height:22px;border-radius:50%;background:radial-gradient(circle at 35% 35%,#FFF2B3,#FFD23D 45%,#E0A400)}
 .shX{height:38px;padding:0 16px;border:0;border-radius:99px;background:#1A1C2E;color:#fff;font:600 15px Kanit,sans-serif;cursor:pointer}
-.tabs{display:flex;gap:4px;overflow-x:auto;margin:10px 0 4px;border-bottom:1px solid #E1E4EE;scrollbar-width:none}.tabs::-webkit-scrollbar{display:none}
+.tabs{display:block;margin:10px 0 4px}.tabMain{display:flex;gap:4px;overflow-x:auto;border-bottom:1px solid #E1E4EE;scrollbar-width:none}.tabMain::-webkit-scrollbar,.tabSub::-webkit-scrollbar{display:none}.tabSub{display:flex;gap:8px;overflow-x:auto;padding:10px 0 2px;scrollbar-width:none}.tabSub .chip{flex:none;min-height:40px;padding:0 16px;border-radius:99px;border:1px solid #D9DCE8;background:#fff;font:600 14px Kanit,sans-serif;color:#3A3E56;cursor:pointer}.tabSub .chip.on{background:#1A1C2E;color:#fff;border-color:#1A1C2E}.tabs::-webkit-scrollbar{display:none}
 .tab{flex:none;border:0;background:none;font:600 15px Kanit,sans-serif;color:#6B6F85;padding:10px 12px;min-height:44px;cursor:pointer;border-bottom:3px solid transparent}
 .tab.on{color:#1A1C2E;border-bottom-color:#1A1C2E}
 .shBody{flex:1;overflow:auto;padding:6px 2px 24px;-webkit-overflow-scrolling:touch}
@@ -746,14 +746,14 @@ function outline(m, w = .03) { return null; const P = m.geometry.attributes && m
   o.scale.set(sx, sy, sz); o.position.set((x0 + x1) / 2 * (1 - sx), (y0 + y1) / 2 * (1 - sy), (z0 + z1) / 2 * (1 - sz)); o.castShadow = false; o.userData.ol = 1; m.add(o); return o; }
 const V2 = (r, y) => new T.Vector2(r, y);
 // พารามิเตอร์ทรงผมแบบเส้น: f/s/b = ความยาวหน้า/ข้าง/หลัง, puff = ฟูออก, curl = ลอน, eye = หน้าม้าลงมาปิดตาได้, swept = หน้าม้าปัดข้าง
-const HAIRF = { hidelong: { f: .32, s: 1.45, b: 1.75, curl: .25, puff: .18, cover: 1 }, hideshort: { f: .4, s: .5, b: .55, puff: .3, jit: .5, cover: 1 }, hidewolf: { f: .42, s: .9, b: 1.1, puff: .3, jit: .55, cover: .9 },  short: { f: .28, s: .34, b: .4 }, spike: { f: .3, s: .35, b: .4, puff: .75, grav: .4 }, long: { f: .3, s: 1.55, b: 1.8, puff: .12 }, bangs: { f: .32, s: .9, b: 1.1 }, pony: { f: .28, s: .4, b: .45 },
-  bob: { f: .32, s: .62, b: .66, tipIn: .5 }, twin: { f: .3, s: .45, b: .5 }, wolf: { f: .4, s: .85, b: 1.05, puff: .28, jit: .5, grav: 1.5 }, hime: { f: .34, s: 1.2, b: 1.9, puff: .1, jit: .08 }, buns: { f: .3, s: .5, b: .55 }, braids: { f: .3, s: .5, b: .55 },
-  wavy: { f: .3, s: 1.4, b: 1.7, curl: .55, puff: .2 }, messy: { f: .38, s: .42, b: .48, puff: .3, jit: .5, grav: 1.5 }, emo: { f: .35, s: .5, b: .55, eye: 1, puff: .3, cover: 1 },
-  layered: { f: .3, s: 1.35, b: 1.65, curl: .3, puff: .2, cover: .5 }, sweep: { f: .3, s: .8, b: .9, cover: 1 }, ombre: { f: .3, s: 1.5, b: 1.8, curl: .35, puff: .18 }, bobclip: { f: .3, s: .55, b: .6, tipIn: .5 },
-  curlpig: { f: .3, s: .45, b: .5 }, halfup: { f: .3, s: 1.3, b: 1.5, curl: .2 }, spacebun: { f: .3, s: 1.3, b: 1.6, curl: .2 }, scene: { f: .4, s: .55, b: .6, puff: .3, jit: .4, cover: 1 },
+const HAIRF = { hidelong: { f: .32, s: 1.45, b: 1.75, curl: .25, puff: .18, cover: 1, fl: 0.7 }, hideshort: { f: .4, s: .5, b: .55, puff: .3, jit: .5, cover: 1 }, hidewolf: { f: .42, s: .9, b: 1.1, puff: .3, jit: .55, cover: .9, fl: 0.4 },  short: { f: .28, s: .34, b: .4 }, spike: { f: .3, s: .35, b: .4, puff: .75, grav: .4 }, long: { f: .3, s: 1.55, b: 1.8, puff: .12, fl: 0.9 }, bangs: { f: .32, s: .9, b: 1.1 }, pony: { f: .28, s: .4, b: .45 },
+  bob: { f: .32, s: .62, b: .66, tipIn: .5 }, twin: { f: .3, s: .45, b: .5 }, wolf: { f: .4, s: .85, b: 1.05, puff: .28, jit: .5, grav: 1.5, fl: 0.4 }, hime: { f: .34, s: 1.2, b: 1.9, puff: .1, jit: .08, fl: 0.6 }, buns: { f: .3, s: .5, b: .55 }, braids: { f: .3, s: .5, b: .55 },
+  wavy: { f: .3, s: 1.4, b: 1.7, curl: .55, puff: .2, fl: 0.8 }, messy: { f: .38, s: .42, b: .48, puff: .3, jit: .5, grav: 1.5 }, emo: { f: .35, s: .5, b: .55, eye: 1, puff: .3, cover: 1, fl: 0.3 },
+  layered: { f: .3, s: 1.35, b: 1.65, curl: .3, puff: .2, cover: .5, fl: 0.9 }, sweep: { f: .3, s: .8, b: .9, cover: 1, fl: 0.4 }, ombre: { f: .3, s: 1.5, b: 1.8, curl: .35, puff: .18, fl: 0.8 }, bobclip: { f: .3, s: .55, b: .6, tipIn: .5 },
+  curlpig: { f: .3, s: .45, b: .5 }, halfup: { f: .3, s: 1.3, b: 1.5, curl: .2, fl: 0.6 }, spacebun: { f: .3, s: 1.3, b: 1.6, curl: .2, fl: 0.5 }, scene: { f: .4, s: .55, b: .6, puff: .3, jit: .4, cover: 1, fl: 0.35 },
   spikyup: { f: .3, s: .35, b: .4, puff: .85, grav: .3, jit: .4 }, split: { f: .38, s: .45, b: .5, puff: .28, jit: .45, grav: 1.5 }, topknot: { f: .3, s: .35, b: .38 }, lowpony: { f: .32, s: .45, b: .45 },
-  longspike: { f: .4, s: 1.0, b: 1.4, puff: .45, jit: .6 }, streak: { f: .42, s: .8, b: 1.0, puff: .3, jit: .5, cover: .8 }, shaggy: { f: .5, s: .55, b: .6, puff: .28, jit: .5, eye: 1, grav: 1.6 }, fluffspike: { f: .5, s: .62, b: .6, puff: .45, jit: .4, grav: 1.3 },
-  wolfcat: { f: .42, s: .85, b: 1.1, puff: .45, jit: .55, eye: 1 }, sidepart: { f: .3, s: .4, b: .42, puff: .3, cover: .7 }, twinlong: { f: .32, s: .45, b: .5 } };
+  longspike: { f: .4, s: 1.0, b: 1.4, puff: .45, jit: .6, fl: 0.6 }, streak: { f: .42, s: .8, b: 1.0, puff: .3, jit: .5, cover: .8 }, shaggy: { f: .5, s: .55, b: .6, puff: .28, jit: .5, eye: 1, grav: 1.6 }, fluffspike: { f: .5, s: .62, b: .6, puff: .45, jit: .4, grav: 1.3 },
+  wolfcat: { f: .42, s: .85, b: 1.1, puff: .45, jit: .55, eye: 1, fl: 0.4 }, sidepart: { f: .3, s: .4, b: .42, puff: .3, cover: .7 }, twinlong: { f: .32, s: .45, b: .5, fl: 0.3 } };
 // เท็กซ์เจอร์ปอยผม: เส้นผมเส้นเล็กหลายสิบเส้น โคนเข้ม ปลายแยกเป็นปลายแหลมหลายแฉก (เหมือนผมในเกม Roblox ที่ทำจาก hair card)
 const HVM = {}; function hairTex() { if (HVM.t) return HVM.t; const W = 64, H = 256, c = document.createElement('canvas'); c.width = W; c.height = H; const g = c.getContext('2d'), rr = mulberry(4242);
   // ลายในปอยผม (ทึบทั้งแผ่น ไม่ใช้ความโปร่งใส): ขอบเข้มนิด กลางสว่าง มีเส้นผมจาง ๆ ไหลเข้าหาปลาย — รูปทรงปอยมาจากตัวโมเดลเอง ขอบจึงเนียนไม่หยัก
@@ -765,7 +765,7 @@ const HAIRVM = () => HVM.m || (HVM.m = new T.MeshBasicMaterial({ color: '#FFFFFF
 const mixHex = (a, b, t) => { const A = parseInt(a.slice(1), 16), B = parseInt(b.slice(1), 16); return '#' + [16, 8, 0].map(sh => Math.round((A >> sh & 255) + ((B >> sh & 255) - (A >> sh & 255)) * t).toString(16).padStart(2, '0')).join(''); };
 // หัวทรงเหลี่ยมมนแบบ Roblox: ดันจุดบนทรงกลมออกเป็นทรง superellipsoid (n = 2.6)
 const SQN = 2.15, sqR = (x, y, z) => { const l = Math.hypot(x, y, z) || 1; return 1 / Math.pow(Math.abs(x / l) ** SQN + Math.abs(y / l * 1.06) ** SQN + Math.abs(z / l) ** SQN, 1 / SQN); };
-function mochi(geo) { const A = geo.attributes.position.array; for (let i = 0; i < A.length; i += 3) { const y = A[i + 1] / .6; if (y < 0) { const tq = Math.max(0, Math.min(1, (-y - .55) / .45)), k = 1 - .12 * tq * tq * (3 - 2 * tq), ch = 1 + .06 * Math.exp(-Math.pow((y + .35) / .25, 2)) * Math.max(0, A[i + 2]) / .6; A[i] *= k * ch; A[i + 2] *= (1 - (1 - k) * .5); } } if (geo.attributes.position.needsUpdate !== undefined) geo.attributes.position.needsUpdate = true; if (geo.computeVertexNormals) geo.computeVertexNormals(); return geo; }
+function mochi(geo) { const A = geo.attributes.position.array; for (let i = 0; i < A.length; i += 3) { const y = A[i + 1] / .6; if (y >= 0) A[i] *= .9; if (y < 0) { const tq = Math.max(0, Math.min(1, (-y - .1) / .9)), k = (1 - .3 * tq * tq * (3 - 2 * tq)) * .9, ch = 1 + .06 * Math.exp(-Math.pow((y + .35) / .25, 2)) * Math.max(0, A[i + 2]) / .6; A[i] *= k * ch; A[i + 2] *= (1 - (1 - k) * .5); } } if (geo.attributes.position.needsUpdate !== undefined) geo.attributes.position.needsUpdate = true; if (geo.computeVertexNormals) geo.computeVertexNormals(); return geo; }
 function boxify(geo, tilt = 0) { const A = geo.attributes.position.array, c = Math.cos(tilt), sn = Math.sin(tilt); for (let i = 0; i < A.length; i += 3) { const x = A[i], y = A[i + 1], z = A[i + 2], f = sqR(x, y * c - z * sn, y * sn + z * c); A[i] *= f; A[i + 1] *= f; A[i + 2] *= f; } if (geo.attributes.position.needsUpdate !== undefined) geo.attributes.position.needsUpdate = true; if (geo.computeVertexNormals) geo.computeVertexNormals(); if (geo.computeBoundingSphere) geo.computeBoundingSphere(); return geo; }
 const DECAL = {};
 // ---------- หน้าแบบใหม่: ตาโตเงาวาว วางต่ำกลางหน้า คิ้วบาง ปากเล็ก ----------
@@ -780,7 +780,7 @@ function drawFace2(g, k, girl, blink, eyeC) {
   const mixc = (a, b, t) => mixHex(a, b, t);
   // ตาเงาวาวหลายชั้นแบบรูปตัวอย่าง: ม่านตาเกือบเต็มช่องตา ไล่สีเข้มบน-สว่างล่าง เงาเปลือกตา ขนตาบนหนามีหางตา จุดสะท้อนแสงหลายจุด
   const gemEye = (x, s, col, heavy = 0) => { const w = 13, top = EY - 7 + heavy * 1.6, bot = EY + 7;
-    const open = () => { g.beginPath(); g.moveTo(x - w, EY + 1); g.quadraticCurveTo(x - 2, top - 4, x + w, EY - 1.5); g.quadraticCurveTo(x + w * .6, bot + 1.5, x, bot); g.quadraticCurveTo(x - w * .7, bot + 1, x - w, EY + 1); g.closePath(); };
+    const EP = [[-1, 2.5], [-.45, top - EY - 2.5], [.55, top - EY - 2], [1, 0], [.55, bot - EY], [-.5, bot - EY - .5]].map(([u, v]) => [x + s * u * w, EY + v]); const open = () => { g.beginPath(); EP.forEach(([px, py], i) => i ? g.lineTo(px, py) : g.moveTo(px, py)); g.closePath(); };
     g.save(); open(); g.clip(); g.fillStyle = '#FBFAFF'; g.fillRect(x - 16, EY - 16, 32, 30);
     const ir = g.createLinearGradient(0, EY - 7, 0, EY + 10); ir.addColorStop(0, '#120D1A'); ir.addColorStop(.38, mixc(col, '#000000', .5)); ir.addColorStop(.75, col); ir.addColorStop(1, mixc(col, '#FFFFFF', .55));
     g.fillStyle = ir; g.beginPath(); g.arc(x + s * .4, EY + 1.5, 8.6, 0, 7); g.fill(); g.strokeStyle = 'rgba(18,12,28,.55)'; g.lineWidth = 1; g.stroke();
@@ -788,7 +788,7 @@ function drawFace2(g, k, girl, blink, eyeC) {
     g.fillStyle = '#0B0711'; g.beginPath(); g.ellipse(x + s * .4, EY + .8, 3, 4.6, 0, 0, 7); g.fill();
     const sh = g.createLinearGradient(0, top - 4, 0, EY + 1.5 + heavy * 2.5); sh.addColorStop(0, 'rgba(16,10,26,.55)'); sh.addColorStop(1, 'rgba(16,10,26,0)'); g.fillStyle = sh; g.fillRect(x - 16, top - 6, 32, 16);
     g.restore();
-    g.fillStyle = ink; g.beginPath(); g.moveTo(x - w - 1.2, EY + 1.6); g.quadraticCurveTo(x - 2, top - 6.8, x + w + 1.2, EY - 1.8); g.quadraticCurveTo(x - 2, top - 2.6, x - w + .6, EY + 1.6); g.closePath(); g.fill();
+    g.strokeStyle = ink; g.lineJoin = 'miter'; g.lineCap = 'butt'; g.lineWidth = 3.4; g.beginPath(); g.moveTo(EP[0][0], EP[0][1]); g.lineTo(EP[1][0], EP[1][1] - .6); g.lineTo(EP[2][0], EP[2][1] - .6); g.lineTo(EP[3][0] + s * 1.2, EP[3][1]); g.stroke(); g.lineWidth = 1.1; g.beginPath(); g.moveTo(EP[3][0], EP[3][1]); g.lineTo(EP[4][0], EP[4][1]); g.lineTo(EP[5][0], EP[5][1]); g.stroke();
     g.beginPath(); g.moveTo(x + s * (w - 1.5), EY + (s > 0 ? -2.4 : -.6)); g.lineTo(x + s * (w + 4.2), EY + (s > 0 ? .6 : 2.2)); g.lineTo(x + s * (w - 1), EY + (s > 0 ? .4 : 2)); g.closePath(); g.fill();
     g.strokeStyle = 'rgba(26,18,34,.5)'; g.lineWidth = .9; g.lineCap = 'round'; g.beginPath(); g.moveTo(x + s * 2, bot + .4); g.quadraticCurveTo(x + s * (w - 3), bot - .4, x + s * (w - .5), EY + 2.5); g.stroke();
     g.fillStyle = '#FFFFFF'; g.beginPath(); g.ellipse(x - 3.2, EY - 1.6, 3.1, 3.5, -.3, 0, 7); g.fill(); g.beginPath(); g.arc(x + 4, EY + 4.2, 1.6, 0, 7); g.fill(); g.globalAlpha = .8; g.beginPath(); g.arc(x + 4.4, EY - 2.6, .8, 0, 7); g.fill(); g.globalAlpha = 1; };
@@ -801,7 +801,7 @@ function drawFace2(g, k, girl, blink, eyeC) {
   const brow0 = (dy = 0, tilt = 0) => { g.strokeStyle = 'rgba(58,40,52,.85)'; g.lineCap = 'round'; g.lineWidth = 2.6; EX.forEach((x, i) => { const s = i ? 1 : -1; g.beginPath(); g.moveTo(x - s * 9, EY - 30 + dy + tilt * 4); g.quadraticCurveTo(x, EY - 34 + dy, x + s * 9, EY - 31 + dy - tilt * 2); g.stroke(); }); };
   const mouth0 = t => { g.strokeStyle = '#6E2A38'; g.fillStyle = '#6E2A38'; g.lineCap = 'round'; g.lineWidth = 2.4; g.beginPath();
     if (t === 'smile') g.arc(64, 90, 4.5, .15 * Math.PI, .85 * Math.PI); else if (t === 'o') { g.ellipse(64, 93, 2.6, 3.2, 0, 0, 7); g.fill(); return; } else if (t === 'flat') { g.moveTo(61, 93); g.lineTo(67, 93); } else if (t === 'cat') { g.moveTo(58, 90); g.quadraticCurveTo(61, 94, 64, 91); g.quadraticCurveTo(67, 94, 70, 90); } else if (t === 'pout') g.arc(64, 96, 4, 1.15 * Math.PI, 1.85 * Math.PI); else if (t === 'open') { g.moveTo(59, 90); g.quadraticCurveTo(64, 98, 69, 90); g.closePath(); g.fill(); return; } g.stroke(); };
-  const mouth = t => { g.save(); g.translate(0, 13); mouth0(t); g.restore(); }, blush = a => { g.save(); g.translate(0, 3); blush0(a); g.restore(); };
+  const mouth = t => {}, blush = a => { g.save(); g.translate(0, 3); blush0(a); g.restore(); };
   const eyes = f => EX.forEach((x, i) => { g.save(); g.translate(x, EY); g.scale(1.5, 1.5); g.translate(-x, -EY); f(x, i ? 1 : -1, i); g.restore(); });
   // ---- หน้าแบบแต่งหน้า (ตาอัลมอนด์ อายไลเนอร์ ขนตา ปากอิ่ม จมูก) ----
   const almond = (x, s, col, lid = .45, shadow) => {
@@ -812,16 +812,16 @@ function drawFace2(g, k, girl, blink, eyeC) {
   const lips0 = (col = '#C95C72', big) => { const y = 93, w = big ? 9 : 7; g.fillStyle = col; g.beginPath(); g.moveTo(64 - w, y); g.quadraticCurveTo(64 - w / 2, y - 5, 64, y - 2); g.quadraticCurveTo(64 + w / 2, y - 5, 64 + w, y); g.quadraticCurveTo(64, y + (big ? 8 : 6), 64 - w, y); g.fill(); g.strokeStyle = 'rgba(90,30,45,.6)'; g.lineWidth = 1.2; g.beginPath(); g.moveTo(64 - w, y); g.quadraticCurveTo(64, y + 1, 64 + w, y); g.stroke(); g.fillStyle = 'rgba(255,255,255,.55)'; g.beginPath(); g.ellipse(64 + 2, y + 3, 2.4, 1.1, 0, 0, 7); g.fill(); };
   const nose0 = () => { g.strokeStyle = 'rgba(150,90,70,.45)'; g.lineWidth = 1.6; g.lineCap = 'round'; g.beginPath(); g.moveTo(62, 80); g.quadraticCurveTo(64, 83, 66, 80); g.stroke(); };
   const shift = (fn, dy) => (...a) => { g.save(); g.translate(0, dy); fn(...a); g.restore(); };
-  const lips = shift((...a) => lips0(...a), 12), nose = shift(() => nose0(), 11);
+  const lips = () => {}, nose = shift(() => nose0(), 11);
   const thinBrow = w2 => { g.save(); g.translate(0, 0); thinBrow0(w2); g.restore(); };
   const thinBrow0 = (worry) => { g.strokeStyle = 'rgba(70,46,40,.8)'; g.lineWidth = 2.2; g.lineCap = 'round'; EX.forEach((x, i) => { const s = i ? 1 : -1; g.beginPath(); if (worry) { g.moveTo(x - s * 10, EY - 25); g.quadraticCurveTo(x, EY - 31, x + s * 11, EY - 24); } else { g.moveTo(x - s * 11, EY - 22); g.quadraticCurveTo(x + s * 3, EY - 31, x + s * 13, EY - 23); } g.stroke(); }); };
   if (k === 'gloomy') { eyes((x, s) => blink ? shut(x, s, 0) : gemEye(x, s, eyeC || '#A7A2CC', .6)); blush(.45); { const ns = g.createLinearGradient(58, 0, 70, 0); ns.addColorStop(0, 'rgba(190,150,165,0)'); ns.addColorStop(.5, 'rgba(190,150,165,.16)'); ns.addColorStop(1, 'rgba(190,150,165,0)'); g.fillStyle = ns; g.beginPath(); g.ellipse(64, 84, 5, 9, 0, 0, 7); g.fill(); } g.fillStyle = 'rgba(255,160,175,.3)'; g.beginPath(); g.ellipse(64, 91, 3, 2, 0, 0, 7); g.fill(); return; }
   if (k === 'laugh' || k === 'xd') { eyes((x, s) => { g.strokeStyle = ink; g.lineWidth = 4.6; g.lineCap = 'round'; g.lineJoin = 'round'; g.beginPath(); if (k === 'xd') { g.moveTo(x - s * 10, EY - 8); g.lineTo(x + s * 6, EY + 1); g.lineTo(x - s * 10, EY + 10); } else { g.moveTo(x - 12, EY + 5); g.quadraticCurveTo(x, EY - 10, x + 12, EY + 5); } g.stroke(); });
-    blush(.45); g.save(); g.translate(0, 9); g.fillStyle = '#5A1E2C'; g.beginPath(); g.moveTo(50, 86); g.quadraticCurveTo(64, 89, 78, 86); g.quadraticCurveTo(76, 106, 64, 107); g.quadraticCurveTo(52, 106, 50, 86); g.fill(); g.fillStyle = '#FFFFFF'; g.fillRect(53, 87, 22, 4); g.fillStyle = '#F07A8C'; g.beginPath(); g.ellipse(64, 102, 8, 4, 0, 0, 7); g.fill(); g.restore(); return; }
+    blush(.45); return; }
   const GLAM = { glam: [.5, null, '#B8566A', 1], pinkglam: [.35, 'rgba(255,120,160,.55)', '#E0607E', 1], soft: [.2, null, '#D07C86', 0], blueglam: [.25, 'rgba(255,140,170,.35)', '#B95A6E', 1], winkglam: [.35, null, '#B23A4E', 1] };
   if (GLAM[k] || k === 'teary') { const G = GLAM[k], col2 = eyeC || IRIS[k];
     if (k === 'teary') { eyes((x, s) => { if (blink) return shut(x, s, 0); gemEye(x, s, col2 || '#3B2C2A', 0); g.fillStyle = 'rgba(160,215,255,.85)'; g.beginPath(); g.ellipse(x - s * 9, EY + 9, 1.6, 2.4, 0, 0, 7); g.fill(); });
-      thinBrow(1); blush(.3); nose(); g.strokeStyle = '#6E2A38'; g.lineWidth = 2.2; g.beginPath(); g.moveTo(60, 106); g.quadraticCurveTo(64, 102, 68, 106); g.stroke(); return; }
+      thinBrow(1); blush(.3); nose(); return; }
     eyes((x, s, i) => { if (blink || (k === 'winkglam' && i === 0)) { shut(x, s, k === 'winkglam' && !blink); return; } almond(x, s, col2, G[0], G[1]); });
     thinBrow(0); blush(k === 'pinkglam' ? .5 : .3); nose(); lips(G[2], G[3]); return; }
   const col = eyeC || IRIS[k] || IRIS.round;
@@ -834,7 +834,7 @@ function drawFace2(g, k, girl, blink, eyeC) {
   else if (k === 'happy') eyes((x, s) => shut(x, s, 1));
   brow(k === 'frown' ? 4 : k === 'bored' || k === 'cool' ? 6 : 0, k === 'frown' ? 1 : 0);
   blush(k === 'bored' || k === 'cool' ? .18 : .34);
-  if (k === 'catfang') { g.save(); g.translate(0, 13); g.fillStyle = '#7A2E3A'; g.beginPath(); g.moveTo(60, 89); g.quadraticCurveTo(64, 97, 68, 89); g.closePath(); g.fill(); g.fillStyle = '#FFFFFF'; g.beginPath(); g.moveTo(61, 89); g.lineTo(62.5, 92); g.lineTo(64, 89); g.fill(); g.restore(); return; }
+  if (k === 'catfang' && false) { g.save(); g.translate(0, 13); g.fillStyle = '#7A2E3A'; g.beginPath(); g.moveTo(60, 89); g.quadraticCurveTo(64, 97, 68, 89); g.closePath(); g.fill(); g.fillStyle = '#FFFFFF'; g.beginPath(); g.moveTo(61, 89); g.lineTo(62.5, 92); g.lineTo(64, 89); g.fill(); g.restore(); return; }
   const mt = { cute: 'o', round: 'smile', sparkle: 'open', wink: 'cat', frown: 'pout', cool: 'flat', bored: 'flat', sleepy: 'o', happy: 'cat' }[k] || 'smile'; if (girl && (mt === 'o' || mt === 'smile' || mt === 'pout')) lips('#D77686'); else mouth(mt);
 }
 function faceDecal(kind, girl, eyeC) {
@@ -985,25 +985,25 @@ function makeSmooth(o, target = scene) {
     // ===== ผมแบบเปลือกเรียบชิ้นเดียว (แบบผมตัวละครเกม): ด้านบนเรียบมน ปลายผมเป็นปอยแหลมมนเรียงรอบหัว ไม่มีปอยหลุดตัดกันมั่ว =====
     { const M = 192, K = 30, NL = Math.round(20 + G.jit * 10), Rh = R * (topHat ? 1.04 : 1.1 + G.puff * .06), thEq = 1.72, isH = topHat;
       const lockRnd = []; for (let i = 0; i < NL; i++) lockRnd.push(rnd());
-      const browT = 1.56 + (G.eye ? .16 : 0), Lf0 = Rh * Math.min(browT, .86 + Math.max(G.f, .4) / Rh), Ls0 = Rh * thEq + Math.max(.12, G.s - .2), Lb0 = Rh * thEq + Math.max(.18, G.b - .15);
+      const Lf0 = Rh * 1.7, Ls0 = Rh * thEq + Math.max(.12, G.s - .2), Lb0 = Rh * thEq + Math.max(.18, G.b - .15);
       const sm = (a, b, x) => { const t = Math.max(0, Math.min(1, (x - a) / (b - a))); return t * t * (3 - 2 * t); };
-      const baseL = ph => { const a = Math.abs(Math.atan2(Math.sin(ph), Math.cos(ph))), tf = sm(.55, 1.25, a), tb = sm(1.6, 2.6, a); let Lx = Lf0 + (Ls0 - Lf0) * tf; Lx += (Lb0 - Ls0) * tb;
+      const baseL = ph => { const a = Math.abs(Math.atan2(Math.sin(ph), Math.cos(ph))), tf = sm(.55, 1.25, a), tb = sm(1.6, 2.6, a); let Lx = Lf0 + (Ls0 - Lf0) * tf; Lx += (Lb0 - Ls0) * tb; Lx += Math.exp(-Math.pow((a - .78) / .22, 2)) * (G.fl || .15) * Rh * 1.3;
         if (G.cover && !topHat) { const c = Math.exp(-Math.pow((ph + .3) / .38, 2)); Lx += c * G.cover * (Rh * 2.15 - Lf0); } return isH ? Math.max(.08, Lx - .98 * Rh) : Lx; };
-      let LO = 1, FK = 0; const prof = (ph, sArc, Lx) => { const th0 = isH ? .98 : 0, th = th0 + sArc / Rh; const sph = t2 => { const n = dirOf(t2, ph), rr = Rh * LO * sqR(n[0], n[1], n[2]) * (1 + FK * Math.max(0, t2 - 1.1) * .25); return [n[0] * rr, cy0 + n[1] * rr, n[2] * rr]; };
+      let LO = 1, FK = 0, CV = 0; const prof = (ph, sArc, Lx) => { const th0 = isH ? .98 : 0, th = th0 + sArc / Rh; const sph = t2 => { const n = dirOf(t2, ph), rr = Rh * LO * sqR(n[0], n[1], n[2]) * (1 + FK * Math.max(0, t2 - 1.1) * .25); return [n[0] * rr, cy0 + n[1] * rr, n[2] * rr]; };
         if (th <= thEq) return sph(th); const P0 = sph(thEq), d = (th - thEq) * Rh, out = nrm([P0[0], 0, P0[2]]), fl = .1 + G.puff * .25, wv = G.curl ? Math.sin(d * 7 + ph * 3) * G.curl * .06 : 0, endT = Math.max(0, (sArc - (Lx - .22)) / .22), tin = (G.tipIn || .15) * endT * endT * .3;
-        const fk = FK * endT * .25; return [P0[0] + out[0] * (d * fl + wv - tin + fk), P0[1] - d + fk * .4, P0[2] + out[2] * (d * fl + wv - tin + fk)]; };
+        const fk = FK * endT * .25, cv = CV * Math.min(d, .35) * d * .9, sdv = [Math.cos(ph), 0, -Math.sin(ph)]; return [P0[0] + out[0] * (d * fl + wv - tin + fk) + sdv[0] * cv, P0[1] - d + fk * .4, P0[2] + out[2] * (d * fl + wv - tin + fk) + sdv[2] * cv]; };
       const v0 = P.length / 3, cols = [];
       for (let j = 0; j <= M; j++) { const ph = j / M * Math.PI * 2 - Math.PI, x = (j / M) * NL + .5, li = Math.floor(x) % NL, fr = x - Math.floor(x), c = 1 - Math.abs(2 * fr - 1), ap = Math.abs(ph);
-        const front = ap < .7 && !(G.cover && ph < .25 && ph > -.9), dep = (front ? .2 : .14 + G.jit * .14) + (ap > 1.6 ? .06 : 0), Lx = baseL(ph) * (1 + (lockRnd[li] - .5) * G.jit * .35), Lend = Lx - dep + dep * Math.pow(c, .55);
+        const front = false, dep = (front ? .2 : .14 + G.jit * .14) + (ap > 1.6 ? .06 : 0), Lx = baseL(ph) * (1 + (lockRnd[li] - .5) * G.jit * .35), Lend = Lx - dep * 1.8 + dep * 1.8 * Math.pow(c, 1.15);
         cols.push({ ph, c, li, Lend, sel: alt && ((hs === 'split' && Math.sin(ph) > 0) || (hs === 'streak' && lockRnd[li] < .3) || ((hs === 'layered') && ap < 1.4 && ap > .6)) }); }
-      cols.forEach(({ ph, c, li, Lend, sel }) => { LO = 1 + (lockRnd[li] - .5) * (.025 + G.jit * .05) * (isH ? 0 : 1); FK = isH ? 0 : G.jit > .4 ? (lockRnd[(li + 3) % NL] < .5 ? 1 : 0) * G.jit * .55 : 0; for (let k = 0; k <= K; k++) { const t = k / K, sA = t * Lend, pt = prof(ph, sA, Lend); P.push(pt[0], pt[1], pt[2]); UV.push(.5, 1 - t);
+      cols.forEach(({ ph, c, li, Lend, sel }) => { CV = (lockRnd[(li + 5) % NL] - .5) * .9; LO = 1 + (lockRnd[li] - .5) * (.025 + G.jit * .05) * (isH ? 0 : 1); FK = isH ? 0 : G.jit > .4 ? (lockRnd[(li + 3) % NL] < .5 ? 1 : 0) * G.jit * .55 : 0; for (let k = 0; k <= K; k++) { const t = k / K, sA = t * Lend, pt = prof(ph, sA, Lend); P.push(pt[0], pt[1], pt[2]); UV.push(.5, 1 - t);
           let col = (sel ? alt : base).slice(); if (hs === 'ombre' && alt) { const u = sm(.4, 1, sA / Math.max(.6, Lend)); col = col.map((v, j) => v + (alt[j] - v) * u); }
           const out = nrm([pt[0], pt[1] - cy0, pt[2]]), lam = (hdark ? .78 : .84) + .26 * Math.max(0, out[0] * .3 + out[1] * .75 + out[2] * .58), groove = 1 - (.2 + .25 * t) * Math.pow(1 - c, 3) * sm(.05, .3, t), ring = Math.exp(-Math.pow((sA / Rh - (isH ? 1.2 : .62)) / .12, 2)) * .1 * (.6 + .4 * c), root = 1 - .08 * (1 - sm(0, .25, t)), tip = 1 + .06 * sm(.75, 1, t);
           const f = lam * groove * root * tip * (.97 + lockRnd[li] * .06) + ring;
           if (WHITE) { const dk = Math.max(0, Math.min(1, (1.02 - f) * 1.25)), hi = Math.max(0, f - 1.02) * .8; C.push(...col.map((v, j) => Math.min(1, v * (1 - dk) + v * SHD[j] * dk + hi))); } else C.push(...col.map(v => Math.min(1, v * f))); } });
       for (let j = 0; j < M; j++) for (let k = 0; k < K; k++) { const a = v0 + j * (K + 1) + k, b = a + 1, cc = a + K + 1, d = cc + 1; I.push(a, cc, b, b, cc, d); }
       // ด้านในของผม (สีเข้มกว่า) ให้มีความหนา เวลามองจากด้านล่าง/ข้างไม่เห็นเป็นแผ่นบาง
-      const v1 = P.length / 3; for (let j = 0; j <= M; j++) { const { ph, Lend, li } = cols[j]; LO = 1 + (lockRnd[li] - .5) * (.025 + G.jit * .05) * (isH ? 0 : 1); FK = isH ? 0 : G.jit > .4 ? (lockRnd[(li + 3) % NL] < .5 ? 1 : 0) * G.jit * .55 : 0; for (let k = 0; k <= K; k++) { const t = k / K, pt = prof(ph, t * Lend, Lend), o = nrm([pt[0], 0, pt[2]]); P.push(pt[0] - o[0] * .035, pt[1] + .01, pt[2] - o[2] * .035); UV.push(.5, 1 - t); const dkc = (cols[j].sel ? alt : base).map(v => v * (hdark ? .55 : WHITE ? .82 : .68)); C.push(...dkc); } }
+      const v1 = P.length / 3; for (let j = 0; j <= M; j++) { const { ph, Lend, li } = cols[j]; CV = (lockRnd[(li + 5) % NL] - .5) * .9; LO = 1 + (lockRnd[li] - .5) * (.025 + G.jit * .05) * (isH ? 0 : 1); FK = isH ? 0 : G.jit > .4 ? (lockRnd[(li + 3) % NL] < .5 ? 1 : 0) * G.jit * .55 : 0; for (let k = 0; k <= K; k++) { const t = k / K, pt = prof(ph, t * Lend, Lend), o = nrm([pt[0], 0, pt[2]]); P.push(pt[0] - o[0] * .035, pt[1] + .01, pt[2] - o[2] * .035); UV.push(.5, 1 - t); const dkc = (cols[j].sel ? alt : base).map(v => v * (hdark ? .55 : WHITE ? .82 : .68)); C.push(...dkc); } }
       for (let j = 0; j < M; j++) for (let k = 0; k < K; k++) { const a = v1 + j * (K + 1) + k, b = a + 1, cc = a + K + 1, d = cc + 1; I.push(a, b, cc, b, d, cc); } }
     // มัดผม (หางม้า/แกละ): เส้นผมหลายสิบเส้นห้อยลงจากจุดมัด
     const bundle = (tx, ty, tz, L, sp, cnt, out, curl = 0) => { for (let i = 0; i < cnt; i++) { const a = rnd() * 6.28, rr = Math.sqrt(rnd()) * sp; let p = [tx + Math.cos(a) * rr, ty + Math.sin(a) * rr * .8, tz + (rnd() - .5) * sp * .6], dir = nrm([out[0] + (rnd() - .5) * .5, out[1] + (rnd() - .5) * .3, out[2] + (rnd() - .5) * .5]);
@@ -1318,6 +1318,7 @@ function thRender(cat, v) { thInit(); const L = thLook(cat, v), A = makeAvatar(L
 function thWant(cat, v) { const k = thKey(cat, v); if (TH.cache.has(k)) return TH.cache.get(k); if (!TH.q.some(x => x[0] === k)) TH.q.push([k, cat, v]); return null; }
 function thPump() { if (!TH.q.length || !$('shop').classList.contains('on')) return; const t0 = performance.now(); while (TH.q.length && performance.now() - t0 < 14) { const [k, cat, v] = TH.q.shift(); let url = null; try { url = thRender(cat, v); } catch (e) { url = ''; console.warn('thumb', k, e && e.message); } TH.cache.set(k, url);
     document.querySelectorAll(`[data-th="${k}"]`).forEach(el => { if (url) el.innerHTML = `<img src="${url}" alt="">`; }); } }
+const SHOP_GROUPS = [['all', 'แนะนำ', ['all']], ['char', 'อวาตาร์', ['char']], ['look', 'หน้าและผม', ['hair', 'hairC', 'face', 'skin']], ['wear', 'เสื้อผ้า', ['outfit', 'shoe']], ['acc', 'เครื่องประดับ', ['hat', 'eyewear', 'neck', 'back']], ['g', 'ชาย/หญิง', ['g']]];
 const SHOP_TABS = [['all', 'ทั้งหมด'], ['char', 'อวาตาร์'], ['outfit', 'เสื้อผ้า'], ['hair', 'ทรงผม'], ['hairC', 'สีผม'], ['skin', 'สีผิว'], ['hat', 'หมวก/เขา'], ['face', 'หน้า'], ['eyewear', 'แว่น'], ['neck', 'สร้อย/คอ'], ['shoe', 'รองเท้า'], ['back', 'หลัง/ปีก'], ['g', 'ชาย/หญิง']];
 function shopCard(cat, it) { const [v, n, p, c] = it, own = isOwned(cat, v), on = cat === 'char' ? charOn(look, v) : (look[cat] || ({ face: 'basic', shoe: 'auto', skin: SKIN2 })[cat] || 'none') === v, tr = sel && sel.cat === cat && sel.v === v;
   const url = v === 'none' ? null : thWant(cat, v), k = thKey(cat, v), isNew = cat === 'outfit' && OUTFITS[v] && Object.keys(OUTFITS).indexOf(v) >= 16 || cat === 'char' && Object.keys(CHARS).indexOf(v) >= 9;
@@ -1333,7 +1334,8 @@ document.addEventListener('change', e => { if (e.target.id === 'pickIn') pickApp
 document.addEventListener('click', e => { const b = e.target.closest && e.target.closest('[data-sw]'); if (b) { sfx('click'); pickApply(b.dataset.pick, b.dataset.sw, true); } });
 function shopDraw() {
   $('sCoins').textContent = coins;
-  $('sTabs').innerHTML = SHOP_TABS.map(([k, n]) => `<button class="tab${k === curCat ? ' on' : ''}" data-cat="${k}">${n}</button>`).join('');
+  { const grp = SHOP_GROUPS.find(G => G[2].includes(curCat)) || SHOP_GROUPS[0], lab = Object.fromEntries(SHOP_TABS);
+    $('sTabs').innerHTML = `<div class="tabMain">${SHOP_GROUPS.map(G => `<button class="tab${G === grp ? ' on' : ''}" data-cat="${G[2][0]}">${G[1]}</button>`).join('')}</div>` + (grp[2].length > 1 ? `<div class="tabSub">${grp[2].map(k => `<button class="chip${k === curCat ? ' on' : ''}" data-cat="${k}">${lab[k]}</button>`).join('')}</div>` : ''); }
   const scs = [$('sGrid'), $('sGrid').parentElement, $('shop'), document.scrollingElement].filter(Boolean), keepTops = scs.map(e => e.scrollTop), keepRows = [...$('sGrid').querySelectorAll('.shRow')].map(r => r.scrollLeft);
   if (curCat === 'all') { const L = (cat, arr) => arr.map(it => [cat, it]);
     const chars = L('char', CATS.char[1].filter(x => CHARS[x[0]]).slice().reverse()), outs = L('outfit', CATS.outfit[1].slice(16).slice().reverse().slice(0, 14));
