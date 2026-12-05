@@ -765,7 +765,7 @@ const HAIRVM = () => HVM.m || (HVM.m = new T.MeshBasicMaterial({ color: '#FFFFFF
 const mixHex = (a, b, t) => { const A = parseInt(a.slice(1), 16), B = parseInt(b.slice(1), 16); return '#' + [16, 8, 0].map(sh => Math.round((A >> sh & 255) + ((B >> sh & 255) - (A >> sh & 255)) * t).toString(16).padStart(2, '0')).join(''); };
 // หัวทรงเหลี่ยมมนแบบ Roblox: ดันจุดบนทรงกลมออกเป็นทรง superellipsoid (n = 2.6)
 const SQN = 2.15, sqR = (x, y, z) => { const l = Math.hypot(x, y, z) || 1; return 1 / Math.pow(Math.abs(x / l) ** SQN + Math.abs(y / l * 1.06) ** SQN + Math.abs(z / l) ** SQN, 1 / SQN); };
-function mochi(geo) { const A = geo.attributes.position.array; for (let i = 0; i < A.length; i += 3) { const y = A[i + 1] / .6; if (y >= 0) A[i] *= .9; if (y < 0) { const tq = Math.max(0, Math.min(1, (-y - .1) / .9)), k = (1 - .3 * tq * tq * (3 - 2 * tq)) * .9, ch = 1 + .06 * Math.exp(-Math.pow((y + .35) / .25, 2)) * Math.max(0, A[i + 2]) / .6; A[i] *= k * ch; A[i + 2] *= (1 - (1 - k) * .5); } } if (geo.attributes.position.needsUpdate !== undefined) geo.attributes.position.needsUpdate = true; if (geo.computeVertexNormals) geo.computeVertexNormals(); return geo; }
+function mochi(geo) { const A = geo.attributes.position.array; for (let i = 0; i < A.length; i += 3) { const y = A[i + 1] / .6; if (y >= 0) A[i] *= .9; if (y < 0) { const tq = Math.max(0, Math.min(1, (-y - .25) / .75)), k = (1 - .16 * tq * tq) * .9, ch = 1 + .06 * Math.exp(-Math.pow((y + .35) / .25, 2)) * Math.max(0, A[i + 2]) / .6; A[i] *= k * ch; A[i + 2] *= (1 - (1 - k) * .5); } } if (geo.attributes.position.needsUpdate !== undefined) geo.attributes.position.needsUpdate = true; if (geo.computeVertexNormals) geo.computeVertexNormals(); return geo; }
 function boxify(geo, tilt = 0) { const A = geo.attributes.position.array, c = Math.cos(tilt), sn = Math.sin(tilt); for (let i = 0; i < A.length; i += 3) { const x = A[i], y = A[i + 1], z = A[i + 2], f = sqR(x, y * c - z * sn, y * sn + z * c); A[i] *= f; A[i + 1] *= f; A[i + 2] *= f; } if (geo.attributes.position.needsUpdate !== undefined) geo.attributes.position.needsUpdate = true; if (geo.computeVertexNormals) geo.computeVertexNormals(); if (geo.computeBoundingSphere) geo.computeBoundingSphere(); return geo; }
 const DECAL = {};
 // ---------- หน้าแบบใหม่: ตาโตเงาวาว วางต่ำกลางหน้า คิ้วบาง ปากเล็ก ----------
@@ -781,7 +781,7 @@ function drawFace2(g, k, girl, blink, eyeC) {
   // ตาเงาวาวหลายชั้นแบบรูปตัวอย่าง: ม่านตาเกือบเต็มช่องตา ไล่สีเข้มบน-สว่างล่าง เงาเปลือกตา ขนตาบนหนามีหางตา จุดสะท้อนแสงหลายจุด
   // ตาแบบรูปตัวอย่าง: เปลือกตาบนแบนเกือบตรง ขอบตาบนดำหนา ม่านตาใหญ่ดำเข้มด้านบน ไล่เป็นม่วงเทาเรืองด้านล่าง รูม่านตาเป็นขีดแนวตั้ง จุดสะท้อนแสงเล็ก 2 จุด
   // ตาแบบรูปตัวอย่าง: อัลมอนด์ยาว หางตาเรียว ขอบตาบนเป็นแถบดำหนาติดกับตา ม่านตาดำเกือบทั้งดวง เรืองม่วงเทาเฉพาะขอบล่าง ตาขาวน้อย
-  const gemEye = (x, s, col, heavy = 0) => { const w = 12, top = EY - 7.5, bot = EY + 8.5, X = u => x + s * u;
+  const gemEye = (x, s, col, heavy = 0) => { const w = 12, top = EY - 7.5, bot = EY + 8.5, X = u => x - s * u;
     // หัวตาสูงมน (ใหญ่) → หางตาเรียวแหลม (เล็ก)
     const topC = [[X(-w), EY + 3], [X(-w - .6), top - .5], [X(w * .4), top - 1.6], [X(w + 3), EY - .6]], botC = [[X(w + 3), EY - .6], [X(w * .55), bot + .2], [X(-w + 1), bot + 1.2], [X(-w), EY + 3]];
     const path = () => { g.beginPath(); g.moveTo(...topC[0]); g.bezierCurveTo(...topC[1], ...topC[2], ...topC[3]); g.bezierCurveTo(...botC[1], ...botC[2], ...botC[3]); g.closePath(); };
@@ -793,7 +793,7 @@ function drawFace2(g, k, girl, blink, eyeC) {
     // ขอบตาบนแถบดำหนา (ติดกับขอบตา)
     g.fillStyle = ink; g.beginPath(); g.moveTo(...topC[0]); g.bezierCurveTo(...topC[1], ...topC[2], ...topC[3]); g.lineTo(X(w + 4.2), EY - 1.6); g.bezierCurveTo(X(w * .4), top - 4.6, X(-w - .6), top - 3.2, X(-w - .8), EY + 1.5); g.closePath(); g.fill();
     
-    g.fillStyle = '#FFFFFF'; g.beginPath(); g.arc(X(-.6), top + 3, 1.4, 0, 7); g.fill(); g.globalAlpha = .85; g.beginPath(); g.arc(X(4.6), bot - 2.6, .9, 0, 7); g.fill(); g.globalAlpha = 1; };
+    g.fillStyle = '#FFFFFF'; g.beginPath(); g.arc(X(1.6), top + 3, 1.4, 0, 7); g.fill(); g.globalAlpha = .85; g.beginPath(); g.arc(X(-3.6), bot - 2.6, .9, 0, 7); g.fill(); g.globalAlpha = 1; };
   const glossy = (x, s, col) => gemEye(x, s, col);
   const deadpan = (x, s, col) => { // ตาง่วงเฉย ๆ แบบรูปตัวอย่าง: เปลือกตาหนาแบน ตาดำครึ่งวง
     g.save(); rr(x - 12, EY - 6, 24, 18, 8); g.clip(); g.fillStyle = '#FFFFFF'; g.fillRect(x - 13, EY - 7, 26, 20); g.fillStyle = col; g.beginPath(); g.arc(x + s * 1, EY + 2, 7.5, 0, 7); g.fill(); g.fillStyle = ink; g.beginPath(); g.arc(x + s * 1, EY + 2, 4, 0, 7); g.fill(); g.fillStyle = '#FFFFFF'; g.beginPath(); g.arc(x + s * 1 - 2.5, EY - 1, 1.8, 0, 7); g.fill(); g.restore();
@@ -814,10 +814,10 @@ function drawFace2(g, k, girl, blink, eyeC) {
   const lips0 = (col = '#C95C72', big) => { const y = 93, w = big ? 9 : 7; g.fillStyle = col; g.beginPath(); g.moveTo(64 - w, y); g.quadraticCurveTo(64 - w / 2, y - 5, 64, y - 2); g.quadraticCurveTo(64 + w / 2, y - 5, 64 + w, y); g.quadraticCurveTo(64, y + (big ? 8 : 6), 64 - w, y); g.fill(); g.strokeStyle = 'rgba(90,30,45,.6)'; g.lineWidth = 1.2; g.beginPath(); g.moveTo(64 - w, y); g.quadraticCurveTo(64, y + 1, 64 + w, y); g.stroke(); g.fillStyle = 'rgba(255,255,255,.55)'; g.beginPath(); g.ellipse(64 + 2, y + 3, 2.4, 1.1, 0, 0, 7); g.fill(); };
   const nose0 = () => { g.strokeStyle = 'rgba(150,90,70,.45)'; g.lineWidth = 1.6; g.lineCap = 'round'; g.beginPath(); g.moveTo(62, 80); g.quadraticCurveTo(64, 83, 66, 80); g.stroke(); };
   const shift = (fn, dy) => (...a) => { g.save(); g.translate(0, dy); fn(...a); g.restore(); };
-  const lips = () => {}, nose = shift(() => nose0(), 11);
+  const lips = () => {}, nose = () => {};
   const thinBrow = w2 => { g.save(); g.translate(0, 0); thinBrow0(w2); g.restore(); };
   const thinBrow0 = (worry) => { g.strokeStyle = 'rgba(70,46,40,.8)'; g.lineWidth = 2.2; g.lineCap = 'round'; EX.forEach((x, i) => { const s = i ? 1 : -1; g.beginPath(); if (worry) { g.moveTo(x - s * 10, EY - 25); g.quadraticCurveTo(x, EY - 31, x + s * 11, EY - 24); } else { g.moveTo(x - s * 11, EY - 22); g.quadraticCurveTo(x + s * 3, EY - 31, x + s * 13, EY - 23); } g.stroke(); }); };
-  if (k === 'gloomy') { eyes((x, s) => blink ? shut(x, s, 0) : gemEye(x, s, eyeC || '#8E88C0', .6)); blush(.45); { const ns = g.createLinearGradient(58, 0, 70, 0); ns.addColorStop(0, 'rgba(190,150,165,0)'); ns.addColorStop(.5, 'rgba(190,150,165,.16)'); ns.addColorStop(1, 'rgba(190,150,165,0)'); g.fillStyle = ns; g.beginPath(); g.ellipse(64, 84, 5, 9, 0, 0, 7); g.fill(); } g.fillStyle = 'rgba(255,160,175,.3)'; g.beginPath(); g.ellipse(64, 91, 3, 2, 0, 0, 7); g.fill(); return; }
+  if (k === 'gloomy') { eyes((x, s) => blink ? shut(x, s, 0) : gemEye(x, s, eyeC || '#8E88C0', .6)); blush(.45); return; }
   if (k === 'laugh' || k === 'xd') { eyes((x, s) => { g.strokeStyle = ink; g.lineWidth = 4.6; g.lineCap = 'round'; g.lineJoin = 'round'; g.beginPath(); if (k === 'xd') { g.moveTo(x - s * 10, EY - 8); g.lineTo(x + s * 6, EY + 1); g.lineTo(x - s * 10, EY + 10); } else { g.moveTo(x - 12, EY + 5); g.quadraticCurveTo(x, EY - 10, x + 12, EY + 5); } g.stroke(); });
     blush(.45); return; }
   const GLAM = { glam: [.5, null, '#B8566A', 1], pinkglam: [.35, 'rgba(255,120,160,.55)', '#E0607E', 1], soft: [.2, null, '#D07C86', 0], blueglam: [.25, 'rgba(255,140,170,.35)', '#B95A6E', 1], winkglam: [.35, null, '#B23A4E', 1] };
@@ -845,7 +845,7 @@ function faceDecal(kind, girl, eyeC) {
   const c = document.createElement('canvas'); c.width = c.height = 512; const g = c.getContext('2d'); g.scale(4, 4);
   drawFace2(g, k2, girl, blink, eyeC);
   const t = new T.CanvasTexture(c); t.anisotropy = 4;
-  return DECAL[key] = new T.MeshLambertMaterial({ map: t, transparent: true, alphaTest: .04, emissive: '#FFFFFF', emissiveMap: t, emissiveIntensity: .22 });
+  return DECAL[key] = new T.MeshLambertMaterial({ map: t, transparent: true, alphaTest: .04 });
 }
 const WRAP = {};
 function wrapT(kind, col, all, box) {
