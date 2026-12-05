@@ -747,15 +747,13 @@ const HAIRF = { hidelong: { f: .32, s: 1.45, b: 1.75, curl: .25, puff: .18, cove
   longspike: { f: .4, s: 1.0, b: 1.4, puff: .45, jit: .6 }, streak: { f: .42, s: .8, b: 1.0, puff: .3, jit: .5, cover: .8 }, shaggy: { f: .5, s: .55, b: .6, puff: .28, jit: .5, eye: 1, grav: 1.6 }, fluffspike: { f: .62, s: .66, b: .62, puff: .62, jit: .55, grav: 1.25, eye: 1, flick: .8 },
   wolfcat: { f: .42, s: .85, b: 1.1, puff: .45, jit: .55, eye: 1 }, sidepart: { f: .3, s: .4, b: .42, puff: .3, cover: .7 }, twinlong: { f: .32, s: .45, b: .5 } };
 // เท็กซ์เจอร์ปอยผม: เส้นผมเส้นเล็กหลายสิบเส้น โคนเข้ม ปลายแยกเป็นปลายแหลมหลายแฉก (เหมือนผมในเกม Roblox ที่ทำจาก hair card)
-const HVM = {}; function hairTex() { if (HVM.t) return HVM.t; const W = 64, H = 256, c = document.createElement('canvas'); c.width = W; c.height = H; const g = c.getContext('2d'), img = g.createImageData(W, H), rr = mulberry(4242);
-  // เส้นผมเส้นเล็กจาง ๆ ในปอย (ไม่เป็นริ้วหยาบ)
-  const val = new Float32Array(W).fill(.94); for (let i = 0; i < 12; i++) { const x0 = rr() * W, a = (rr() - .5) * .1, wd = 1.2 + rr() * 2.2; for (let x = 0; x < W; x++) { const d = Math.abs(x - x0); val[x] += a * Math.exp(-d * d / (wd * wd)); } }
-  for (let y = 0; y < H; y++) { const t = y / (H - 1); for (let xx = 0; xx < W; xx++) { const u = xx / (W - 1), e = Math.abs(2 * u - 1);
-      // ทรงปอย: กว้างเต็มช่วงต้น แล้วเรียวเป็นปลายแหลม ช่วงท้ายแยกเป็น 2 แฉกเล็กน้อย
-      const taper = t < .42 ? 1 : Math.pow(Math.max(0, 1 - (t - .42) / .58), 1.05); let al = e <= taper ? 1 : 0;
-      if (t > .7 && al) { const split = Math.abs(u - .56) < (t - .7) * .25; if (split) al = 0; }
-      const v = Math.max(0, Math.min(1, val[xx] * (1 - .12 * e * e))) * 255, o = (y * W + xx) * 4; img.data[o] = img.data[o + 1] = img.data[o + 2] = v; img.data[o + 3] = al * 255; } }
-  g.putImageData(img, 0, 0); const t = new T.CanvasTexture(c); t.magFilter = T.NearestFilter; t.minFilter = T.NearestFilter; t.generateMipmaps = false; return HVM.t = t; } // ขอบผมคม (ไม่มีขอบโปร่งแสงที่ทำให้เห็นพื้นหลังเป็นเส้นขาว)
+const HVM = {}; function hairTex() { if (HVM.t) return HVM.t; const W = 128, H = 512, c = document.createElement('canvas'); c.width = W; c.height = H; const g = c.getContext('2d'), rr = mulberry(4242);
+  // วาดเส้นผมทีละเส้น (เส้นโค้งพลิ้ว ปลายเรียวแหลม ยาวไม่เท่ากัน) ซ้อนกันในหนึ่งปอย ให้ได้ผมละเอียดแบบงานปั้น
+  const N = 5, ST = []; for (let i = 0; i < N; i++) { const u = (i + .5) / N, mid = 1 - Math.abs(u - .5) * 2; ST.push({ x0: u * W + (rr() - .5) * 4, w0: 46 + rr() * 10, te: .7 + mid * .28 + rr() * .02, amp: 1 + rr() * 2.5, k: .8 + rr() * 1.4, ph: rr() * 6, dr: (u - .5) * (rr() * 14), sh: .8 + rr() * .2, z: rr() }); }
+  ST.sort((a, b) => a.z - b.z).forEach(S => { const L = [], Rr = [], n = 30; for (let k = 0; k <= n; k++) { const t = k / n * S.te, x = S.x0 + Math.sin(t * Math.PI * S.k + S.ph) * S.amp * t + S.dr * t * t, hw = S.w0 / 2 * Math.pow(Math.max(0, 1 - t / S.te), .9) + .3, y = t * H; L.push([x - hw, y]); Rr.push([x + hw, y]); }
+    g.beginPath(); L.forEach(([x, y], k) => k ? g.lineTo(x, y) : g.moveTo(x, y)); Rr.reverse().forEach(([x, y]) => g.lineTo(x, y)); g.closePath();
+    const v = Math.round(255 * S.sh), dk = Math.round(v * .78), gr = g.createLinearGradient(S.x0 - S.w0 / 2, 0, S.x0 + S.w0 / 2, 0); gr.addColorStop(0, `rgb(${dk},${dk},${dk})`); gr.addColorStop(.45, `rgb(${v},${v},${v})`); gr.addColorStop(1, `rgb(${dk},${dk},${dk})`); g.fillStyle = gr; g.fill(); });
+  const t = new T.CanvasTexture(c); t.minFilter = T.LinearFilter; t.generateMipmaps = false; return HVM.t = t; }
 // แสงเงาของผมคำนวณเองต่อจุด (นุ่มแบบอนิเมะ ไม่เป็นด่าง) จึงใช้วัสดุแบบไม่รับแสงฉาก
 const HAIRVM = () => HVM.m || (HVM.m = new T.MeshBasicMaterial({ color: '#FFFFFF', vertexColors: true, map: hairTex(), alphaTest: .5, side: T.DoubleSide }));
 const mixHex = (a, b, t) => { const A = parseInt(a.slice(1), 16), B = parseInt(b.slice(1), 16); return '#' + [16, 8, 0].map(sh => Math.round((A >> sh & 255) + ((B >> sh & 255) - (A >> sh & 255)) * t).toString(16).padStart(2, '0')).join(''); };
@@ -891,7 +889,7 @@ const patS = (kind, col) => { const k = kind + col; return PATS2[k] || (PATS2[k]
 
 function makeSmooth(o, target = scene) {
   const A = new T.Group(); let body = new T.Group(); A.add(body);
-  const HK = 1.45, headG = new T.Group(); headG.scale.set(HK, HK, HK); headG.position.y = 3.3 - 3.45 * HK; body.add(headG); let cur = headG;
+  const HK = 1.45, headG = new T.Group(); headG.scale.set(HK, HK, HK); headG.position.y = 3.4 - 3.45 * HK; body.add(headG); let cur = headG;
   const O = OUTFITS[o.outfit] || OUTFITS.uniform, girl = o.g === 'g'; let noLock = false;
   const add = (geo, mat, x = 0, y = 0, z = 0, parent = cur) => { const m = new T.Mesh(geo, mat); m.position.set(x, y, z); m.castShadow = true; parent.add(m); return m; };
   const ball = (r, mat, x, y, z, sx = 1, sy = 1, sz = 1, parent = cur) => { const m = add(new T.SphereGeometry(r, 18, 14), mat, x, y, z, parent); m.scale.set(sx, sy, sz); return m; };
@@ -1113,7 +1111,7 @@ function makeSmooth(o, target = scene) {
   lathe(tp, torsoM, 0, 0, 0, body, 28).scale.z = ZS;
   const torsoR = y => { for (let i = 0; i < tp.length - 1; i++) { const [r0, y0] = tp[i], [r1, y1] = tp[i + 1]; if (y <= y0 && y >= y1) return r0 + (r1 - r0) * (y0 - y) / ((y0 - y1) || 1); } return TR; }, onTorso = (x, y, lift = .02) => { const r = torsoR(y); return Math.sqrt(Math.max(0, 1 - (x / r) ** 2)) * r * ZS + lift; };
   // คอ
-  add(new T.CylinderGeometry(.14, .17, .34, 16), skin, 0, 2.5, 0, bodyRoot);
+  add(new T.CylinderGeometry(.19, .22, .46, 16), skin, 0, 2.58, 0, bodyRoot);
   if (O.front === 'hoodie' || O.front === 'redjk') { const hd = add(new T.TorusGeometry(.3, .11, 10, 24), shirtM, 0, 2.0, -.14); hd.rotation.x = Math.PI / 2 - .25; hd.scale.set(1.15, .85, 1); }
   const pantsLike = O.lower === 'pants' || O.lower === 'wide' || O.lower === 'shorts' || (O.lower === 'auto' && !girl);
   if (pantsLike) lathe([[0, .9], [TR * .62, .91], [TR * .91, .97], [TR * .945, 1.08], [TR * .94, 1.18], [0, 1.19]], lowM, 0, 0, 0, body, 28).scale.z = ZS + .01;
@@ -1171,7 +1169,7 @@ function makeSmooth(o, target = scene) {
   if (back === 'tailcow' || back === 'taildev') { const tm = Mt(back === 'tailcow' ? '#FFFFFF' : '#F4F0F2'), tg = new T.Group(); tg.position.set(0, 1.0, -.32); body.add(tg); for (let k = 0; k < 7; k++) ball(.045, tm, Math.sin(k * .7) * .12, -k * .09, -k * .05, 1, 1, 1, tg); if (back === 'tailcow') ball(.09, Mt('#1E1A22'), Math.sin(4.9) * .12, -.66, -.38, 1, 1.4, 1, tg); else { const tip = add(new T.ConeGeometry(.09, .18, 4), Mt('#2A2230'), Math.sin(4.9) * .12, -.68, -.38, tg); tip.rotation.x = Math.PI; } }
   if (back === 'katana') { const kg = new T.Group(); kg.position.set(0, 1.5, -.42); kg.rotation.z = .75; body.add(kg); add(new T.BoxGeometry(.07, 1.7, .05), Mt('#E6E8EE'), 0, .25, 0, kg); add(new T.BoxGeometry(.11, 1.25, .08), Mt(VC.back || '#1D1F26'), 0, .05, -.02, kg); add(new T.CylinderGeometry(.13, .13, .04, 12), Mt('#F2B705'), 0, -.6, 0, kg); add(new T.CylinderGeometry(.05, .05, .45, 8), Mt('#7A2335'), 0, -.85, 0, kg); }
   if (back === 'shark') { const sk2 = new T.Group(); sk2.position.set(.6, 1.3, .2); sk2.rotation.z = -.35; body.add(sk2); ball(1, Mt('#4A7FC1'), 0, 0, 0, .22, .6, .22, sk2); ball(1, Mt('#F7D9D2'), 0, -.05, .1, .17, .46, .14, sk2); const fin = new T.Mesh(new T.ConeGeometry(.1, .25, 8), Mt('#4A7FC1')); fin.position.set(0, 0, -.25); fin.rotation.x = -Math.PI / 2; sk2.add(fin); ball(1, Mt('#4A7FC1'), 0, -.6, 0, .28, .1, .08, sk2); ball(.025, Mt('#1E1626'), .09, .38, .19, 1, 1, 1, sk2); }
-  if (o.name && !o.me) { const l = label([o.name], { tag: 1, w: 1.9 }); l.position.y = hat === 'crown' || hat === 'catband' || hat === 'catbeanie' || hs === 'buns' || hat === 'bubble' || hat === 'halo' ? 5.05 : 4.7; A.add(l); }
+  if (o.name && !o.me) { const l = label([o.name], { tag: 1, w: 1.9 }); l.position.y = hat === 'crown' || hat === 'catband' || hat === 'catbeanie' || hs === 'buns' || hat === 'bubble' || hat === 'halo' ? 5.15 : 4.8; A.add(l); }
   A.userData = { arms, legs, body: bodyRoot, wings, ph: Math.random() * 6, vy: 0, y: 0, smooth: 1, head: headG, face: faceU, ears: earsA.length ? earsA : null, earT: 1 + Math.random() * 3, blink: 1 + Math.random() * 3 }; target.add(A); return A;
 }
 const shopOn = () => $('shop').classList.contains('on');
