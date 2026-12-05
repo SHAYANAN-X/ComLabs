@@ -249,6 +249,12 @@ body.ingame #hint,body.ingame #tr,body.ingame #enter{display:none!important}
 @media (max-width:760px){.ghero{grid-template-columns:1fr}.ghTx{padding:16px 18px 18px}.ghTx p{font-size:14.5px}}
 @media (max-height:430px){.ghero{grid-template-columns:minmax(0,1fr) minmax(0,1.1fr);margin-top:10px;border-radius:20px}.ghImg{aspect-ratio:auto;height:150px}.ghTx{padding:10px 16px;gap:4px}.ghTx h2{font-size:24px}.ghTx p{display:none}.ghGo{min-height:46px;font-size:17px;margin-top:4px}.ghead h1{font-size:22px!important}}
 #frPanel .frRow[data-fr]{cursor:pointer}#frPanel .frRow.on img{box-shadow:0 0 0 3px #2FCB7A}
+.pickRow{display:flex;gap:14px;align-items:center;flex-wrap:wrap;margin:0 0 14px;padding:12px;border-radius:18px;background:#fff;box-shadow:0 2px 0 rgba(0,0,0,.05)}
+.pickBig{display:flex;align-items:center;gap:12px;cursor:pointer;position:relative;min-height:56px;padding-right:8px}.pickBig input{position:absolute;opacity:0;width:56px;height:56px;left:0;top:0;cursor:pointer}
+.pickBig span{width:56px;height:56px;border-radius:16px;flex:none;box-shadow:inset 0 0 0 3px rgba(0,0,0,.12);background-image:conic-gradient(from 0deg,transparent 0 0)}.pickBig b{font:600 16px Kanit,sans-serif;color:#1A1C2E;display:block}.pickBig small{color:#6B6F85;font-size:12.5px}
+.pickBig span::after{content:"";display:block;width:22px;height:22px;margin:17px;border-radius:50%;background:conic-gradient(#ff4d4d,#ffd23d,#2fcb7a,#3d7bff,#b55cff,#ff4d4d);box-shadow:0 0 0 2px #fff}
+.pickSw{display:flex;gap:8px;flex-wrap:wrap}.pickSw .sw{width:40px;height:40px;border-radius:50%;border:0;cursor:pointer;box-shadow:inset 0 0 0 2px rgba(0,0,0,.14)}.pickSw .sw.on{box-shadow:0 0 0 3px #fff,0 0 0 5px #3D7BFF}.pickSw .clr{width:auto;border-radius:20px;padding:0 12px;background:#EEF0F6;font:600 13px Kanit,sans-serif;color:#1A1C2E}
+.pickBig:focus-within span{outline:3px solid #FFD23D;outline-offset:2px}
 </style>
 </head>
 <body>
@@ -490,12 +496,13 @@ const HAIRS = { short: ['ทรงนักเรียน', 0], spike: ['ผม
 const HATS = { none: ['ไม่ใส่', 0], catsoft: ['หูแมวสีเดียวกับผม', 120], checkbow: ['โบว์ลายตาราง + กิ๊บโบว์', 160], bunnybow: ['หูกระต่ายชมพู + โบว์เหลือง', 220], pinkband: ['ที่คาดผมดอกไม้ชมพู', 120], deer: ['เขากวาง + หูกวาง', 220], xmasbow: ['โบว์แดงคริสต์มาส + กิ๊บขนม', 200], pombean: ['บีนนี่พาสเทลปอมปอม', 140], bearbean: ['บีนนี่หูหมีผูกโบว์', 180], cathoodw: ['ฮู้ดแมวขาวตัวโต', 240], flowerhat: ['หมวกดอกไม้นางฟ้า', 280], frillcap: ['ที่คาดผมลูกไม้ระบาย', 160], bunny: ['หูกระต่ายตั้ง', 120], cow: ['หูวัวลายจุด + เขาเล็ก', 180], minihorn: ['เขาเล็กสีขาว + โบว์', 150], headcat: ['แมวขาวนอนบนหัว', 300], cathoodpk: ['ฮู้ดหูแมวชมพู', 240], elf: ['หูเอลฟ์', 120], beanram: ['บีนนี่เขาแกะผีเสื้อ', 320], catdark: ['หูแมวดำ', 80], bunhood: ['ฮู้ดหูกระต่ายครีม', 260], hoodup: ['ฮู้ดคลุมหัวขาว', 180], bear: ['คาดผมหูหมี', 90], bearw: ['คาดผมหูหมีขาว', 90], halo: ['วงแหวนนางฟ้าทอง', 420], horns: ['เขาปีศาจดำ', 380], bow: ['โบว์ชมพู', 40], flower: ['กิ๊บดอกไม้', 35], catband: ['คาดผมหูแมวขาว', 70], catbeanie: ['บีนนี่หูแมว', 90], shadestop: ['แว่นดำเกยหัว', 50], cap: ['แก๊ปสีฟ้า', 40], beanie: ['บีนนี่', 40], cat: ['หูแมว', 60], phones: ['หูฟังเกมเมอร์', 90], crown: ['มงกุฎทอง', 180], bubble: ['หมวกอวกาศ', 120] };
 const EXPR = { basic: ['หน้ายิ้ม', 0], cute: ['ตาโตอนิเมะ', 60], sleepy: ['ยิ้มตาปิด', 50], cool: ['ตาคมเท่', 60], wink: ['ขยิบตา', 50], sparkle: ['ตาวิบวับ', 80], bored: ['หน้าง่วงเฉย ๆ', 50], happy: ['ยิ้มตาหยี', 50], frown: ['หน้ามุ่ยตาชมพู', 60], glam: ['หน้าแต่งตาฉ่ำ', 90], pinkglam: ['หน้าแต่งโทนชมพู', 90], teary: ['ตาโตตาแป๋ว', 80], soft: ['หน้าละมุน', 70], winkglam: ['ขยิบตาแต่งหน้า', 90], blueglam: ['ตาฟ้าแต่งหน้า', 100], laugh: ['หัวเราะร่า', 70], catfang: ['ตาฟ้าใส ปากเขี้ยวแมว', 100], goldeye: ['ตาทองเงาวาว', 100], gloomy: ['ตาโศกโทนมืด', 90], xd: ['ขำจนตาหยี ><', 80] };
 const SKIN2 = '#FDE8DC';
+function HEXOK(v) { return typeof v === 'string' && /^#[0-9a-fA-F]{6}$/.test(v); }
 const SKINS = [['#FDE8DC', 'ผิวขาวนวล'], ['#F2C9A0', 'ผิวขาวเหลือง'], ['#FFE2CF', 'ผิวขาวอมชมพู'], ['#F7D5BC', 'ผิวพอร์ซเลน'], ['#E6B48C', 'ผิวสองสี'], ['#C8915F', 'ผิวแทน'], ['#8E5B3C', 'ผิวเข้ม'], ['#FBE7DD', 'ขาวอมชมพู']];
 const NECKS = { none: ['ไม่ใส่', 0], cross: ['สร้อยไม้กางเขนเงิน', 160], bigbow: ['โบว์ขาวใหญ่ที่คอ', 140], pearls: ['สร้อยมุก', 150], scarf: ['ผ้าพันคอลายสก๊อต', 60], chain: ['สร้อยเงิน', 40], tie: ['เนกไทแดง', 40], phonesN: ['หูฟังคล้องคอ', 50] };
 const SHOES = { auto: ['ตามชุด', 0], knitboot: ['ปลอกขาไหมพรม + บูทน้ำตาล', 140], stripesock: ['ถุงเท้าลายทางเหลือง', 90], frillsock: ['ถุงเท้าระบาย + รองเท้าหนัง', 90], pastelboot: ['บูทพาสเทลผูกโบว์', 120], bowshoe: ['รองเท้าโบว์', 40], warmers: ['ปลอกขาลูกไม้', 60], fluffy: ['บูทขนฟู', 90], chunky: ['ผ้าใบพื้นหนา', 70], bearslip: ['สลิปเปอร์หมี', 60] };
 const FACES = { none: ['ไม่ใส่', 0], glasses: ['แว่นตา', 30], shades: ['แว่นกันแดด', 50], mask: ['ผ้าปิดหน้านินจา', 60] };
 const BACKS = { none: ['ไม่ใส่', 0], seraph: ['ปีกเทวดา 6 ปีก + ดวงตาลอย', 900], fairy: ['ปีกนางฟ้าเส้นบาง', 380], aura: ['ออร่าสายฟ้าม่วง', 650], katana: ['ดาบซามูไร', 480], bag: ['กระเป๋านักเรียน', 30], cape: ['ผ้าคลุมฮีโร่', 120], jet: ['เจ็ตแพ็ก', 160], wings: ['ปีกนางฟ้า', 220], catpal: ['แมวเกาะไหล่', 140], shark: ['ตุ๊กตาฉลาม', 150] };
-const HAIRC = [['#1E1410', 'ดำ'], ['#5A3A22', 'น้ำตาล'], ['#D8432B', 'แดง'], ['#F2B705', 'ทอง'], ['#FF7FB0', 'ชมพู'], ['#3D7BFF', 'ฟ้า'], ['#B55CFF', 'ม่วง'], ['#F4F4F4', 'ขาว']];
+const HAIRC = [['#1E1410', 'ดำ'], ['#5A3A22', 'น้ำตาล'], ['#F7F7FB', 'ขาว'], ['#F2B705', 'ทอง'], ['#D8432B', 'แดง'], ['#FF7FB0', 'ชมพู'], ['#3D7BFF', 'ฟ้า'], ['#B55CFF', 'ม่วง'], ['#E9E2F7', 'ขาวอมม่วง'], ['#F7E3EC', 'ขาวอมชมพู'], ['#F3EBD6', 'บลอนด์ครีม'], ['#C9D9F2', 'ฟ้าพาสเทล'], ['#BFE6D6', 'มินต์'], ['#8A93A6', 'เทาควัน'], ['#2B2F4A', 'น้ำเงินเข้ม'], ['#7A3A4A', 'แดงไวน์']];
 // ของตกแต่งรุ่นสีใหม่ (ใช้ทรงเดิม เปลี่ยนสี)
 const VARI = {
   aura_blue: ['back', 'aura', '#3DC9F5'], aura_red: ['back', 'aura', '#FF3D5A'], wings_blk: ['back', 'wings', '#26232E'], wings_gold: ['back', 'wings', '#FFD86B'], cape_wht: ['back', 'cape', '#F4F4F6'], horns_wht: ['hat', 'horns', '#F4F4F6'], halo_dark: ['hat', 'halo', '#8A5CFF'], katana_wht: ['back', 'katana', '#F4F4F6'],
@@ -623,7 +630,7 @@ function meMarker(A) { const arr = new T.Group(), gm = new T.MeshLambertMaterial
   arr.scale.setScalar(1.45); arr.position.y = 4.95; arr.userData.base = 4.95; A.add(arr); A.userData.marker = arr;
   const t = label([ME.name + ' · ' + ME.room], { w: 3.2, bg: 'rgba(22,160,78,.94)', ink: '#FFFFFF' }); t.material.depthTest = false; t.renderOrder = 10; t.position.set(0, -.35, .4); A.add(t); A.userData.meTag = t; }
 var VC = {};
-function makeAvatar(o, target = scene) { const o2 = { ...o }; VC = {}; ['hat', 'neck', 'back'].forEach(c => { const v = VARI[o2[c]]; if (v) { o2[c] = v[1]; VC[c] = v[2]; } }); o = o2; const A = o.body === 'smooth' ? makeSmooth(o, target) : makeBlocky(o, target); VC = {}; if (o.me) meMarker(A); return A; }
+function makeAvatar(o, target = scene) { const o2 = { ...o }; ['hairC', 'skin', 'eyeC'].forEach(k => { if (o2[k] !== undefined && !HEXOK(o2[k])) delete o2[k]; }); VC = {}; ['hat', 'neck', 'back'].forEach(c => { const v = VARI[o2[c]]; if (v) { o2[c] = v[1]; VC[c] = v[2]; } }); o = o2; const A = o.body === 'smooth' ? makeSmooth(o, target) : makeBlocky(o, target); VC = {}; if (o.me) meMarker(A); return A; }
 function makeBlocky(o, target = scene) {
   const A = new T.Group(), body = new T.Group(); A.add(body);
   const mk = (w, h, d, mat, x, y, z, parent = body) => { const m = new T.Mesh(new T.BoxGeometry(w, h, d), mat); m.position.set(x, y, z); m.castShadow = true; parent.add(m); return m; };
@@ -764,7 +771,7 @@ const DECAL = {};
 // ---------- หน้าแบบใหม่: ตาโตเงาวาว วางต่ำกลางหน้า คิ้วบาง ปากเล็ก ----------
 const EYEBOX = { catfang: 1,  goldeye: 1, gloomy: 1, laugh: 0, xd: 0, cute: 1, sparkle: 1, wink: 1, frown: 1, cool: 1, bored: 1, round: 1, basic: 1, glam: 1, pinkglam: 1, teary: 1, soft: 1, blueglam: 1, winkglam: 1 };
 const IRIS = { catfang: '#4EC3F0',  cute: '#4A3048', round: '#2E2434',  goldeye: '#E0B820', glam: '#6B4630', pinkglam: '#7A4A3A', teary: '#3B2C2A', soft: '#6B4A38', winkglam: '#5A3A2E', blueglam: '#4FA8E8', cute: '#7A4FB0', sparkle: '#FF5FA2', wink: '#3F7FC9', frown: '#D93A6E', round: '#4B3A62', cool: '#3F86D0', bored: '#6F7590' };
-function drawFace2(g, k, girl, blink) {
+function drawFace2(g, k, girl, blink, eyeC) {
   // สัดส่วนจากรูปตัวอย่าง: ตาห่างกัน 0.62 เท่าความกว้างหน้า ตากว้าง 0.32 สูง 0.18 ตาอยู่กึ่งกลางหัว คางต่ำกว่าตา 0.48
   const EX = [34, 94], EY = 66, ink = '#1A1222';
   const rr = (x, y, w, h, r) => { g.beginPath(); g.moveTo(x + r, y); g.arcTo(x + w, y, x + w, y + h, r); g.arcTo(x + w, y + h, x, y + h, r); g.arcTo(x, y + h, x, y, r); g.arcTo(x, y, x + w, y, r); g.closePath(); };
@@ -808,16 +815,16 @@ function drawFace2(g, k, girl, blink) {
   const lips = shift((...a) => lips0(...a), 12), nose = shift(() => nose0(), 11);
   const thinBrow = w2 => { g.save(); g.translate(0, 0); thinBrow0(w2); g.restore(); };
   const thinBrow0 = (worry) => { g.strokeStyle = 'rgba(70,46,40,.8)'; g.lineWidth = 2.2; g.lineCap = 'round'; EX.forEach((x, i) => { const s = i ? 1 : -1; g.beginPath(); if (worry) { g.moveTo(x - s * 10, EY - 25); g.quadraticCurveTo(x, EY - 31, x + s * 11, EY - 24); } else { g.moveTo(x - s * 11, EY - 22); g.quadraticCurveTo(x + s * 3, EY - 31, x + s * 13, EY - 23); } g.stroke(); }); };
-  if (k === 'gloomy') { eyes((x, s) => blink ? shut(x, s, 0) : gemEye(x, s, '#A7A2CC', .6)); blush(.45); { const ns = g.createLinearGradient(58, 0, 70, 0); ns.addColorStop(0, 'rgba(190,150,165,0)'); ns.addColorStop(.5, 'rgba(190,150,165,.16)'); ns.addColorStop(1, 'rgba(190,150,165,0)'); g.fillStyle = ns; g.beginPath(); g.ellipse(64, 84, 5, 9, 0, 0, 7); g.fill(); } g.fillStyle = 'rgba(255,160,175,.3)'; g.beginPath(); g.ellipse(64, 91, 3, 2, 0, 0, 7); g.fill(); return; }
+  if (k === 'gloomy') { eyes((x, s) => blink ? shut(x, s, 0) : gemEye(x, s, eyeC || '#A7A2CC', .6)); blush(.45); { const ns = g.createLinearGradient(58, 0, 70, 0); ns.addColorStop(0, 'rgba(190,150,165,0)'); ns.addColorStop(.5, 'rgba(190,150,165,.16)'); ns.addColorStop(1, 'rgba(190,150,165,0)'); g.fillStyle = ns; g.beginPath(); g.ellipse(64, 84, 5, 9, 0, 0, 7); g.fill(); } g.fillStyle = 'rgba(255,160,175,.3)'; g.beginPath(); g.ellipse(64, 91, 3, 2, 0, 0, 7); g.fill(); return; }
   if (k === 'laugh' || k === 'xd') { eyes((x, s) => { g.strokeStyle = ink; g.lineWidth = 4.6; g.lineCap = 'round'; g.lineJoin = 'round'; g.beginPath(); if (k === 'xd') { g.moveTo(x - s * 10, EY - 8); g.lineTo(x + s * 6, EY + 1); g.lineTo(x - s * 10, EY + 10); } else { g.moveTo(x - 12, EY + 5); g.quadraticCurveTo(x, EY - 10, x + 12, EY + 5); } g.stroke(); });
     blush(.45); g.save(); g.translate(0, 9); g.fillStyle = '#5A1E2C'; g.beginPath(); g.moveTo(50, 86); g.quadraticCurveTo(64, 89, 78, 86); g.quadraticCurveTo(76, 106, 64, 107); g.quadraticCurveTo(52, 106, 50, 86); g.fill(); g.fillStyle = '#FFFFFF'; g.fillRect(53, 87, 22, 4); g.fillStyle = '#F07A8C'; g.beginPath(); g.ellipse(64, 102, 8, 4, 0, 0, 7); g.fill(); g.restore(); return; }
   const GLAM = { glam: [.5, null, '#B8566A', 1], pinkglam: [.35, 'rgba(255,120,160,.55)', '#E0607E', 1], soft: [.2, null, '#D07C86', 0], blueglam: [.25, 'rgba(255,140,170,.35)', '#B95A6E', 1], winkglam: [.35, null, '#B23A4E', 1] };
-  if (GLAM[k] || k === 'teary') { const G = GLAM[k], col2 = IRIS[k];
+  if (GLAM[k] || k === 'teary') { const G = GLAM[k], col2 = eyeC || IRIS[k];
     if (k === 'teary') { eyes((x, s) => { if (blink) return shut(x, s, 0); gemEye(x, s, col2 || '#3B2C2A', 0); g.fillStyle = 'rgba(160,215,255,.85)'; g.beginPath(); g.ellipse(x - s * 9, EY + 9, 1.6, 2.4, 0, 0, 7); g.fill(); });
       thinBrow(1); blush(.3); nose(); g.strokeStyle = '#6E2A38'; g.lineWidth = 2.2; g.beginPath(); g.moveTo(60, 106); g.quadraticCurveTo(64, 102, 68, 106); g.stroke(); return; }
     eyes((x, s, i) => { if (blink || (k === 'winkglam' && i === 0)) { shut(x, s, k === 'winkglam' && !blink); return; } almond(x, s, col2, G[0], G[1]); });
     thinBrow(0); blush(k === 'pinkglam' ? .5 : .3); nose(); lips(G[2], G[3]); return; }
-  const col = IRIS[k] || IRIS.round;
+  const col = eyeC || IRIS[k] || IRIS.round;
   if (blink && EYEBOX[k]) { eyes((x, s, i) => (k === 'wink' && i) ? shut(x, s, 1) : shut(x, s, 0)); }
   else if (k === 'cute' || k === 'round' || k === 'frown' || k === 'goldeye' || k === 'catfang') eyes((x, s) => glossy(x, s, col));
   else if (k === 'sparkle') eyes((x, s) => { glossy(x, s, col); g.fillStyle = '#FFF6A8'; g.beginPath(); for (let j = 0; j < 8; j++) { const a = j * Math.PI / 4, r = j % 2 ? 1.8 : 5; g.lineTo(x + s * 3 + Math.cos(a) * r, EY + 4 + Math.sin(a) * r); } g.fill(); });
@@ -830,11 +837,11 @@ function drawFace2(g, k, girl, blink) {
   if (k === 'catfang') { g.save(); g.translate(0, 13); g.fillStyle = '#7A2E3A'; g.beginPath(); g.moveTo(60, 89); g.quadraticCurveTo(64, 97, 68, 89); g.closePath(); g.fill(); g.fillStyle = '#FFFFFF'; g.beginPath(); g.moveTo(61, 89); g.lineTo(62.5, 92); g.lineTo(64, 89); g.fill(); g.restore(); return; }
   const mt = { cute: 'o', round: 'smile', sparkle: 'open', wink: 'cat', frown: 'pout', cool: 'flat', bored: 'flat', sleepy: 'o', happy: 'cat' }[k] || 'smile'; if (girl && (mt === 'o' || mt === 'smile' || mt === 'pout')) lips('#D77686'); else mouth(mt);
 }
-function faceDecal(kind, girl) {
-  const key = kind + (girl ? 'g' : ''); if (DECAL[key]) return DECAL[key];
+function faceDecal(kind, girl, eyeC) {
+  const key = kind + (girl ? 'g' : '') + (eyeC || ''); if (DECAL[key]) return DECAL[key];
   const blink = kind.endsWith('~b'), base = blink ? kind.slice(0, -2) : kind, k2 = base === 'basic' ? 'round' : base;
   const c = document.createElement('canvas'); c.width = c.height = 512; const g = c.getContext('2d'); g.scale(4, 4);
-  drawFace2(g, k2, girl, blink);
+  drawFace2(g, k2, girl, blink, eyeC);
   const t = new T.CanvasTexture(c); t.anisotropy = 4;
   return DECAL[key] = new T.MeshLambertMaterial({ map: t, transparent: true, alphaTest: .04, emissive: '#FFFFFF', emissiveMap: t, emissiveIntensity: .22 });
 }
@@ -897,14 +904,14 @@ function makeSmooth(o, target = scene) {
   // ทรงกล่องมุมมนแบบตัวละคร Roblox (lathe 4 ด้าน หันหน้าตรง)
   const blathe = (pts, mat, k = 1.38, parent = cur) => add(new T.LatheGeometry(pts.map(([r, h]) => V2(r * k, h)), 4, Math.PI * 1.25, Math.PI * 2), mat, 0, 0, 0, parent);
   const bring = (r, y, h, mat, parent = cur) => { const m = add(new T.CylinderGeometry(r, r, h, 4, 1, true), mat, 0, y, 0, parent); m.rotation.y = Math.PI / 4; return m; };
-  const skin = MtSkin(o.skin || SKIN2), hairM = Mt(o.hairC || '#1E1410', true), shirtM = Mt(O.shirt), hcol = o.hairC || '#1E1410', hdark = (parseInt(hcol.slice(1, 3), 16) + parseInt(hcol.slice(3, 5), 16) + parseInt(hcol.slice(5, 7), 16)) / 765 < .55;
+  const skin = MtSkin(o.skin || SKIN2), hairM = Mt(o.hairC || '#1E1410', true), shirtM = Mt(O.shirt), hcol = o.hairC || '#1E1410', hlum = (parseInt(hcol.slice(1, 3), 16) * .3 + parseInt(hcol.slice(3, 5), 16) * .59 + parseInt(hcol.slice(5, 7), 16) * .11) / 255, hdark = (parseInt(hcol.slice(1, 3), 16) + parseInt(hcol.slice(3, 5), 16) + parseInt(hcol.slice(5, 7), 16)) / 765 < .55;
   const hs0 = o.hair || 'short', altC = hs0 === 'split' ? (hdark ? '#F2F2F5' : '#C8323C') : hs0 === 'streak' ? (hdark ? '#F2F2F5' : '#2A2230') : mixHex(hcol, hs0 === 'layered' && hdark ? '#F6DDB0' : hdark ? '#E8D8F0' : '#D8D2E0', hdark ? .62 : .35), altM = hs0 === 'split' ? Mt(hdark ? '#F2F2F5' : '#C8323C', true) : hs0 === 'streak' ? Mt(hdark ? '#F2F2F5' : '#2A2230', true) : hs0 === 'ombre' || hs0 === 'layered' ? Mt(mixHex(hcol, hs0 === 'layered' && hdark ? '#F6DDB0' : hdark ? '#E8D8F0' : '#D8D2E0', hdark ? .62 : .35), true) : null;
   const lowM = O.lowTex ? patS(O.lowTex, O.lowC) : Mt(O.lowC, true);
   const HC = 3.45, R = .6, big = O.big ? 1.1 : 1;
   // ----- head -----
   add(mochi(boxify(new T.SphereGeometry(R, 32, 24))), skin, 0, HC, 0);
-  const fk = o.face || 'basic', faceM = add(mochi(boxify(new T.SphereGeometry(R * 1.006, 40, 40, Math.PI / 2 - 1.15, 2.3, .55, 2.3))), faceDecal(fk, girl), 0, HC, 0);
-  const faceU = { m: faceM, a: faceDecal(fk, girl), b: EYEBOX[fk === 'basic' ? 'round' : fk] ? faceDecal(fk + '~b', girl) : null };
+  const eyeC0 = HEXOK(o.eyeC) ? o.eyeC : undefined, fk = o.face || 'basic', faceM = add(mochi(boxify(new T.SphereGeometry(R * 1.006, 40, 40, Math.PI / 2 - 1.15, 2.3, .55, 2.3))), faceDecal(fk, girl, eyeC0), 0, HC, 0);
+  const faceU = { m: faceM, a: faceDecal(fk, girl, eyeC0), b: EYEBOX[fk === 'basic' ? 'round' : fk] ? faceDecal(fk + '~b', girl, eyeC0) : null };
   // hair helpers
   const cap = (L = 1.78, tilt = -.5, s = 1.07, mat = hairM, yo = 0) => { const m = add(boxify(new T.SphereGeometry(R * s, 28, 16, 0, Math.PI * 2, 0, L), tilt), mat, 0, HC + yo, 0); m.rotation.x = tilt; return m; };
   const shell = (top, bot, open, rT, rB, zo = -.02, mat = hairM) => add(new T.CylinderGeometry(rT, rB, top - bot, 24, 1, true, open, Math.PI * 2 - open * 2), mat, 0, (top + bot) / 2, zo);
@@ -929,9 +936,9 @@ function makeSmooth(o, target = scene) {
   const hs = o.hair || 'short', topHat = ['catbeanie', 'beanie', 'cap', 'bubble', 'bunhood', 'hoodup', 'beanram', 'cathoodpk', 'pombean', 'bearbean', 'cathoodw', 'flowerhat'].includes(o.hat);
   if (hs === 'mohawk') { [[.5, 0], [.2, 0], [.15, Math.PI], [.5, Math.PI], [.85, Math.PI]].forEach(([th, ph]) => lock(th, ph, .5, .13, 1)); }
   else if (hs === 'afro') { cap(1.45, -.35, 1.08); [[.25, 0], [.55, .9], [.55, -.9], [.55, 2], [.55, -2], [.6, Math.PI], [1.0, 1.5], [1.0, -1.5], [1.0, 2.4], [1.0, -2.4], [1.3, Math.PI], [.2, Math.PI]].forEach(([th, ph]) => ball(.34, hairM, Math.sin(th) * Math.sin(ph) * R * 1.05, HC + Math.cos(th) * R * 1.05, Math.sin(th) * Math.cos(ph) * R * 1.05 - .05)); }
-  else cap(1.78, -.62, 1.075, HAIRF[hs] ? Mt(mixHex(hcol, '#000000', hdark ? .14 : .08), true) : hairM);
+  else cap(1.78, -.62, 1.075, HAIRF[hs] ? Mt(hlum > .78 ? mixHex(hcol, '#BFC1DA', .45) : mixHex(hcol, '#000000', hdark ? .14 : .08), true) : hairM);
   // ===== ผมแบบเส้น (strand hair): สร้างเส้นผมปลายแหลมหลายร้อยเส้นรวมเป็นก้อนเดียว ไล่สีโคนเข้มปลายสว่าง =====
-  const HF = HAIRF[hs]; if (HF) { const G0 = Object.assign({ s: .4, b: .45 }, HF); if (!topHat && Math.max(G0.s, G0.b) > .62) mass(Math.max(G0.s, G0.b) * .92, 1.25, .96, Mt(mixHex(hcol, '#000000', hdark ? .3 : .22), true)); noLock = true; const G = Object.assign({ f: .3, s: .4, b: .45, puff: .25, grav: 1.2, curl: 0, jit: .25, w: .19, n: 620, eye: 0, swept: 0, tipIn: 0 }, HF), rnd = mulberry((hs.length * 977 + 13) | 0);
+  const HF = HAIRF[hs]; if (HF) { const G0 = Object.assign({ s: .4, b: .45 }, HF); if (!topHat && Math.max(G0.s, G0.b) > .62) mass(Math.max(G0.s, G0.b) * .92, 1.25, .96, Mt(hlum > .78 ? mixHex(hcol, '#B4B6D2', .55) : mixHex(hcol, '#000000', hdark ? .3 : .22), true)); noLock = true; const G = Object.assign({ f: .3, s: .4, b: .45, puff: .25, grav: 1.2, curl: 0, jit: .25, w: .19, n: 620, eye: 0, swept: 0, tipIn: 0 }, HF), rnd = mulberry((hs.length * 977 + 13) | 0);
     const P = [], C = [], I = [], hx2 = c => { const v = parseInt(c.slice(1), 16); return [(v >> 16 & 255) / 255, (v >> 8 & 255) / 255, (v & 255) / 255]; }, base = hx2(hcol), alt = altM ? hx2(altC) : null, cy0 = HC;
     const nrm = v => { const l = Math.hypot(v[0], v[1], v[2]) || 1; return [v[0] / l, v[1] / l, v[2] / l]; }, crs = (a, b) => [a[1] * b[2] - a[2] * b[1], a[2] * b[0] - a[0] * b[2], a[0] * b[1] - a[1] * b[0]], dt3 = (a, b) => a[0] * b[0] + a[1] * b[1] + a[2] * b[2];
     const lenAt = (ph, th) => { const t = Math.abs(Math.atan2(Math.sin(ph), Math.cos(ph))) / Math.PI; let L = t < .5 ? G.f + (G.s - G.f) * (t / .5) : G.s + (G.b - G.s) * ((t - .5) / .5); if (G.swept) L += G.swept * Math.max(0, -Math.sin(ph)) * (t < .35 ? 1 : 0); return L; };
@@ -944,14 +951,14 @@ function makeSmooth(o, target = scene) {
         if (G.tipIn && k > S - 2) { const hl = Math.hypot(p[0], p[2]) || 1; p[0] -= p[0] / hl * G.tipIn * ds; p[2] -= p[2] / hl * G.tipIn * ds; }
         if (front && !G.eye && p[2] > R * .45 && p[1] < cy0 + .1) break; pts.push(p.slice()); dirs.push(dir.slice()); }
       if (pts.length < 2) return; emit(pts, dirs, w, alt && ((hs === 'split' && Math.sin(ph) > 0) || (hs === 'streak' && rnd() < .28) || (hs === 'layered' && front === 2)), L); };
-    let shadeK = 1; const UV = [], NC = 5;
+    let shadeK = 1; const UV = [], NC = 5, WHITE = (base[0] * .3 + base[1] * .59 + base[2] * .11) > .78, SHD = WHITE ? [.8, .81, .88] : null;
     const emit = (pts, dirs, w, sel, L, crown) => { const v0 = P.length / 3, m = pts.length - 1, thin = w < .1, u0 = thin ? .38 : 0, u1 = thin ? .58 : 1;
       pts.forEach((pt, k) => { const t = k / m, d = dirs[k], out = nrm([pt[0], pt[1] - cy0, pt[2]]), bn = nrm(crs(d, out)); let nn = nrm(crs(bn, d)); if (dt3(nn, out) < 0) nn = nn.map(v => -v);
         const tu = Math.max(0, (t - .45) / .55), tipS = t < .45 ? 1 : Math.pow(Math.max(0, 1 - tu * tu), .5) * Math.pow(1 - tu, .45), ww = w * (crown ? Math.min(1, .6 + t * 2.2) : 1) * (1 + .12 * Math.sin(t * Math.PI)) * tipS * (topHat ? .7 : 1), bul = ww * (topHat ? .1 : .42);
         let col = (sel ? alt : base).slice(); if (hs === 'ombre' && alt) { const uu = Math.min(1, t * 1.3 * Math.min(1, L / .8)); col = col.map((c, j) => c + (alt[j] - c) * uu); }
-        { const ld = !hdark, rootC = ld ? [.36, .37, .43] : col.map(v => v * .55), tipC = ld ? [1, 1, 1] : col.map(v => Math.min(1, v + .1)), ra = ld ? .45 : .5, ta = ld ? .3 : .2, rt = Math.max(0, 1 - t / .16) * (shadeK < .9 || (Math.abs(pts[0][0]) < R * .25 && pts[0][2] > 0 && pts[0][1] > cy0 + R * .6) ? 1 : .3), tt = Math.max(0, (t - .55) / .45); col = col.map((v, j) => v + (rootC[j] - v) * ra * rt * rt + (tipC[j] - v) * ta * tt); }
+        { const ld = !hdark, rootC = WHITE ? [.82, .83, .9] : ld ? [.36, .37, .43] : col.map(v => v * .55), tipC = ld ? [1, 1, 1] : col.map(v => Math.min(1, v + .1)), ra = WHITE ? .5 : ld ? .45 : .5, ta = ld ? .3 : .2, rt = Math.max(0, 1 - t / .16) * (shadeK < .9 || (Math.abs(pts[0][0]) < R * .25 && pts[0][2] > 0 && pts[0][1] > cy0 + R * .6) ? 1 : .3), tt = Math.max(0, (t - .55) / .45); col = col.map((v, j) => v + (rootC[j] - v) * ra * rt * rt + (tipC[j] - v) * ta * tt); }
         const lam = (hdark ? .74 : .8) + .32 * Math.max(0, out[0] * .3 + out[1] * .75 + out[2] * .58), occ = pt[1] < cy0 - R * .6 ? .92 : 1, ring = Math.exp(-Math.pow((pt[1] - cy0 - R * .48) / (R * .12), 2)) * .1, sh = shadeK * lam * occ + ring;
-        for (let j = 0; j < NC; j++) { const c2 = j / (NC - 1) * 2 - 1, bb = (1 - c2 * c2) * bul; P.push(pt[0] + bn[0] * ww * c2 + nn[0] * bb, pt[1] + bn[1] * ww * c2 + nn[1] * bb, pt[2] + bn[2] * ww * c2 + nn[2] * bb); UV.push(u0 + (u1 - u0) * (c2 + 1) / 2, 1 - t); const ed = 1 - (hdark ? .2 : .34) * c2 * c2 + (1 - c2 * c2) * Math.exp(-Math.pow((t - .3) / .13, 2)) * (hdark ? .1 : .16); C.push(Math.min(1, col[0] * sh * ed), Math.min(1, col[1] * sh * ed), Math.min(1, col[2] * sh * ed)); } });
+        for (let j = 0; j < NC; j++) { const c2 = j / (NC - 1) * 2 - 1, bb = (1 - c2 * c2) * bul; P.push(pt[0] + bn[0] * ww * c2 + nn[0] * bb, pt[1] + bn[1] * ww * c2 + nn[1] * bb, pt[2] + bn[2] * ww * c2 + nn[2] * bb); UV.push(u0 + (u1 - u0) * (c2 + 1) / 2, 1 - t); const ed = 1 - (hdark ? .2 : .34) * c2 * c2 + (1 - c2 * c2) * Math.exp(-Math.pow((t - .3) / .13, 2)) * (hdark ? .1 : .16); if (WHITE) { const f = sh * ed, dk = Math.max(0, Math.min(1, (1.02 - f) * 1.25)), hi = Math.max(0, f - 1.02) * .8; C.push(...col.map((v, j) => Math.min(1, v * (1 - dk) + v * SHD[j] * dk + hi))); } else C.push(Math.min(1, col[0] * sh * ed), Math.min(1, col[1] * sh * ed), Math.min(1, col[2] * sh * ed)); } });
       for (let k = 0; k < m; k++) for (let j = 0; j < NC - 1; j++) { const a = v0 + k * NC + j, b = a + 1, c = a + NC, d = b + NC; I.push(a, c, b, b, c, d); } };
     // ผมไหลจากขวัญกลางกระหม่อม: แต่ละเส้นเริ่มที่ขวัญ ลากแนบหนังหัวไปถึงไรผม แล้วตกลงตามแรงโน้มถ่วง (ด้านบนเรียบ เส้นผมเป็นสาย แบบผมใน Roblox)
     const sp = (ph, th, r) => { const n = [Math.sin(th) * Math.sin(ph), Math.cos(th), Math.sin(th) * Math.cos(ph)], rr = R * r * sqR(n[0], n[1], n[2]); return [n[0] * rr, cy0 + n[1] * rr, n[2] * rr]; };
@@ -1217,24 +1224,24 @@ const CHARS = {
   mofu: ['โมฟุ · หนุ่มเขาแกะ', 3500, '#F4E2B8', { g: 'b', hair: 'messy', hairC: '#F4E2B8', face: 'sleepy', hat: 'horns_wht', outfit: 'whitefit', shoe: 'chunky', eyewear: 'none', neck: 'none', back: 'none' }],
   maou: ['มาโอ · จอมมารปีกดำ', 6000, '#16161C', { g: 'b', hair: 'wolf', hairC: '#16161C', face: 'frown', hat: 'horns', outfit: 'ninja', shoe: 'auto', eyewear: 'mask', neck: 'none', back: 'wings_blk' }],
   yuki: ['ยูกิ · ซามูไรขนนกหิมะ', 4600, '#F4F4F4', { g: 'g', hair: 'wavy', hairC: '#F4F4F4', face: 'cute', hat: 'none', outfit: 'kpopstage', shoe: 'auto', eyewear: 'none', neck: 'none', back: 'cape_wht' }],
-  kumo: ['คุโมะ · สาววัวขาวดำ', 4200, '#1C1B21', { g: 'g', hair: 'hidelong', hairC: '#F4F2F5', face: 'gloomy', hat: 'cow', outfit: 'cowdress', shoe: 'auto', eyewear: 'none', neck: 'none', back: 'tailcow' }],
-  ramu: ['รามุ · บีนนี่เขาแกะ', 4400, '#E9DCC8', { g: 'g', hair: 'wavy', hairC: '#F2F0F4', face: 'gloomy', hat: 'beanram', outfit: 'knitbeige', shoe: 'knitboot', eyewear: 'none', neck: 'none', back: 'none' }],
-  gin2: ['กินจิ · หนุ่มแมวผมเงิน', 4600, '#C9CBD2', { g: 'b', hair: 'hidewolf', hairC: '#C9CBD2', face: 'gloomy', hat: 'catdark', outfit: 'leatherbk', shoe: 'auto', eyewear: 'none', neck: 'cross', back: 'none' }],
-  aoi: ['อาโออิ · แมวขาวตาฟ้า', 4600, '#F4F4F4', { g: 'b', hair: 'shaggy', hairC: '#F4F4F6', face: 'catfang', hat: 'catdark', outfit: 'varsitybw', shoe: 'auto', eyewear: 'none', neck: 'none', back: 'none' }],
-  kin: ['คิน · หนุ่มแมวสร้อยทอง', 4300, '#18181C', { g: 'b', hair: 'fluffspike', hairC: '#DCDDE4', face: 'gloomy', hat: 'catsoft', outfit: 'blacktee', shoe: 'auto', eyewear: 'none', neck: 'chain_gold', back: 'none', skin: '#FBE7DD' }],
+  kumo: ['คุโมะ · สาววัวขาวดำ', 4200, '#1C1B21', { g: 'g', hair: 'hidelong', hairC: '#F7F7FB', face: 'gloomy', hat: 'cow', outfit: 'cowdress', shoe: 'auto', eyewear: 'none', neck: 'none', back: 'tailcow' }],
+  ramu: ['รามุ · บีนนี่เขาแกะ', 4400, '#E9DCC8', { g: 'g', hair: 'wavy', hairC: '#F7F7FB', face: 'gloomy', hat: 'beanram', outfit: 'knitbeige', shoe: 'knitboot', eyewear: 'none', neck: 'none', back: 'none' }],
+  gin2: ['กินจิ · หนุ่มแมวผมเงิน', 4600, '#C9CBD2', { g: 'b', hair: 'hidewolf', hairC: '#F7F7FB', face: 'gloomy', hat: 'catdark', outfit: 'leatherbk', shoe: 'auto', eyewear: 'none', neck: 'cross', back: 'none' }],
+  aoi: ['อาโออิ · แมวขาวตาฟ้า', 4600, '#F4F4F4', { g: 'b', hair: 'shaggy', hairC: '#F7F7FB', face: 'catfang', hat: 'catdark', outfit: 'varsitybw', shoe: 'auto', eyewear: 'none', neck: 'none', back: 'none' }],
+  kin: ['คิน · หนุ่มแมวสร้อยทอง', 4300, '#18181C', { g: 'b', hair: 'fluffspike', hairC: '#F7F7FB', face: 'gloomy', hat: 'catsoft', outfit: 'blacktee', shoe: 'auto', eyewear: 'none', neck: 'chain_gold', back: 'none', skin: '#FBE7DD' }],
   rira: ['ริระ · เปียคู่ม่วงอ่อน', 4000, '#C8743E', { g: 'g', hair: 'braids', hairC: '#D9CDD6', face: 'teary', hat: 'none', outfit: 'plaidbrown', shoe: 'frillsock', eyewear: 'none', neck: 'none', back: 'none' }],
   noir: ['นัวร์ · เอลฟ์สายโกธิค', 4800, '#16161A', { g: 'g', hair: 'hidelong', hairC: '#F2E8E8', face: 'gloomy', hat: 'elf', outfit: 'gothcorset', shoe: 'auto', eyewear: 'none', neck: 'none', back: 'none' }],
   meido: ['เมโดะ · เมดใส่แว่น', 4500, '#16161A', { g: 'g', hair: 'long', hairC: '#F2E8DC', face: 'gloomy', hat: 'frillcap', outfit: 'maidbw', shoe: 'frillsock', eyewear: 'glasses', neck: 'none', back: 'none' }],
-  shirayuki: ['ชิรายุกิ · โบว์ตารางขาวดำ', 3900, '#FFFFFF', { g: 'g', hair: 'long', hairC: '#F6F4F6', face: 'sleepy', hat: 'checkbow', outfit: 'cathoodie', shoe: 'warmers', eyewear: 'none', neck: 'none', back: 'none' }],
+  shirayuki: ['ชิรายุกิ · โบว์ตารางขาวดำ', 3900, '#FFFFFF', { g: 'g', hair: 'long', hairC: '#F7F7FB', face: 'sleepy', hat: 'checkbow', outfit: 'cathoodie', shoe: 'warmers', eyewear: 'none', neck: 'none', back: 'none' }],
   akuma: ['อาคุมะ · ปีศาจน้อยแว่นกลม', 4700, '#F2D8E2', { g: 'g', hair: 'twinlong', hairC: '#F2D8E2', face: 'teary', hat: 'minihorn', outfit: 'frillwhite', shoe: 'auto', eyewear: 'glasses', neck: 'none', back: 'taildev' }],
-  moe: ['โมเอะ · ขยิบตาเสื้อชมพู', 4100, '#F7C9D6', { g: 'g', hair: 'layered', hairC: '#F6F4F6', face: 'winkglam', hat: 'pinkband', outfit: 'moepink', shoe: 'auto', eyewear: 'none', neck: 'none', back: 'none' }],
+  moe: ['โมเอะ · ขยิบตาเสื้อชมพู', 4100, '#F7C9D6', { g: 'g', hair: 'layered', hairC: '#F7F7FB', face: 'winkglam', hat: 'pinkband', outfit: 'moepink', shoe: 'auto', eyewear: 'none', neck: 'none', back: 'none' }],
   rorie: ['โรรี่ · กระต่ายผมชมพู', 4400, '#F2DDE6', { g: 'g', hair: 'long', hairC: '#F2DDE6', face: 'teary', hat: 'bunny', outfit: 'bunnywhite', shoe: 'auto', eyewear: 'none', neck: 'none', back: 'none' }],
-  pastel: ['พาสเทล · บีนนี่ปอมปอม', 4200, '#F7D3E2', { g: 'g', hair: 'wavy', hairC: '#F6F4F6', face: 'sleepy', hat: 'pombean', outfit: 'pastelpuff', shoe: 'pastelboot', eyewear: 'none', neck: 'none', back: 'none' }],
+  pastel: ['พาสเทล · บีนนี่ปอมปอม', 4200, '#F7D3E2', { g: 'g', hair: 'wavy', hairC: '#F7F7FB', face: 'sleepy', hat: 'pombean', outfit: 'pastelpuff', shoe: 'pastelboot', eyewear: 'none', neck: 'none', back: 'none' }],
   nyanko: ['เนียนโกะ · ฮู้ดแมวขาวตัวโต', 4000, '#FFFFFF', { g: 'g', hair: 'twinlong', hairC: '#6B4A38', face: 'gloomy', hat: 'cathoodw', outfit: 'pinkstripe', shoe: 'frillsock', eyewear: 'none', neck: 'none', back: 'none' }],
   usagi: ['อุซางิ · หูกระต่ายโบว์เหลือง', 4300, '#F7CFDA', { g: 'g', hair: 'twinlong', hairC: '#F2D2DC', face: 'soft', hat: 'bunnybow', outfit: 'pinkjk', shoe: 'stripesock', eyewear: 'none', neck: 'none', back: 'none' }],
-  fairy: ['แฟรี่ · นางฟ้าหมวกดอกไม้', 5200, '#5A6B2E', { g: 'g', hair: 'hidelong', hairC: '#F6F4F6', face: 'gloomy', hat: 'flowerhat', outfit: 'fairygreen', shoe: 'auto', eyewear: 'none', neck: 'none', back: 'fairy', skin: '#C8915F' }],
-  seraph: ['เซราฟ · เทวดาหกปีก', 6800, '#FFFFFF', { g: 'g', hair: 'long', hairC: '#F6F4F8', face: 'soft', hat: 'frillcap', outfit: 'frillwhite', shoe: 'auto', eyewear: 'none', neck: 'none', back: 'seraph' }],
-  noel: ['โนเอล · สาวคริสต์มาส', 4600, '#B3152A', { g: 'g', hair: 'wavy', hairC: '#F6F4F6', face: 'gloomy', hat: 'xmasbow', outfit: 'xmasred', shoe: 'auto', eyewear: 'none', neck: 'pearls', back: 'none' }],
+  fairy: ['แฟรี่ · นางฟ้าหมวกดอกไม้', 5200, '#5A6B2E', { g: 'g', hair: 'hidelong', hairC: '#F7F7FB', face: 'gloomy', hat: 'flowerhat', outfit: 'fairygreen', shoe: 'auto', eyewear: 'none', neck: 'none', back: 'fairy', skin: '#C8915F' }],
+  seraph: ['เซราฟ · เทวดาหกปีก', 6800, '#FFFFFF', { g: 'g', hair: 'long', hairC: '#F7F7FB', face: 'soft', hat: 'frillcap', outfit: 'frillwhite', shoe: 'auto', eyewear: 'none', neck: 'none', back: 'seraph' }],
+  noel: ['โนเอล · สาวคริสต์มาส', 4600, '#B3152A', { g: 'g', hair: 'wavy', hairC: '#F7F7FB', face: 'gloomy', hat: 'xmasbow', outfit: 'xmasred', shoe: 'auto', eyewear: 'none', neck: 'pearls', back: 'none' }],
   shika: ['ชิกะ · ลูกกวางผมน้ำตาล', 4200, '#D8BFA0', { g: 'g', hair: 'twinlong', hairC: '#5A3A2A', face: 'cute', hat: 'deer', outfit: 'fawn', shoe: 'frillsock', eyewear: 'none', neck: 'none', back: 'none' }],
   kuro2: ['คุโระ · ฮู้ดขาวผมปิดตา', 4200, '#EEEAE4', { g: 'b', hair: 'hideshort', hairC: '#16161A', face: 'bored', hat: 'hoodup', outfit: 'hoodtie', shoe: 'auto', eyewear: 'none', neck: 'none', back: 'none' }],
   kuma: ['คุมะ · ฮู้ดกระต่ายครีม', 4300, '#F6C9D6', { g: 'g', hair: 'bob', hairC: '#F4EEE6', face: 'cute', hat: 'bunhood', outfit: 'overalls', shoe: 'warmers', eyewear: 'none', neck: 'bigbow', back: 'none' }],
@@ -1259,7 +1266,7 @@ const ICOL = { catbeanie: '#EEF1F6', shadestop: '#111111', scarf: '#9FD0FF', cha
 Object.entries(VARI).forEach(([k, v]) => { ICOL[k] = v[2]; });
 const anySmooth = () => true;
 const charOn = (L, v) => v === 'block' ? L.body !== 'smooth' : L.body === 'smooth' && (v === 'smooth' ? !Object.keys(CHARS).some(k => charOn(L, k)) : Object.entries(CHARS[v][3]).every(([k, x]) => (L[k] || ({ face: 'basic', shoe: 'auto', skin: SKIN2 })[k] || 'none') === x));
-const isOwned = (cat, v) => { if (cat === 'char') return v === 'block' || (v === 'smooth' ? true : owned.has('char:' + v)); if (v === 'none' || v === 'auto' || v === 'basic') return true; const it = CATS[cat][1].find(x => x[0] === v); return !it || it[2] === 0 || owned.has(cat + ':' + v); };
+const isOwned = (cat, v) => { if ((cat === 'hairC' || cat === 'skin') && HEXOK(v)) return true; if (cat === 'char') return v === 'block' || (v === 'smooth' ? true : owned.has('char:' + v)); if (v === 'none' || v === 'auto' || v === 'basic') return true; const it = CATS[cat][1].find(x => x[0] === v); return !it || it[2] === 0 || owned.has(cat + ':' + v); };
 function icon(cat, v, c) {
   c = c || ICOL[v] || '#5B6491';
   if (v === 'none') return '<svg width="40" height="40" viewBox="0 0 40 40" aria-hidden="true"><circle cx="20" cy="20" r="13" fill="none" stroke="#B9C1E6" stroke-width="3"/><path d="M11 29 29 11" stroke="#B9C1E6" stroke-width="3"/></svg>';
@@ -1310,6 +1317,14 @@ function shopCard(cat, it) { const [v, n, p, c] = it, own = isOwned(cat, v), on 
   const url = v === 'none' ? null : thWant(cat, v), k = thKey(cat, v), isNew = cat === 'outfit' && OUTFITS[v] && Object.keys(OUTFITS).indexOf(v) >= 16 || cat === 'char' && Object.keys(CHARS).indexOf(v) >= 9;
   return `<button class="item${tr ? ' sel' : ''}" data-cat="${cat}" data-v="${esc(v)}">${isNew ? '<em class="tag">ใหม่</em>' : ''}<span class="th" data-th="${k}">${url ? `<img src="${url}" alt="">` : `<span class="ph">${icon(cat, v, c)}</span>`}</span><b>${esc(n)}</b><span class="${on ? 'on' : own ? 'own' : 'pr'}">${on ? 'ใส่อยู่' : own ? 'มีแล้ว' : p.toLocaleString()}</span></button>`; }
 function shopSec(title, cat, items, goto) { return `<div class="shSec"><div class="shSecH"><h3>${title}</h3>${goto ? `<button class="shAll" data-goto="${goto}">ดูทั้งหมด</button>` : ''}</div><div class="shRow">${items.map(([c2, it]) => shopCard(c2, it)).join('')}</div></div>`; }
+// เลือกสีเอง: สีผม (แท็บสีผม) และสีตา (แท็บหน้า) — ฟรี ลองดูบนตัวละครได้ทันที
+function pickerRow(cat) { const hair = cat === 'hairC', cur = hair ? (HEXOK(tryLook.hairC) ? tryLook.hairC : '#1E1410') : (HEXOK(tryLook.eyeC) ? tryLook.eyeC : '#7A4FB0'), sw = hair ? ['#F7F7FB', '#E9E2F7', '#F7E3EC', '#1E1410', '#5A3A22', '#F2B705', '#FF7FB0', '#3D7BFF'] : ['#7A4FB0', '#4EC3F0', '#E0B820', '#D93A6E', '#3F86D0', '#5FAE6A', '#A7A2CC', '#3B2C2A'];
+  return `<div class="pickRow"><label class="pickBig"><input type="color" id="pickIn" data-pick="${hair ? 'hairC' : 'eyeC'}" value="${cur}"><span style="background:${cur}"></span><b>${hair ? 'เลือกสีผมเอง' : 'เลือกสีตาเอง'}</b><small>ฟรี · แตะเพื่อเปิดจานสี</small></label>
+    <div class="pickSw">${sw.map(c => `<button class="sw${c.toLowerCase() === cur.toLowerCase() ? ' on' : ''}" data-sw="${c}" data-pick="${hair ? 'hairC' : 'eyeC'}" style="background:${c}" aria-label="สี ${c}"></button>`).join('')}${hair ? '' : '<button class="sw clr" data-sw="" data-pick="eyeC" aria-label="ใช้สีตาเดิมของหน้า">เดิม</button>'}</div></div>`; }
+function pickApply(k, v, redraw) { if (v && !HEXOK(v)) return; if (v) tryLook[k] = v; else delete tryLook[k]; sel = null; pvBuild(); if (redraw) shopDraw(); }
+document.addEventListener('input', e => { if (e.target.id === 'pickIn') { const sp = e.target.nextElementSibling; if (sp) sp.style.background = e.target.value; clearTimeout(pickApply.t); pickApply.t = setTimeout(() => pickApply(e.target.dataset.pick, e.target.value, false), 60); } });
+document.addEventListener('change', e => { if (e.target.id === 'pickIn') pickApply(e.target.dataset.pick, e.target.value, true); });
+document.addEventListener('click', e => { const b = e.target.closest && e.target.closest('[data-sw]'); if (b) { sfx('click'); pickApply(b.dataset.pick, b.dataset.sw, true); } });
 function shopDraw() {
   $('sCoins').textContent = coins;
   $('sTabs').innerHTML = SHOP_TABS.map(([k, n]) => `<button class="tab${k === curCat ? ' on' : ''}" data-cat="${k}">${n}</button>`).join('');
@@ -1320,10 +1335,10 @@ function shopDraw() {
     const pool = Object.keys(CATS).filter(k => !['char', 'g', 'hairC'].includes(k)).flatMap(k => L(k, CATS[k][1].filter(x => x[0] !== 'none' && x[0] !== 'auto' && !isOwned(k, x[0]))));
     let sd = (ME.name.length * 31 + new Date().getDate()) | 0; const rec = pool.map(x => [x, (sd = sd * 16807 % 2147483647)]).sort((a, b) => a[1] - b[1]).slice(0, 14).map(x => x[0]);
     $('sGrid').innerHTML = shopSec('สำรวจสไตล์ต่าง ๆ', 'char', chars, 'char') + shopSec('ชุดมาใหม่', 'outfit', outs, 'outfit') + shopSec('ไอเท็มที่กำลังนิยม', 'back', hot) + shopSec('แนะนำสำหรับคุณ', '', rec); }
-  else $('sGrid').innerHTML = `<div class="shGrid">${CATS[curCat][1].map(it => shopCard(curCat, it)).join('')}</div>`;
+  else $('sGrid').innerHTML = (curCat === 'hairC' || curCat === 'face' ? pickerRow(curCat) : '') + `<div class="shGrid">${CATS[curCat][1].map(it => shopCard(curCat, it)).join('')}</div>`;
   scs.forEach((e, i) => { e.scrollTop = keepTops[i]; }); [...$('sGrid').querySelectorAll('.shRow')].forEach((r, i) => { if (keepRows[i]) r.scrollLeft = keepRows[i]; });
   const it = sel && CATS[sel.cat][1].find(x => x[0] === sel.v), act = $('sAct');
-  if (!it) { $('sInfo').textContent = 'แตะของเพื่อลองใส่ · ลากตัวละครเพื่อหมุนดู'; act.textContent = 'ใส่ชุดที่ลอง'; act.disabled = !(Object.keys(CATS).some(k => k !== 'char' && (tryLook[k] || 'none') !== (look[k] || 'none') && isOwned(k, tryLook[k] || 'none')) || ((tryLook.body || 'block') !== (look.body || 'block') && (tryLook.body !== 'smooth' || anySmooth()))); return; }
+  if (!it) { $('sInfo').textContent = 'แตะของเพื่อลองใส่ · ลากตัวละครเพื่อหมุนดู'; act.textContent = 'ใส่ชุดที่ลอง'; act.disabled = !((tryLook.eyeC || '') !== (look.eyeC || '') || Object.keys(CATS).some(k => k !== 'char' && (tryLook[k] || 'none') !== (look[k] || 'none') && isOwned(k, tryLook[k] || 'none')) || ((tryLook.body || 'block') !== (look.body || 'block') && (tryLook.body !== 'smooth' || anySmooth()))); return; }
   const own = isOwned(sel.cat, sel.v), on = sel.cat === 'char' ? charOn(look, sel.v) : (look[sel.cat] || ({ face: 'basic', shoe: 'auto' })[sel.cat] || 'none') === sel.v;
   $('sInfo').textContent = `${it[1]}${own ? '' : ' · ' + it[2] + ' เหรียญ'}`;
   act.disabled = on || (!own && coins < it[2]); act.textContent = on ? 'ใส่อยู่แล้ว' : own ? 'ใส่เลย' : coins < it[2] ? `เหรียญไม่พอ (ขาด ${it[2] - coins})` : `ซื้อ ${it[2]} เหรียญ`;
@@ -1334,7 +1349,7 @@ $('sGrid').addEventListener('click', e => { const g = e.target.closest('[data-go
 $('sAct').addEventListener('click', () => {
   if (sel) { const it = CATS[sel.cat][1].find(x => x[0] === sel.v); if (!isOwned(sel.cat, sel.v)) { if (coins < it[2]) return; coins -= it[2]; owned.add(sel.cat + ':' + sel.v); if (sel.cat === 'char' && CHARS[sel.v]) Object.entries(CHARS[sel.v][3]).forEach(([k, x]) => { if (CATS[k] && k !== 'g') owned.add(k + ':' + x); }); save('proto3d-owned', [...owned]); save('proto3d-coins', coins); toast(`ซื้อ "${it[1]}" แล้ว!` + (sel.cat === 'char' && CHARS[sel.v] ? ' ได้ของทุกชิ้นของตัวนี้ด้วย' : '')); }
     if (sel.cat === 'char') { if (CHARS[sel.v]) Object.assign(look, CHARS[sel.v][3], { body: 'smooth' }); else look.body = sel.v === 'block' ? 'block' : 'smooth'; } else look[sel.cat] = sel.v; }
-  else { Object.keys(CATS).forEach(k => { if (k === 'char') return; const v = tryLook[k] || 'none'; if (isOwned(k, v)) look[k] = v; }); if (tryLook.body !== 'smooth' || anySmooth()) look.body = tryLook.body || 'block'; }
+  else { Object.keys(CATS).forEach(k => { if (k === 'char') return; const v = tryLook[k] || 'none'; if (isOwned(k, v)) look[k] = v; }); if (HEXOK(tryLook.eyeC)) look.eyeC = tryLook.eyeC; else delete look.eyeC; if (tryLook.body !== 'smooth' || anySmooth()) look.body = tryLook.body || 'block'; }
   rebuildMe(); shopDraw(); });
 $('sClose').addEventListener('click', () => { $('shop').classList.remove('on'); });
 $('shopBtn').addEventListener('click', openShop); $('enter').addEventListener('click', openShop);
