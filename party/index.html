@@ -780,17 +780,20 @@ function drawFace2(g, k, girl, blink, eyeC) {
   const mixc = (a, b, t) => mixHex(a, b, t);
   // ตาเงาวาวหลายชั้นแบบรูปตัวอย่าง: ม่านตาเกือบเต็มช่องตา ไล่สีเข้มบน-สว่างล่าง เงาเปลือกตา ขนตาบนหนามีหางตา จุดสะท้อนแสงหลายจุด
   // ตาแบบรูปตัวอย่าง: เปลือกตาบนแบนเกือบตรง ขอบตาบนดำหนา ม่านตาใหญ่ดำเข้มด้านบน ไล่เป็นม่วงเทาเรืองด้านล่าง รูม่านตาเป็นขีดแนวตั้ง จุดสะท้อนแสงเล็ก 2 จุด
-  const gemEye = (x, s, col, heavy = 0) => { const w = 14, top = EY - 6.5, bot = EY + 9;
-    const open = () => { g.beginPath(); g.moveTo(x - s * w, top + 2.6); g.quadraticCurveTo(x - s * (w - 4), top - .4, x, top - .4); g.lineTo(x + s * (w - 2), top); g.quadraticCurveTo(x + s * (w + .5), top + 1, x + s * w, EY + 3); g.quadraticCurveTo(x + s * (w - 2), bot, x, bot); g.quadraticCurveTo(x - s * (w - 1), bot, x - s * w, EY + 3); g.closePath(); };
-    g.save(); open(); g.clip(); g.fillStyle = '#E9ECF4'; g.fillRect(x - 18, top - 4, 36, 24);
-    const ir = g.createLinearGradient(0, top, 0, bot); ir.addColorStop(0, '#0C0A16'); ir.addColorStop(.5, mixc(col, '#0C0A16', .72)); ir.addColorStop(.82, mixc(col, '#FFFFFF', .2)); ir.addColorStop(1, mixc(col, '#FFFFFF', .7));
-    g.fillStyle = ir; g.beginPath(); g.ellipse(x - s * .6, EY + 2.5, 10.6, 12, 0, 0, 7); g.fill();
-    const gl = g.createRadialGradient(x - s * 2, bot - 2, .5, x - s * 2, bot - 2, 7); gl.addColorStop(0, 'rgba(235,232,255,.75)'); gl.addColorStop(1, 'rgba(235,232,255,0)'); g.fillStyle = gl; g.fillRect(x - 12, EY, 24, 12);
-    g.fillStyle = 'rgba(8,6,14,.85)'; g.fillRect(x + s * .3 - .5, EY - 4, 1, 9);
-    const sh = g.createLinearGradient(0, top - 1, 0, top + 4); sh.addColorStop(0, 'rgba(10,8,18,.7)'); sh.addColorStop(1, 'rgba(10,8,18,0)'); g.fillStyle = sh; g.fillRect(x - 18, top - 2, 36, 8);
+  // ตาแบบรูปตัวอย่าง: อัลมอนด์ยาว หางตาเรียว ขอบตาบนเป็นแถบดำหนาติดกับตา ม่านตาดำเกือบทั้งดวง เรืองม่วงเทาเฉพาะขอบล่าง ตาขาวน้อย
+  const gemEye = (x, s, col, heavy = 0) => { const w = 12, top = EY - 7.5, bot = EY + 8.5, X = u => x + s * u;
+    // หัวตาสูงมน (ใหญ่) → หางตาเรียวแหลม (เล็ก)
+    const topC = [[X(-w), EY + 3], [X(-w - .6), top - .5], [X(w * .4), top - 1.6], [X(w + 3), EY - .6]], botC = [[X(w + 3), EY - .6], [X(w * .55), bot + .2], [X(-w + 1), bot + 1.2], [X(-w), EY + 3]];
+    const path = () => { g.beginPath(); g.moveTo(...topC[0]); g.bezierCurveTo(...topC[1], ...topC[2], ...topC[3]); g.bezierCurveTo(...botC[1], ...botC[2], ...botC[3]); g.closePath(); };
+    g.save(); path(); g.clip(); g.fillStyle = '#B9B6CC'; g.fillRect(x - 20, top - 6, 40, 20);
+    const ir = g.createLinearGradient(0, top, 0, bot + 1); ir.addColorStop(0, '#07060D'); ir.addColorStop(.62, mixc(col, '#07060D', .82)); ir.addColorStop(.88, mixc(col, '#07060D', .3)); ir.addColorStop(1, mixc(col, '#FFFFFF', .45));
+    g.fillStyle = ir; g.beginPath(); g.ellipse(X(-1), EY + 1.8, 9.2, 10.5, 0, 0, 7); g.fill();
+    g.fillStyle = 'rgba(4,3,8,.8)'; g.fillRect(X(-1) - .45, EY - 3.5, .9, 8);
     g.restore();
-    g.strokeStyle = ink; g.lineCap = 'round'; g.lineJoin = 'round'; g.lineWidth = 3.4; g.beginPath(); g.moveTo(x - s * (w + .3), top + 2.8); g.quadraticCurveTo(x - s * (w - 4), top - 1.2, x, top - 1.2); g.lineTo(x + s * (w - 2), top - .8); g.quadraticCurveTo(x + s * (w + 1.4), top + .2, x + s * (w + .8), EY + 3); g.stroke(); g.lineWidth = 1.5; g.beginPath(); g.moveTo(x + s * (w + .4), top + 1.5); g.lineTo(x + s * (w + 3.4), top + 4.5); g.stroke();
-    g.fillStyle = '#FFFFFF'; g.beginPath(); g.arc(x + s * .6, top + 6, 1.5, 0, 7); g.fill(); g.globalAlpha = .9; g.beginPath(); g.arc(x + s * 6.5, bot - 2.6, 1, 0, 7); g.fill(); g.globalAlpha = 1; };
+    // ขอบตาบนแถบดำหนา (ติดกับขอบตา)
+    g.fillStyle = ink; g.beginPath(); g.moveTo(...topC[0]); g.bezierCurveTo(...topC[1], ...topC[2], ...topC[3]); g.lineTo(X(w + 4.2), EY - 1.6); g.bezierCurveTo(X(w * .4), top - 4.6, X(-w - .6), top - 3.2, X(-w - .8), EY + 1.5); g.closePath(); g.fill();
+    
+    g.fillStyle = '#FFFFFF'; g.beginPath(); g.arc(X(-.6), top + 3, 1.4, 0, 7); g.fill(); g.globalAlpha = .85; g.beginPath(); g.arc(X(4.6), bot - 2.6, .9, 0, 7); g.fill(); g.globalAlpha = 1; };
   const glossy = (x, s, col) => gemEye(x, s, col);
   const deadpan = (x, s, col) => { // ตาง่วงเฉย ๆ แบบรูปตัวอย่าง: เปลือกตาหนาแบน ตาดำครึ่งวง
     g.save(); rr(x - 12, EY - 6, 24, 18, 8); g.clip(); g.fillStyle = '#FFFFFF'; g.fillRect(x - 13, EY - 7, 26, 20); g.fillStyle = col; g.beginPath(); g.arc(x + s * 1, EY + 2, 7.5, 0, 7); g.fill(); g.fillStyle = ink; g.beginPath(); g.arc(x + s * 1, EY + 2, 4, 0, 7); g.fill(); g.fillStyle = '#FFFFFF'; g.beginPath(); g.arc(x + s * 1 - 2.5, EY - 1, 1.8, 0, 7); g.fill(); g.restore();
@@ -801,7 +804,7 @@ function drawFace2(g, k, girl, blink, eyeC) {
   const mouth0 = t => { g.strokeStyle = '#6E2A38'; g.fillStyle = '#6E2A38'; g.lineCap = 'round'; g.lineWidth = 2.4; g.beginPath();
     if (t === 'smile') g.arc(64, 90, 4.5, .15 * Math.PI, .85 * Math.PI); else if (t === 'o') { g.ellipse(64, 93, 2.6, 3.2, 0, 0, 7); g.fill(); return; } else if (t === 'flat') { g.moveTo(61, 93); g.lineTo(67, 93); } else if (t === 'cat') { g.moveTo(58, 90); g.quadraticCurveTo(61, 94, 64, 91); g.quadraticCurveTo(67, 94, 70, 90); } else if (t === 'pout') g.arc(64, 96, 4, 1.15 * Math.PI, 1.85 * Math.PI); else if (t === 'open') { g.moveTo(59, 90); g.quadraticCurveTo(64, 98, 69, 90); g.closePath(); g.fill(); return; } g.stroke(); };
   const mouth = t => {}, blush = a => { g.save(); g.translate(0, 3); blush0(a); g.restore(); };
-  const eyes = f => EX.forEach((x, i) => { g.save(); g.translate(x, EY); g.scale(1.5, 1.5); g.translate(-x, -EY); f(x, i ? 1 : -1, i); g.restore(); });
+  const eyes = f => EX.forEach((x, i) => { g.save(); g.translate(x, EY); g.scale(1.3, 1.3); g.translate(-x, -EY); f(x, i ? 1 : -1, i); g.restore(); });
   // ---- หน้าแบบแต่งหน้า (ตาอัลมอนด์ อายไลเนอร์ ขนตา ปากอิ่ม จมูก) ----
   const almond = (x, s, col, lid = .45, shadow) => {
     if (shadow) { const gr = g.createRadialGradient(x, EY - 6, 2, x, EY - 6, 16); gr.addColorStop(0, shadow); gr.addColorStop(1, 'rgba(255,150,170,0)'); g.fillStyle = gr; g.fillRect(x - 18, EY - 22, 36, 24); }
