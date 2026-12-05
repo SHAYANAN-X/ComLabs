@@ -803,7 +803,10 @@ function drawFace2(g, k, girl, blink, eyeC) {
   const brow0 = (dy = 0, tilt = 0) => { g.strokeStyle = 'rgba(58,40,52,.85)'; g.lineCap = 'round'; g.lineWidth = 2.6; EX.forEach((x, i) => { const s = i ? 1 : -1; g.beginPath(); g.moveTo(x - s * 9, EY - 30 + dy + tilt * 4); g.quadraticCurveTo(x, EY - 34 + dy, x + s * 9, EY - 31 + dy - tilt * 2); g.stroke(); }); };
   const mouth0 = t => { g.strokeStyle = '#6E2A38'; g.fillStyle = '#6E2A38'; g.lineCap = 'round'; g.lineWidth = 2.4; g.beginPath();
     if (t === 'smile') g.arc(64, 90, 4.5, .15 * Math.PI, .85 * Math.PI); else if (t === 'o') { g.ellipse(64, 93, 2.6, 3.2, 0, 0, 7); g.fill(); return; } else if (t === 'flat') { g.moveTo(61, 93); g.lineTo(67, 93); } else if (t === 'cat') { g.moveTo(58, 90); g.quadraticCurveTo(61, 94, 64, 91); g.quadraticCurveTo(67, 94, 70, 90); } else if (t === 'pout') g.arc(64, 96, 4, 1.15 * Math.PI, 1.85 * Math.PI); else if (t === 'open') { g.moveTo(59, 90); g.quadraticCurveTo(64, 98, 69, 90); g.closePath(); g.fill(); return; } g.stroke(); };
-  const mouth = t => {}, blush = a => { g.save(); g.translate(0, 3); blush0(a); g.restore(); };
+  const mouth = t => {}, blush = a => noseA();
+  // จมูกสไตล์อนิเมะ: เส้นสันจมูกบาง ๆ + เงาปลายจมูก (แทนแก้มแดง)
+  const noseA = () => { g.save(); g.lineCap = 'round'; g.strokeStyle = 'rgba(140,85,80,.55)'; g.lineWidth = 1.5; g.beginPath(); g.moveTo(65.5, 78); g.quadraticCurveTo(67.5, 83, 65.5, 86); g.stroke();
+    g.fillStyle = 'rgba(140,85,80,.45)'; g.beginPath(); g.ellipse(63.6, 86.6, 1.9, 1.1, -.2, 0, 7); g.fill(); g.restore(); };
   const eyes = f => EX.forEach((x, i) => { g.save(); g.translate(x, EY); g.scale(1.3, 1.3); g.translate(-x, -EY); f(x, i ? 1 : -1, i); g.restore(); });
   // ---- หน้าแบบแต่งหน้า (ตาอัลมอนด์ อายไลเนอร์ ขนตา ปากอิ่ม จมูก) ----
   const almond = (x, s, col, lid = .45, shadow) => {
@@ -1646,7 +1649,7 @@ function mgTick(dt) { if (MG.ph === 'intro') { const sc = Math.ceil(MG.t); if (s
   else if (M.ph === 'drop') { M.ph = 'reset'; M.t = 1.6; (M.pads || []).forEach(d => scene.remove(d)); M.pads = []; $('flash').style.opacity = .7; setTimeout(() => $('flash').style.opacity = 0, 250);
     M.players.forEach((p, k) => { if (p.dead || p.net) return; const [x, z] = startSpot(p.g, M.players.length); p.av.position.set(x, 0, z); Object.assign(p.av.userData, { y: 0, vy: 0, fall: 0 }); p.right = false; });
     tiles.forEach((t, i) => { t.position.set(TPOS[i][0], 0, TPOS[i][1]); t.userData.vy = 0; t.userData.shake = 0; drawTile(i, '', ''); }); }
-  else if (M.ph === 'reset') { M.r++; const alive = M.players.filter(p => !p.dead); if (M.r >= M.qs.length || !alive.length || (M.players.length > 1 && alive.length <= 1 && M.players.filter(p => !p.gone).length > 1)) mgEnd(); else mgRound(); }
+  else if (M.ph === 'reset') { M.r++; const alive = M.players.filter(p => !p.dead); if (M.r >= M.qs.length || !alive.length) mgEnd(); else mgRound(); }
   else if (M.ph === 'result') mgExit(); }
 
 // ---------- มินิเกม 2: วิ่งผ่านประตูคำตอบ ----------
@@ -1944,7 +1947,21 @@ function w3Done(dt, endFn, cond) { const M = MG; if ((cond ? cond() : !M.players
 // คำถามเด้งระหว่างเล่น (ไม่หยุดเดิน) ตอบถูกได้พลังพิเศษ
 function w3Ask(top, sec, onRight) { const M = MG, P = M.players[0]; if (PQ || M.ph !== 'run' || M.meDead || P.fin) return; const q = nextQ();
   pqShow(q, sec, top, right => { qRecord(q, right); if (right) { P.ok++; P.pts += 40; P.cq = (P.cq || 0) + 3; onRight(); toast('ถูกต้อง! ' + q.ex); $('toast').style.background = '#2FCB7A'; } else { toast('ผิด · ' + q.ex); $('toast').style.background = '#FF9A62'; } }); }
-function meOut(txt) { const M = MG; if (M.meDead) return; M.players[0].dead = 1; M.players[0].deadAt = performance.now(); M.deadTxt = txt; meDied(); }
+function meOut() { meRespawn(MG.type === 'meteor' && MG.hp <= 0 ? 'หัวใจหมด!' : 'ตก!'); }
+// ---------- ตายแล้วเกิดใหม่ทันที (ไม่จบเกม) ----------
+function respawnScan() { const M = MG, W = M.world && M.world.position; if (!M.ground || !W) return null; const thr = M.type === 'lava' ? lavaY(M.el) + 1.4 : -1e9, C = [];
+  for (let r = 0; r <= 36; r += 3) for (let k = 0, n = r ? Math.round(r * 1.2) : 1; k < n; k++) { const a = k / n * 6.283 + r, x = W.x + Math.cos(a) * r, z = W.z + Math.sin(a) * r, h = M.ground(x, z, 999); if (h != null && h > thr) C.push([x, h, z, r]); }
+  if (!C.length) return null; C.sort((a, b) => M.type === 'lava' ? a[1] - b[1] : a[3] - b[3]); return C[0]; }
+function botRespawn(p) { const M = MG, U = p.av.userData; let x, y = 0, z; if (!M.type) { [x, z] = startSpot(p.g || 0, M.players.length); p.right = 1; } else { const c = respawnScan(); if (!c) { p.dead = 1; p.deadAt = performance.now(); p.av.visible = false; return; } x = c[0] + (Math.random() - .5) * 2; y = c[1]; z = c[2] + (Math.random() - .5) * 2; }
+  p.av.position.set(x, 0, z); Object.assign(U, { y: y + .3, vy: 0, fall: 0 }); p.av.visible = true; p.falls = (p.falls || 0) + 1; p.pts = Math.max(0, (p.pts || 0) - 15); }
+function meRespawn(txt) { const M = MG; if (!M || M.ph === 'result' || M.exiting) return; const U = me.userData, P = M.players[0]; P.falls = (P.falls || 0) + 1;
+  let pos = null; if (!M.type) { const [x, z] = startSpot(P.g || 0, M.players.length); pos = [x, 0, z]; P.right = 1; }
+  if (!pos && M.ground && M.type !== 'tower') pos = respawnScan();
+  if (!pos && M.safeHist && M.safeHist.length) pos = M.safeHist[0];
+  if (!pos) { const W = M.world ? M.world.position : me.position; pos = [W.x, 0, W.z]; }
+  me.position.set(pos[0], 0, pos[2]); U.y = pos[1] + (M.ground ? .4 : 0); U.vy = 0; U.fall = 0; me.visible = true; M.inv = Math.max(M.inv || 0, 2); M.safeHist = [];
+  if (M.type === 'meteor') M.hp = 3; P.pts = Math.max(0, (P.pts || 0) - 15);
+  sfx('whoosh'); toast(`${txt || 'ตก!'} · เกิดใหม่แล้ว เล่นต่อได้เลย`); $('toast').style.background = '#7C6CF0'; }
 
 // ---------- ฉากประกอบของ 5 เกมใหม่ (สร้างครั้งเดียว เก็บไว้ตลอด) ----------
 function decoGroup(W) { const d = new T.Group(); d.userData.keep = true; W.add(d); W.userData.decor = d; return d; }
@@ -2117,7 +2134,7 @@ function lavaTick(dt) { const M = MG; M.t -= dt;
   M.bubT = (M.bubT || 0) - dt; if (M.bubT <= 0) { M.bubT = .8 + Math.random() * 1.4; sfx('bubble'); }
   if (!M.meDead) { P.pts = Math.round(M.el * 2) + P.ok * 40; P.row = Math.round(me.position.y); if (me.userData.y < ly + .15) { sfx('fall'); meOut(`รอดได้ ${M.el.toFixed(0)} วินาที`); } }
   if (M.el % .5 < dt) lavaHud();
-  w3Done(dt, lavaEnd, () => !M.players.some(p => !p.dead && !p.gone) || (M.players.length > 1 && M.players.filter(p => !p.dead && !p.gone).length <= 1 && M.players.filter(p => !p.gone).length > 1)); }
+  w3Done(dt, lavaEnd, () => false); }
 function lavaEnd() { const M = MG, rank = lavaRank(); pqHide(); rank.forEach((p, k) => { if (!p.dead) p.pts += 100; }); const P = M.players[0];
   showResult(rank, p => p.dead ? 'ตกลาวา' : 'รอด!', `ตอบถูก ${P.ok} ข้อ`, 6 + (P.cq || 0)); }
 
@@ -2146,7 +2163,7 @@ function colorTick(dt) { const M = MG; M.t -= dt;
   else if (M.cph === 'drop') { $('mgSec').textContent = ''; $('mgBar').style.width = '0%'; M.tiles.forEach(t => { if (!t.on && t.m.visible) { t.vy -= 30 * dt; t.m.position.y += t.vy * dt; if (t.m.position.y < -20) t.m.visible = false; } });
     if (M.ct <= 0) { M.cph = 'wait'; M.ct = 1.2; M.tiles.forEach(t => { t.on = 1; t.m.visible = true; t.m.position.y = -.25; t.vy = 0; }); } }
   if (!M.meDead && me.userData.y < -12) meOut(`รอดได้ ${Math.max(0, M.r)} รอบ`);
-  w3Done(dt, colorEnd, () => M.cph === 'end' || !M.players.some(p => !p.dead && !p.gone) || (M.players.filter(p => !p.gone).length > 1 && M.players.filter(p => !p.dead && !p.gone).length <= 1)); }
+  w3Done(dt, colorEnd, () => M.cph === 'end'); }
 function colorEnd() { const M = MG, rank = w3Rank(p => p.row); rank.forEach((p, k) => { if (!p.dead) p.pts += 100; }); const P = M.players[0];
   showResult(rank, p => 'รอบ ' + (p.row || 0), `รอดได้ ${P.row || 0}/${CB_ROUNDS} รอบ`, 6 + (P.cq || 0)); }
 
@@ -2175,7 +2192,7 @@ function floorTick(dt) { const M = MG; M.t -= dt;
   M.ft && M.ft.forEach(t => { if (t.t > 0) { t.t -= dt; t.m.position.y = FF_LAY[t.L] - .25 + Math.sin(t.t * 60) * .05; if (t.t <= 0) { t.on = 0; t.t = 0; } } else if (!t.on && t.m.visible) { t.vy -= 30 * dt; t.m.position.y += t.vy * dt; if (t.m.position.y < FF_LAY[t.L] - 15) t.m.visible = false; } });
   if (!M.meDead) { P.pts = Math.round(M.el * 2) + P.ok * 40; P.row = Math.round(M.el); if (me.userData.y < -34) meOut(`รอดได้ ${M.el.toFixed(0)} วินาที`); }
   if (M.el % .5 < dt) floorHud();
-  w3Done(dt, floorEnd, () => !M.players.some(p => !p.dead && !p.gone) || (M.players.filter(p => !p.gone).length > 1 && M.players.filter(p => !p.dead && !p.gone).length <= 1)); }
+  w3Done(dt, floorEnd, () => false); }
 function floorEnd() { const M = MG, rank = w3Rank(p => p.pts); pqHide(); rank.forEach(p => { if (!p.dead) p.pts += 100; }); const P = M.players[0];
   showResult(rank, p => p.dead ? 'ร่วง' : 'รอด!', `ตอบถูก ${P.ok} ข้อ`, 6 + (P.cq || 0)); }
 
@@ -2216,13 +2233,13 @@ function meteorTick(dt) { const M = MG; M.t -= dt;
     const hgt = Math.max(0, (mt.t - el) * 30); rk.visible = el < mt.t; rk.position.set(mt.x + hgt * .35, hgt, mt.z - hgt * .2); rk.scale.setScalar(mt.r * .42); rk.rotation.set(.35, 0, -.3); rk.userData.core.rotation.x += dt * 4;
     if (!mt.hit && el >= mt.t) { mt.hit = 1; for (let i = 0; i < 3; i++) puff(MTX + mt.x, 0, MTZ + mt.z, 1); const sc = M.scar[M.scarI++ % M.scar.length]; sc.m.position.x = mt.x; sc.m.position.z = mt.z; sc.m.scale.setScalar(mt.r * .8); sc.t = 3;
       { const dd = Math.hypot(lx - mt.x, lz - mt.z); if (dd < 12 && (M.boomT || 0) < el) { M.boomT = el + .15; sfx('boom'); } }
-      if (!M.meDead && M.inv <= 0 && Math.hypot(lx - mt.x, lz - mt.z) < mt.r && me.userData.y < 2.5) { M.hp--; M.inv = 1.4; me.userData.vy = 12; sfx('hurt'); toast(M.hp > 0 ? `โดนหินลาวา! เหลือหัวใจ ${M.hp}` : 'หัวใจหมดแล้ว!'); $('toast').style.background = '#FF4D6D'; meteorHud(); if (M.hp <= 0) meOut(`รอดถึงคลื่น ${w + 1}`); } } }
+      if (!M.meDead && M.inv <= 0 && Math.hypot(lx - mt.x, lz - mt.z) < mt.r && me.userData.y < 2.5) { M.hp--; M.inv = 1.4; me.userData.vy = 12; sfx('hurt'); toast(M.hp > 0 ? `โดนหินลาวา! เหลือหัวใจ ${M.hp}` : 'หัวใจหมดแล้ว! เกิดใหม่'); $('toast').style.background = '#FF4D6D'; meteorHud(); if (M.hp <= 0) meOut(`รอดถึงคลื่น ${w + 1}`); } } }
   for (; ri < M.ring.length; ri++) { M.ring[ri].visible = false; M.rock[ri].visible = false; }
   M.scar.forEach(s => { if (s.t > 0) { s.t -= dt; s.m.material.opacity = Math.min(.55, s.t * .3); s.g.material.opacity = Math.min(.8, s.t * .4); } });
   if (into > MT_RAIN + .5 && M.askW !== w && w < MT_WAVES - 1) { M.askW = w; w3Ask('ช่วงพัก · ตอบถูกได้หัวใจคืน', 7, () => { M.hp = Math.min(3, M.hp + 1); sfx('heal'); meteorHud(); }); }
   if (!M.meDead) { P.saves = M.hp; P.row = w + 1; P.pts = Math.round(el * 2) + P.ok * 40; if (me.userData.y < -12) { sfx('fall'); meOut(`ตกเกาะที่คลื่น ${w + 1}`); } }
   if (el % .5 < dt) meteorHud();
-  w3Done(dt, meteorEnd, () => !M.players.some(p => !p.dead && !p.gone) || (M.players.filter(p => !p.gone).length > 1 && M.players.filter(p => !p.dead && !p.gone).length <= 1)); }
+  w3Done(dt, meteorEnd, () => false); }
 function meteorEnd() { const M = MG, rank = w3Rank(p => p.pts); pqHide(); meteorIsle(MT_R0); rank.forEach(p => { if (!p.dead) p.pts += 100; }); const P = M.players[0]; me.visible = true;
   showResult(rank, p => p.dead ? 'คลื่น ' + (p.row || 1) : 'รอด!', `ตอบถูก ${P.ok} ข้อ · เหลือหัวใจ ${Math.max(0, M.hp)}`, 6 + (P.cq || 0)); }
 
@@ -2480,7 +2497,7 @@ function startGame(m, net) { NETM = net || null; sfx('portal'); playSong(CUR_GAM
 // ---------- ตกแล้วตกรอบ: ไม่ได้เล่นต่อ ----------
 function payOnce(want, pts) { const M = MG; if (M.paid) return M.paidGain || 0; setTimeout(() => sfx('coin'), 250); const g = coinGain(want); coins += g; myScore += pts; GSCORE[CUR_GAME] = (GSCORE[CUR_GAME] || 0) + pts; save('proto3d-gscore', GSCORE); save('proto3d-coins', coins); save('proto3d-score', myScore); $('coinN').textContent = coins; drawBoard(); netHelloAll(); M.paid = 1; M.paidGain = g; return g; }
 const deadOrder = (a, b) => (a.dead ? 1 : 0) - (b.dead ? 1 : 0) || (a.dead && b.dead ? b.deadAt - a.deadAt : 0);
-function deathCheck() { const M = MG; M.players.forEach(p => { if (p.dead || p.net) return; const U = p.av.userData, y = p.me ? me.userData.y : U.y; if (U.fall && y < -11) { p.dead = 1; p.deadAt = performance.now(); if (p.me) meDied(); else p.av.visible = false; } }); }
+function deathCheck() { const M = MG; M.players.forEach(p => { if (p.dead || p.net) return; const U = p.av.userData, y = p.me ? me.userData.y : U.y; if (p.me && M.type !== 'tug' && U.fall && y < -11) { meRespawn('ตก!'); return; } if (!p.me && U.fall && y < -11 && (!M.type || ['lava', 'color', 'floor', 'meteor'].includes(M.type))) { botRespawn(p); return; } if (U.fall && y < -11) { p.dead = 1; p.deadAt = performance.now(); if (p.me) meDied(); else p.av.visible = false; } }); }
 function meDied() { const M = MG; if (M.meDead) return; sfx('out'); M.meDead = 1; me.visible = false; pqHide(); const P = M.players[0];
   const detail = M.deadTxt ? M.deadTxt : M.type === 'race' ? `ผ่านได้ ${P.gi} จาก ${GATES.length} ประตู` : M.type === 'bridge' ? `ข้ามได้ ${P.row + 1} จาก ${BROWS} แถว` : `รอดได้ ${M.r} จาก ${M.qs.length} ข้อ`;
   if (M.type === 'race') P.pts = P.gi * 60 + P.first * 40; const gain = payOnce(4 + (P.cq || 0), P.pts || 0);
@@ -3045,6 +3062,7 @@ function frame(now) {
   if (shopOn()) { /* แต่งตัวอยู่: หยุดเดิน */ } else { me.position.x += vx * dt; me.position.z += vz * dt; }
   if (shiftLock && !shopOn() && !(MG && MG.localPos) && !(MG && MG.type === 'tug')) { const tgt = Math.atan2(fx, fz); let d = tgt - me.rotation.y; d = Math.atan2(Math.sin(d), Math.cos(d)); me.rotation.y += d * Math.min(1, dt * 16); }
   else if (sp > .1 && !shopOn()) { const tgt = Math.atan2(vx, vz); let d = tgt - me.rotation.y; d = Math.atan2(Math.sin(d), Math.cos(d)); me.rotation.y += d * Math.min(1, dt * 12); }
+  { const U0 = me.userData; if (MG && MG.ph === 'run' && !U0.fall && (U0.onG || U0.y <= .02) && U0.y > -1) { MG.shT = (MG.shT || 0) - dt; if (MG.shT <= 0) { MG.shT = .3; (MG.safeHist = MG.safeHist || []).push([me.position.x, U0.y, me.position.z]); if (MG.safeHist.length > 4) MG.safeHist.shift(); } } }
   const U = me.userData; if (MG && MG.ground && !U.fall) { U.vy -= (U.vy > 0 ? 46 : 66) * dt; const ny = U.y + U.vy * dt, gy = MG.ground(me.position.x, me.position.z, U.y); if (gy != null && U.vy <= 0 && ny <= gy && U.y >= gy - 1.2) { U.y = gy; U.vy = 0; U.onG = 1; } else { U.y = Math.max(-80, ny); U.onG = 0; } }
   else if (MG && U.fall) { U.vy -= 40 * dt; U.y = Math.max(-15, U.y + U.vy * dt); } else { U.vy -= (U.vy > 0 ? 46 : 66) * dt; U.y = Math.max(0, U.y + U.vy * dt); if (U.y === 0) U.vy = 0; } me.position.y = U.y; U.air = MG && MG.ground ? !U.onG : U.y > .05;
   if (MG && MG.clamp) MG.clamp(me.position);
