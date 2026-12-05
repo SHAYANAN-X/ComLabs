@@ -895,7 +895,7 @@ const patS = (kind, col) => { const k = kind + col; return PATS2[k] || (PATS2[k]
 
 function makeSmooth(o, target = scene) {
   const A = new T.Group(); let body = new T.Group(); A.add(body);
-  const HK = 1.45, headG = new T.Group(); headG.scale.set(HK, HK, HK); headG.position.y = 3.4 - 3.45 * HK; body.add(headG); let cur = headG;
+  const HK = 1.45, headG = new T.Group(); headG.scale.set(HK, HK, HK); headG.position.y = 3.26 - 3.45 * HK; body.add(headG); let cur = headG;
   const O = OUTFITS[o.outfit] || OUTFITS.uniform, girl = o.g === 'g'; let noLock = false;
   const add = (geo, mat, x = 0, y = 0, z = 0, parent = cur) => { const m = new T.Mesh(geo, mat); m.position.set(x, y, z); m.castShadow = true; parent.add(m); return m; };
   const ball = (r, mat, x, y, z, sx = 1, sy = 1, sz = 1, parent = cur) => { const m = add(new T.SphereGeometry(r, 18, 14), mat, x, y, z, parent); m.scale.set(sx, sy, sz); return m; };
@@ -936,9 +936,9 @@ function makeSmooth(o, target = scene) {
   const hs = o.hair || 'short', topHat = ['catbeanie', 'beanie', 'cap', 'bubble', 'bunhood', 'hoodup', 'beanram', 'cathoodpk', 'pombean', 'bearbean', 'cathoodw', 'flowerhat'].includes(o.hat);
   if (hs === 'mohawk') { [[.5, 0], [.2, 0], [.15, Math.PI], [.5, Math.PI], [.85, Math.PI]].forEach(([th, ph]) => lock(th, ph, .5, .13, 1)); }
   else if (hs === 'afro') { cap(1.45, -.35, 1.08); [[.25, 0], [.55, .9], [.55, -.9], [.55, 2], [.55, -2], [.6, Math.PI], [1.0, 1.5], [1.0, -1.5], [1.0, 2.4], [1.0, -2.4], [1.3, Math.PI], [.2, Math.PI]].forEach(([th, ph]) => ball(.34, hairM, Math.sin(th) * Math.sin(ph) * R * 1.05, HC + Math.cos(th) * R * 1.05, Math.sin(th) * Math.cos(ph) * R * 1.05 - .05)); }
-  else cap(1.78, -.62, 1.075, HAIRF[hs] ? Mt(hlum > .78 ? mixHex(hcol, '#BFC1DA', .45) : mixHex(hcol, '#000000', hdark ? .14 : .08), true) : hairM);
+  else if (!HAIRF[hs]) cap(1.78, -.62, HAIRF[hs] ? 1.11 : 1.075, HAIRF[hs] ? Mt(hlum > .78 ? mixHex(hcol, '#D9DAEA', .35) : mixHex(hcol, '#000000', hdark ? .04 : .03), true) : hairM);
   // ===== ผมแบบเส้น (strand hair): สร้างเส้นผมปลายแหลมหลายร้อยเส้นรวมเป็นก้อนเดียว ไล่สีโคนเข้มปลายสว่าง =====
-  const HF = HAIRF[hs]; if (HF) { const G0 = Object.assign({ s: .4, b: .45 }, HF); if (!topHat && Math.max(G0.s, G0.b) > .62) mass(Math.max(G0.s, G0.b) * .92, 1.25, .96, Mt(hlum > .78 ? mixHex(hcol, '#B4B6D2', .55) : mixHex(hcol, '#000000', hdark ? .3 : .22), true)); noLock = true; const G = Object.assign({ f: .3, s: .4, b: .45, puff: .25, grav: 1.2, curl: 0, jit: .25, w: .19, n: 620, eye: 0, swept: 0, tipIn: 0 }, HF), rnd = mulberry((hs.length * 977 + 13) | 0);
+  const HF = HAIRF[hs]; if (HF) { const G0 = Object.assign({ s: .4, b: .45 }, HF); if (false) mass(Math.max(G0.s, G0.b) * .92, 1.25, .96, Mt(hlum > .78 ? mixHex(hcol, '#B4B6D2', .55) : mixHex(hcol, '#000000', hdark ? .3 : .22), true)); noLock = true; const G = Object.assign({ f: .3, s: .4, b: .45, puff: .25, grav: 1.2, curl: 0, jit: .25, w: .19, n: 620, eye: 0, swept: 0, tipIn: 0 }, HF), rnd = mulberry((hs.length * 977 + 13) | 0);
     const P = [], C = [], I = [], hx2 = c => { const v = parseInt(c.slice(1), 16); return [(v >> 16 & 255) / 255, (v >> 8 & 255) / 255, (v & 255) / 255]; }, base = hx2(hcol), alt = altM ? hx2(altC) : null, cy0 = HC;
     const nrm = v => { const l = Math.hypot(v[0], v[1], v[2]) || 1; return [v[0] / l, v[1] / l, v[2] / l]; }, crs = (a, b) => [a[1] * b[2] - a[2] * b[1], a[2] * b[0] - a[0] * b[2], a[0] * b[1] - a[1] * b[0]], dt3 = (a, b) => a[0] * b[0] + a[1] * b[1] + a[2] * b[2];
     const lenAt = (ph, th) => { const t = Math.abs(Math.atan2(Math.sin(ph), Math.cos(ph))) / Math.PI; let L = t < .5 ? G.f + (G.s - G.f) * (t / .5) : G.s + (G.b - G.s) * ((t - .5) / .5); if (G.swept) L += G.swept * Math.max(0, -Math.sin(ph)) * (t < .35 ? 1 : 0); return L; };
@@ -954,7 +954,7 @@ function makeSmooth(o, target = scene) {
     let shadeK = 1; const UV = [], NC = 5, WHITE = (base[0] * .3 + base[1] * .59 + base[2] * .11) > .78, SHD = WHITE ? [.8, .81, .88] : null;
     const emit = (pts, dirs, w, sel, L, crown) => { const v0 = P.length / 3, m = pts.length - 1, thin = w < .1, u0 = thin ? .38 : 0, u1 = thin ? .58 : 1;
       pts.forEach((pt, k) => { const t = k / m, d = dirs[k], out = nrm([pt[0], pt[1] - cy0, pt[2]]), bn = nrm(crs(d, out)); let nn = nrm(crs(bn, d)); if (dt3(nn, out) < 0) nn = nn.map(v => -v);
-        const tu = Math.max(0, (t - .45) / .55), tipS = t < .45 ? 1 : Math.pow(Math.max(0, 1 - tu * tu), .5) * Math.pow(1 - tu, .45), ww = w * (crown ? Math.min(1, .6 + t * 2.2) : 1) * (1 + .12 * Math.sin(t * Math.PI)) * tipS * (topHat ? .7 : 1), bul = ww * (topHat ? .1 : .42);
+        const tu = Math.max(0, (t - .45) / .55), tipS = t < .45 ? 1 : Math.pow(Math.max(0, 1 - tu * tu), .5) * Math.pow(1 - tu, .45), ww = w * (crown ? Math.min(1, .6 + t * 2.2) : 1) * (1 + .12 * Math.sin(t * Math.PI)) * tipS * (topHat ? .7 : 1), bul = ww * (topHat ? .1 : .3);
         let col = (sel ? alt : base).slice(); if (hs === 'ombre' && alt) { const uu = Math.min(1, t * 1.3 * Math.min(1, L / .8)); col = col.map((c, j) => c + (alt[j] - c) * uu); }
         { const ld = !hdark, rootC = WHITE ? [.82, .83, .9] : ld ? [.36, .37, .43] : col.map(v => v * .55), tipC = ld ? [1, 1, 1] : col.map(v => Math.min(1, v + .1)), ra = WHITE ? .5 : ld ? .45 : .5, ta = ld ? .3 : .2, rt = Math.max(0, 1 - t / .16) * (shadeK < .9 || (Math.abs(pts[0][0]) < R * .25 && pts[0][2] > 0 && pts[0][1] > cy0 + R * .6) ? 1 : .3), tt = Math.max(0, (t - .55) / .45); col = col.map((v, j) => v + (rootC[j] - v) * ra * rt * rt + (tipC[j] - v) * ta * tt); }
         const lam = (hdark ? .74 : .8) + .32 * Math.max(0, out[0] * .3 + out[1] * .75 + out[2] * .58), occ = pt[1] < cy0 - R * .6 ? .92 : 1, ring = Math.exp(-Math.pow((pt[1] - cy0 - R * .48) / (R * .12), 2)) * .1, sh = shadeK * lam * occ + ring;
@@ -968,37 +968,43 @@ function makeSmooth(o, target = scene) {
     const onHead = (n, r) => { const rr = R * r * sqR(n[0], n[1], n[2]); return [n[0] * rr, cy0 + n[1] * rr, n[2] * rr]; };
     // ปอยผม: เริ่มชิดแนวแสกกลาง (ด้านหน้า) หรือขวัญ (ด้านหลัง) ไล่แนบหนังหัวเป็นเส้นโค้ง (slerp) ถึงไรผม แล้วตกลงอิสระ มีพลิ้วเป็นรูปตัว S และปลายดีดออก
     const flow = (ph, Lf, w, lay, front, sel, shade = 1) => { const thE = hairline(ph) + (lay - 1) * .035 + (topHat ? .06 : 0), rel = Math.atan2(Math.sin(ph - crX), Math.cos(ph - crX)), ap = Math.abs(rel), sg = rel >= 0 ? 1 : -1;
-      let n0; if (topHat) n0 = dirOf(Math.min(thE - .05, .95), ph); else if (ap < 1.7) { const along = ap / 1.7; n0 = dirOf(.44 - along * .34 + rnd() * .05, crX + sg * (.06 + rnd() * .05 + along * .2)); } else n0 = dirOf(.08 + rnd() * .07, ph);
-      const n1 = dirOf(thE, ph), om = Math.acos(Math.max(-1, Math.min(1, dt3(n0, n1)))), so = Math.sin(om) || 1, NS = 8, pts = [], r0 = (topHat ? 1.03 + lay * .015 : 1.05 + lay * .06) + rnd() * .014, bul = topHat ? 0 : .07 + G.puff * .24;
+      let n0; if (topHat) n0 = dirOf(Math.min(thE - .05, .95), ph); else if (ap < 1.7) { const along = ap / 1.7; n0 = dirOf(Math.max(.48, thE - .6) + rnd() * .04, crX + (ph - crX) * .7); } else n0 = dirOf(Math.max(.5, thE - .75) + rnd() * .05, ph);
+      const n1 = dirOf(thE, ph), om = Math.acos(Math.max(-1, Math.min(1, dt3(n0, n1)))), so = Math.sin(om) || 1, NS = 8, pts = [], r0 = (topHat ? 1.03 + lay * .015 : 1.1 + lay * .04) + rnd() * .01, bul = topHat ? 0 : .04 + G.puff * .14;
       for (let k = 0; k <= NS; k++) { const t = k / NS, a1 = Math.sin((1 - t) * om) / so, a2 = Math.sin(t * om) / so, n = nrm([n0[0] * a1 + n1[0] * a2, n0[1] * a1 + n1[1] * a2, n0[2] * a1 + n1[2] * a2]); pts.push(onHead(n, r0 + bul * Math.sin(t * Math.PI * .85))); }
       let p = pts[NS].slice(), dir = nrm([p[0] - pts[NS - 1][0], p[1] - pts[NS - 1][1], p[2] - pts[NS - 1][2]]); const out = nrm([p[0], 0, p[2]]); dir = nrm([dir[0] + out[0] * G.puff * .6, dir[1], dir[2] + out[2] * G.puff * .6]);
       const S = Math.max(2, Math.round(Lf / .1)), ds = Lf / S, wave = G.curl * (rnd() * .5 + .75), wph = rnd() * 6, sd = [Math.cos(ph), 0, -Math.sin(ph)], flick = -.35, lift = 0;
       for (let k = 1; k <= S && Lf > .03; k++) { dir[1] -= G.grav * ds * 1.2; const sway = Math.sin(k * .7 + wph) * .07 + (wave ? Math.sin(k * .9 + wph) * wave * .45 : 0); dir[0] += sd[0] * sway; dir[2] += sd[2] * sway; if (k > S * .6) { dir[0] += out[0] * flick * ds * 4; dir[2] += out[2] * flick * ds * 4; dir[1] += lift * ds * 5; }
         dir = nrm(dir); p = [p[0] + dir[0] * ds, p[1] + dir[1] * ds, p[2] + dir[2] * ds];
-        const q = [p[0], p[1] - cy0, p[2]], qn = nrm(q), mr = R * (1.06 + lay * .06) * sqR(q[0], q[1], q[2]); if (Math.hypot(...q) < mr && p[1] > cy0 - R * 1.2) { p = [qn[0] * mr, cy0 + qn[1] * mr, qn[2] * mr]; const dd = dt3(dir, qn); dir = nrm([dir[0] - qn[0] * dd, dir[1] - qn[1] * dd, dir[2] - qn[2] * dd]); }
+        const q = [p[0], p[1] - cy0, p[2]], qn = nrm(q), mr = R * (1.1 + lay * .04) * sqR(q[0], q[1], q[2]); if (Math.hypot(...q) < mr && p[1] > cy0 - R * 1.2) { p = [qn[0] * mr, cy0 + qn[1] * mr, qn[2] * mr]; const dd = dt3(dir, qn); dir = nrm([dir[0] - qn[0] * dd, dir[1] - qn[1] * dd, dir[2] - qn[2] * dd]); }
         if (p[1] < cy0 - R * .95 && p[2] > -R * .35 && Math.abs(p[0]) < R * 1.25) { p[2] = Math.min(p[2], -R * .35 + (Math.abs(p[0]) > R * .9 ? R * .6 : 0)); }
         if (front && !G.eye && p[2] > R * .4 && p[1] < cy0 - .03) break; pts.push(p.slice()); }
       const dirs = pts.map((pt, k) => { const a2 = pts[Math.max(0, k - 1)], b2 = pts[Math.min(pts.length - 1, k + 1)]; return nrm([b2[0] - a2[0], b2[1] - a2[1], b2[2] - a2[2]]); });
       shadeK = (hdark ? [.86, .94, 1.0, 1.05] : [.86, .94, 1.0, 1.04])[lay] * shade * (.97 + rnd() * .06); emit(pts, dirs, w, sel, Lf + 1, 1); shadeK = 1; };
     const isFront = ph => Math.abs(Math.atan2(Math.sin(ph - crX), Math.cos(ph - crX))) < .95;
     // 4 ชั้น: ชั้นฐานปอยใหญ่สีเข้ม → ชั้นกลาง → ชั้นบนปอยเล็ก → ชั้นรายละเอียดเส้นบางสีสว่าง
-    [[0, 14, 1, 2.9], [1, 14, .98, 2.7], [2, 16, .9, 2.35]].forEach(([lay, N, lk, wk]) => { for (let i = 0; i < N; i++) { const ph = (i + rnd() * .7 + lay * .29) / N * Math.PI * 2, fr = isFront(ph); if (fr && G.cover && Math.sin(ph - crX) < .15 && lay > 0) continue;
-      let Lf = (fr && !G.eye ? Math.max(G.f, .46) : lenAt(ph, 1)) * lk * (1 + (rnd() - .5) * G.jit * .5); if (fr && !G.eye) Lf = Math.min(Lf, Math.max(G.f, .46) * 1.15); if (fr && topHat) Lf *= .75;
-      const sel = alt && ((hs === 'split' && Math.sin(ph) > 0) || (hs === 'streak' && rnd() < .28) || (hs === 'layered' && lay === 3 && Math.abs(Math.sin(ph)) > .55 && Math.cos(ph) > 0));
-      flow(ph, Lf, G.w * wk * (fr ? (G.fw || .85) : 1) * (.8 + rnd() * .4), lay, fr ? 1 : 0, sel); } });
-    // เส้นผมเส้นเล็กลอยฟู (flyaway) ให้ดูมีรายละเอียดแบบรูปตัวอย่าง
-    if (false) for (let i = 0; i < 0; i++) { const sd = i % 2 ? 1 : -1, ph = sd * (1.0 + rnd() * 1.4), th = .7 + rnd() * .45, pts = [sp(ph, th, 1.13)], out = nrm([Math.sin(ph), 0, Math.cos(ph)]); let q = pts[0].slice(), d = nrm([out[0], -.35, out[2]]); for (let k = 0; k < 6; k++) { d[1] -= .12; d = nrm([d[0] + out[0] * .08, d[1], d[2] + out[2] * .08]); q = [q[0] + d[0] * .07, q[1] + d[1] * .07, q[2] + d[2] * .07]; pts.push(q.slice()); } const dirs = pts.map((pt, k) => { const a2 = pts[Math.max(0, k - 1)], b2 = pts[Math.min(pts.length - 1, k + 1)]; return nrm([b2[0] - a2[0], b2[1] - a2[1], b2[2] - a2[2]]); }); shadeK = 1.05; emit(pts, dirs, G.w * .4, false, .5); shadeK = 1; }
-    // ปอยกรอบหน้า (ยาวถึงอก) สองข้าง
-    if (G.s > .6) [-1, 1].forEach(sd => { for (let i = 0; i < 4; i++) flow(sd * (.9 + i * .07), G.s * (.95 + rnd() * .2), G.w * 1.5, 2, 0, alt && hs === 'layered'); });
-    else [-1, 1].forEach(sd => { for (let i = 0; i < 3; i++) flow(sd * (.95 + i * .1), Math.max(.42, G.s) * (1 + rnd() * .25), G.w * 1.3, 2, 0, false); });
-    // เส้นผมชี้ฟูบนหัว (ahoge) สำหรับทรงยุ่ง
-    if (G.jit > .4 && !topHat) for (let i = 0; i < 1; i++) { const ph = (rnd() - .5) * 2, p0 = sp(ph, .12, 1.08), pts = [p0], dirs = []; let d = nrm([Math.sin(ph) * .4, .9, Math.cos(ph) * .4 - .3]); let q = p0.slice(); for (let k = 0; k < 5; k++) { d[1] -= .35; d = nrm(d); q = [q[0] + d[0] * .07, q[1] + d[1] * .07, q[2] + d[2] * .07]; pts.push(q.slice()); } pts.forEach((pt, k) => { const a2 = pts[Math.max(0, k - 1)], b2 = pts[Math.min(pts.length - 1, k + 1)]; dirs.push(nrm([b2[0] - a2[0], b2[1] - a2[1], b2[2] - a2[2]])); }); emit(pts, dirs, G.w * .5, false, .4); }
-    // ปอยผมปัดข้างปิดตาหนึ่งข้าง (cover = ความหนา 0..1): เส้นผมโค้งจากกลางกระหม่อมข้ามหน้าผากลงมาปิดตาขวาของตัวละคร
-    if (G.cover && !topHat) {
-      const N = Math.round(11 * G.cover); for (let i = 0; i < N; i++) { const u = i / Math.max(1, N - 1), ph0 = .55 + (rnd() - .5) * .25, th0 = topHat ? .95 : .3 + rnd() * .15, ph1 = -.35 - u * .55 + (rnd() - .5) * .12, th1 = 1.55 + u * .25 + rnd() * .2, pts = [], dirs = [];
-        for (let k = 0; k <= 9; k++) { const t = k / 9, e = t * t * (3 - 2 * t); pts.push(sp(ph0 + (ph1 - ph0) * e, th0 + (th1 - th0) * t, 1.07 + .06 * Math.sin(t * Math.PI) + i * .0015)); }
-        for (let k = 0; k <= 9; k++) { const a = pts[Math.max(0, k - 1)], b = pts[Math.min(9, k + 1)]; dirs.push(nrm([b[0] - a[0], b[1] - a[1], b[2] - a[2]])); }
-        shadeK = 1 + rnd() * .08; emit(pts, dirs, G.w * (1.5 + rnd() * .5), false, .9, 1); shadeK = 1; } }
+    // ===== ผมแบบเปลือกเรียบชิ้นเดียว (แบบผมตัวละครเกม): ด้านบนเรียบมน ปลายผมเป็นปอยแหลมมนเรียงรอบหัว ไม่มีปอยหลุดตัดกันมั่ว =====
+    { const M = 192, K = 30, NL = Math.round(20 + G.jit * 10), Rh = R * (topHat ? 1.04 : 1.1 + G.puff * .06), thEq = 1.72, isH = topHat;
+      const lockRnd = []; for (let i = 0; i < NL; i++) lockRnd.push(rnd());
+      const browT = 1.56 + (G.eye ? .16 : 0), Lf0 = Rh * Math.min(browT, .86 + Math.max(G.f, .4) / Rh), Ls0 = Rh * thEq + Math.max(.12, G.s - .2), Lb0 = Rh * thEq + Math.max(.18, G.b - .15);
+      const sm = (a, b, x) => { const t = Math.max(0, Math.min(1, (x - a) / (b - a))); return t * t * (3 - 2 * t); };
+      const baseL = ph => { const a = Math.abs(Math.atan2(Math.sin(ph), Math.cos(ph))), tf = sm(.55, 1.25, a), tb = sm(1.6, 2.6, a); let Lx = Lf0 + (Ls0 - Lf0) * tf; Lx += (Lb0 - Ls0) * tb;
+        if (G.cover && !topHat) { const c = Math.exp(-Math.pow((ph + .3) / .38, 2)); Lx += c * G.cover * (Rh * 2.15 - Lf0); } return isH ? Math.max(.08, Lx - .98 * Rh) : Lx; };
+      let LO = 1, FK = 0; const prof = (ph, sArc, Lx) => { const th0 = isH ? .98 : 0, th = th0 + sArc / Rh; const sph = t2 => { const n = dirOf(t2, ph), rr = Rh * LO * sqR(n[0], n[1], n[2]) * (1 + FK * Math.max(0, t2 - 1.1) * .25); return [n[0] * rr, cy0 + n[1] * rr, n[2] * rr]; };
+        if (th <= thEq) return sph(th); const P0 = sph(thEq), d = (th - thEq) * Rh, out = nrm([P0[0], 0, P0[2]]), fl = .1 + G.puff * .25, wv = G.curl ? Math.sin(d * 7 + ph * 3) * G.curl * .06 : 0, endT = Math.max(0, (sArc - (Lx - .22)) / .22), tin = (G.tipIn || .15) * endT * endT * .3;
+        const fk = FK * endT * .25; return [P0[0] + out[0] * (d * fl + wv - tin + fk), P0[1] - d + fk * .4, P0[2] + out[2] * (d * fl + wv - tin + fk)]; };
+      const v0 = P.length / 3, cols = [];
+      for (let j = 0; j <= M; j++) { const ph = j / M * Math.PI * 2 - Math.PI, x = (j / M) * NL + .5, li = Math.floor(x) % NL, fr = x - Math.floor(x), c = 1 - Math.abs(2 * fr - 1), ap = Math.abs(ph);
+        const front = ap < .7 && !(G.cover && ph < .25 && ph > -.9), dep = (front ? .2 : .14 + G.jit * .14) + (ap > 1.6 ? .06 : 0), Lx = baseL(ph) * (1 + (lockRnd[li] - .5) * G.jit * .35), Lend = Lx - dep + dep * Math.pow(c, .55);
+        cols.push({ ph, c, li, Lend, sel: alt && ((hs === 'split' && Math.sin(ph) > 0) || (hs === 'streak' && lockRnd[li] < .3) || ((hs === 'layered') && ap < 1.4 && ap > .6)) }); }
+      cols.forEach(({ ph, c, li, Lend, sel }) => { LO = 1 + (lockRnd[li] - .5) * (.025 + G.jit * .05) * (isH ? 0 : 1); FK = isH ? 0 : G.jit > .4 ? (lockRnd[(li + 3) % NL] < .5 ? 1 : 0) * G.jit * .55 : 0; for (let k = 0; k <= K; k++) { const t = k / K, sA = t * Lend, pt = prof(ph, sA, Lend); P.push(pt[0], pt[1], pt[2]); UV.push(.5, 1 - t);
+          let col = (sel ? alt : base).slice(); if (hs === 'ombre' && alt) { const u = sm(.4, 1, sA / Math.max(.6, Lend)); col = col.map((v, j) => v + (alt[j] - v) * u); }
+          const out = nrm([pt[0], pt[1] - cy0, pt[2]]), lam = (hdark ? .78 : .84) + .26 * Math.max(0, out[0] * .3 + out[1] * .75 + out[2] * .58), groove = 1 - (.2 + .25 * t) * Math.pow(1 - c, 3) * sm(.05, .3, t), ring = Math.exp(-Math.pow((sA / Rh - (isH ? 1.2 : .62)) / .12, 2)) * .1 * (.6 + .4 * c), root = 1 - .08 * (1 - sm(0, .25, t)), tip = 1 + .06 * sm(.75, 1, t);
+          const f = lam * groove * root * tip * (.97 + lockRnd[li] * .06) + ring;
+          if (WHITE) { const dk = Math.max(0, Math.min(1, (1.02 - f) * 1.25)), hi = Math.max(0, f - 1.02) * .8; C.push(...col.map((v, j) => Math.min(1, v * (1 - dk) + v * SHD[j] * dk + hi))); } else C.push(...col.map(v => Math.min(1, v * f))); } });
+      for (let j = 0; j < M; j++) for (let k = 0; k < K; k++) { const a = v0 + j * (K + 1) + k, b = a + 1, cc = a + K + 1, d = cc + 1; I.push(a, cc, b, b, cc, d); }
+      // ด้านในของผม (สีเข้มกว่า) ให้มีความหนา เวลามองจากด้านล่าง/ข้างไม่เห็นเป็นแผ่นบาง
+      const v1 = P.length / 3; for (let j = 0; j <= M; j++) { const { ph, Lend, li } = cols[j]; LO = 1 + (lockRnd[li] - .5) * (.025 + G.jit * .05) * (isH ? 0 : 1); FK = isH ? 0 : G.jit > .4 ? (lockRnd[(li + 3) % NL] < .5 ? 1 : 0) * G.jit * .55 : 0; for (let k = 0; k <= K; k++) { const t = k / K, pt = prof(ph, t * Lend, Lend), o = nrm([pt[0], 0, pt[2]]); P.push(pt[0] - o[0] * .035, pt[1] + .01, pt[2] - o[2] * .035); UV.push(.5, 1 - t); const dkc = (cols[j].sel ? alt : base).map(v => v * (hdark ? .55 : WHITE ? .82 : .68)); C.push(...dkc); } }
+      for (let j = 0; j < M; j++) for (let k = 0; k < K; k++) { const a = v1 + j * (K + 1) + k, b = a + 1, cc = a + K + 1, d = cc + 1; I.push(a, b, cc, b, d, cc); } }
     // มัดผม (หางม้า/แกละ): เส้นผมหลายสิบเส้นห้อยลงจากจุดมัด
     const bundle = (tx, ty, tz, L, sp, cnt, out, curl = 0) => { for (let i = 0; i < cnt; i++) { const a = rnd() * 6.28, rr = Math.sqrt(rnd()) * sp; let p = [tx + Math.cos(a) * rr, ty + Math.sin(a) * rr * .8, tz + (rnd() - .5) * sp * .6], dir = nrm([out[0] + (rnd() - .5) * .5, out[1] + (rnd() - .5) * .3, out[2] + (rnd() - .5) * .5]);
       const S = 10, Li = L * (.8 + rnd() * .3), ds = Li / S, pts = [p.slice()], dirs = [dir.slice()], wph = rnd() * 6;
@@ -1117,7 +1123,7 @@ function makeSmooth(o, target = scene) {
   lathe(tp, torsoM, 0, 0, 0, body, 28).scale.z = ZS;
   const torsoR = y => { for (let i = 0; i < tp.length - 1; i++) { const [r0, y0] = tp[i], [r1, y1] = tp[i + 1]; if (y <= y0 && y >= y1) return r0 + (r1 - r0) * (y0 - y) / ((y0 - y1) || 1); } return TR; }, onTorso = (x, y, lift = .02) => { const r = torsoR(y); return Math.sqrt(Math.max(0, 1 - (x / r) ** 2)) * r * ZS + lift; };
   // คอ
-  add(new T.CylinderGeometry(.27, .3, .46, 18), skin, 0, 2.58, 0, bodyRoot);
+  add(new T.CylinderGeometry(.27, .3, .34, 18), skin, 0, 2.5, 0, bodyRoot);
   if (O.front === 'hoodie' || O.front === 'redjk') { const hd = add(new T.TorusGeometry(.3, .11, 10, 24), shirtM, 0, 2.0, -.14); hd.rotation.x = Math.PI / 2 - .25; hd.scale.set(1.15, .85, 1); }
   const pantsLike = O.lower === 'pants' || O.lower === 'wide' || O.lower === 'shorts' || (O.lower === 'auto' && !girl);
   if (pantsLike) lathe([[0, .9], [TR * .62, .91], [TR * .91, .97], [TR * .945, 1.08], [TR * .94, 1.18], [0, 1.19]], lowM, 0, 0, 0, body, 28).scale.z = ZS + .01;
@@ -1175,7 +1181,7 @@ function makeSmooth(o, target = scene) {
   if (back === 'tailcow' || back === 'taildev') { const tm = Mt(back === 'tailcow' ? '#FFFFFF' : '#F4F0F2'), tg = new T.Group(); tg.position.set(0, 1.0, -.32); body.add(tg); for (let k = 0; k < 7; k++) ball(.045, tm, Math.sin(k * .7) * .12, -k * .09, -k * .05, 1, 1, 1, tg); if (back === 'tailcow') ball(.09, Mt('#1E1A22'), Math.sin(4.9) * .12, -.66, -.38, 1, 1.4, 1, tg); else { const tip = add(new T.ConeGeometry(.09, .18, 4), Mt('#2A2230'), Math.sin(4.9) * .12, -.68, -.38, tg); tip.rotation.x = Math.PI; } }
   if (back === 'katana') { const kg = new T.Group(); kg.position.set(0, 1.5, -.42); kg.rotation.z = .75; body.add(kg); add(new T.BoxGeometry(.07, 1.7, .05), Mt('#E6E8EE'), 0, .25, 0, kg); add(new T.BoxGeometry(.11, 1.25, .08), Mt(VC.back || '#1D1F26'), 0, .05, -.02, kg); add(new T.CylinderGeometry(.13, .13, .04, 12), Mt('#F2B705'), 0, -.6, 0, kg); add(new T.CylinderGeometry(.05, .05, .45, 8), Mt('#7A2335'), 0, -.85, 0, kg); }
   if (back === 'shark') { const sk2 = new T.Group(); sk2.position.set(.6, 1.3, .2); sk2.rotation.z = -.35; body.add(sk2); ball(1, Mt('#4A7FC1'), 0, 0, 0, .22, .6, .22, sk2); ball(1, Mt('#F7D9D2'), 0, -.05, .1, .17, .46, .14, sk2); const fin = new T.Mesh(new T.ConeGeometry(.1, .25, 8), Mt('#4A7FC1')); fin.position.set(0, 0, -.25); fin.rotation.x = -Math.PI / 2; sk2.add(fin); ball(1, Mt('#4A7FC1'), 0, -.6, 0, .28, .1, .08, sk2); ball(.025, Mt('#1E1626'), .09, .38, .19, 1, 1, 1, sk2); }
-  if (o.name && !o.me) { const l = label([o.name], { tag: 1, w: 1.9 }); l.position.y = hat === 'crown' || hat === 'catband' || hat === 'catbeanie' || hs === 'buns' || hat === 'bubble' || hat === 'halo' ? 5.15 : 4.8; A.add(l); }
+  if (o.name && !o.me) { const l = label([o.name], { tag: 1, w: 1.9 }); l.position.y = hat === 'crown' || hat === 'catband' || hat === 'catbeanie' || hs === 'buns' || hat === 'bubble' || hat === 'halo' ? 5.0 : 4.66; A.add(l); }
   A.userData = { arms, legs, body: bodyRoot, wings, ph: Math.random() * 6, vy: 0, y: 0, smooth: 1, head: headG, face: faceU, ears: earsA.length ? earsA : null, earT: 1 + Math.random() * 3, blink: 1 + Math.random() * 3 }; target.add(A); return A;
 }
 const shopOn = () => $('shop').classList.contains('on');
