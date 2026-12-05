@@ -990,12 +990,13 @@ function makeSmooth(o, target = scene) {
     // ===== ผมแบบเปลือกเรียบชิ้นเดียว (แบบผมตัวละครเกม): ด้านบนเรียบมน ปลายผมเป็นปอยแหลมมนเรียงรอบหัว ไม่มีปอยหลุดตัดกันมั่ว =====
     { const M = 192, K = 30, NL = Math.round(20 + G.jit * 10), Rh = R * (topHat ? 1.04 : 1.1 + G.puff * .06), thEq = 1.72, isH = topHat;
       const lockRnd = []; for (let i = 0; i < NL; i++) lockRnd.push(rnd());
-      const Lf0 = Rh * 1.6, Ls0 = Rh * thEq + Math.max(.12, G.s - .2), Lb0 = Rh * thEq + Math.max(.18, G.b - .15);
+      const Lf0 = Rh * 1.6, Ls0 = Rh * thEq + Math.max(.12, G.s - .2), Lb0 = Rh * thEq + Math.max(.1, G.b - .32);
       const sm = (a, b, x) => { const t = Math.max(0, Math.min(1, (x - a) / (b - a))); return t * t * (3 - 2 * t); };
-      const baseL = ph => { const a = Math.abs(Math.atan2(Math.sin(ph), Math.cos(ph))), tf = sm(.55, 1.25, a), tb = sm(1.6, 2.6, a); let Lx = Lf0 + (Ls0 - Lf0) * tf; Lx += (Lb0 - Ls0) * tb; Lx += Math.exp(-Math.pow((a - .78) / .22, 2)) * (G.fl || .15) * Rh * 1.3;
+      const thQ = ph => isH ? thEq : thEq + .72 * sm(1.35, 2.7, Math.abs(Math.atan2(Math.sin(ph), Math.cos(ph))));
+      const baseL = ph => { const a = Math.abs(Math.atan2(Math.sin(ph), Math.cos(ph))), tf = sm(.55, 1.25, a), tb = sm(1.6, 2.6, a); let Lx = Lf0 + (Ls0 - Lf0) * tf; Lx += (Lb0 - Ls0) * tb + (thQ(ph) - thEq) * Rh; Lx += Math.exp(-Math.pow((a - .78) / .22, 2)) * (G.fl || .15) * Rh * 1.3;
         if (G.cover && !topHat) { const c = Math.exp(-Math.pow((ph + .3) / .38, 2)); Lx += c * G.cover * (Rh * 2.15 - Lf0); } return isH ? Math.max(.08, Lx - .98 * Rh) : Lx; };
       let LO = 1, FK = 0, CV = 0; const prof = (ph, sArc, Lx) => { const th0 = isH ? .98 : 0, th = th0 + sArc / Rh; const sph = t2 => { const n = dirOf(t2, ph), rr = Rh * LO * sqR(n[0], n[1], n[2]) * (1 + FK * Math.max(0, t2 - 1.1) * .25); return [n[0] * rr, cy0 + n[1] * rr, n[2] * rr]; };
-        if (th <= thEq) return sph(th); const P0 = sph(thEq), d = (th - thEq) * Rh, out = nrm([P0[0], 0, P0[2]]), fl = .1 + G.puff * .25, wv = G.curl ? Math.sin(d * 7 + ph * 3) * G.curl * .06 : 0, endT = Math.max(0, (sArc - (Lx - .22)) / .22), tin = (G.tipIn || .15) * endT * endT * .3;
+        const tQ = thQ(ph); if (th <= tQ) return sph(th); const P0 = sph(tQ), d = (th - tQ) * Rh, out = nrm([P0[0], 0, P0[2]]), fl = .1 + G.puff * .25, wv = G.curl ? Math.sin(d * 7 + ph * 3) * G.curl * .06 : 0, endT = Math.max(0, (sArc - (Lx - .22)) / .22), tin = (G.tipIn || .15) * endT * endT * .3;
         const fk = FK * endT * .25, cv = CV * Math.min(d, .35) * d * .9, sdv = [Math.cos(ph), 0, -Math.sin(ph)]; return [P0[0] + out[0] * (d * fl + wv - tin + fk) + sdv[0] * cv, P0[1] - d + fk * .4, P0[2] + out[2] * (d * fl + wv - tin + fk) + sdv[2] * cv]; };
       const v0 = P.length / 3, cols = [];
       for (let j = 0; j <= M; j++) { const ph = j / M * Math.PI * 2 - Math.PI, x = (j / M) * NL + .5, li = Math.floor(x) % NL, fr = x - Math.floor(x), c = 1 - Math.abs(2 * fr - 1), ap = Math.abs(ph);
@@ -1010,6 +1011,12 @@ function makeSmooth(o, target = scene) {
       // ด้านในของผม (สีเข้มกว่า) ให้มีความหนา เวลามองจากด้านล่าง/ข้างไม่เห็นเป็นแผ่นบาง
       const v1 = P.length / 3; for (let j = 0; j <= M; j++) { const { ph, Lend, li } = cols[j]; CV = (lockRnd[(li + 5) % NL] - .5) * .9; LO = 1 + (lockRnd[li] - .5) * (.025 + G.jit * .05) * (isH ? 0 : 1); FK = isH ? 0 : G.jit > .4 ? (lockRnd[(li + 3) % NL] < .5 ? 1 : 0) * G.jit * .55 : 0; for (let k = 0; k <= K; k++) { const t = k / K, pt = prof(ph, t * Lend, Lend), o = nrm([pt[0], 0, pt[2]]); P.push(pt[0] - o[0] * .035, pt[1] + .01, pt[2] - o[2] * .035); UV.push(.5, 1 - t); const dkc = (cols[j].sel ? alt : base).map(v => v * (hdark ? .55 : WHITE ? .82 : .68)); C.push(...dkc); } }
       for (let j = 0; j < M; j++) for (let k = 0; k < K; k++) { const a = v1 + j * (K + 1) + k, b = a + 1, cc = a + K + 1, d = cc + 1; I.push(a, b, cc, b, d, cc); } }
+    // หนังศีรษะมีผม: ชั้นผมแนบกะโหลกคลุมด้านข้าง-ท้ายทอยถึงต้นคอ ไม่ให้เห็นหนังหัวโล่งใต้ปอยผม (ไม่เหมือนวิกแปะหัวล้าน)
+    { const SM = 96, SK = 22, sm2 = (a, b, x) => { const t = Math.max(0, Math.min(1, (x - a) / (b - a))); return t * t * (3 - 2 * t); }, v2 = P.length / 3, cS = WHITE ? base.map((v, j) => v * [.86, .86, .9][j]) : base.map(v => v * (hdark ? .8 : .76));
+      for (let j = 0; j <= SM; j++) { const ph = j / SM * Math.PI * 2 - Math.PI, a = Math.abs(ph), lim = .8 + (2.55 - .8) * sm2(.55, 2.3, a) + Math.sin(ph * 9) * .03;
+        for (let k = 0; k <= SK; k++) { const t = k / SK, th = .02 + (lim - .02) * t, n = dirOf(th, ph), q = onHead(n, 1.035 - t * t * .01); P.push(...q); UV.push(.5, t);
+          const sh = .92 + .12 * Math.max(0, n[1]) - .14 * sm2(.75, 1, t); C.push(...cS.map(v => Math.min(1, v * sh))); } }
+      for (let j = 0; j < SM; j++) for (let k = 0; k < SK; k++) { const a = v2 + j * (SK + 1) + k, b = a + 1, cc = a + SK + 1, d = cc + 1; I.push(a, cc, b, b, cc, d, a, b, cc, b, d, cc); } }
     // มัดผม (หางม้า/แกละ): เส้นผมหลายสิบเส้นห้อยลงจากจุดมัด
     const bundle = (tx, ty, tz, L, sp, cnt, out, curl = 0) => { for (let i = 0; i < cnt; i++) { const a = rnd() * 6.28, rr = Math.sqrt(rnd()) * sp; let p = [tx + Math.cos(a) * rr, ty + Math.sin(a) * rr * .8, tz + (rnd() - .5) * sp * .6], dir = nrm([out[0] + (rnd() - .5) * .5, out[1] + (rnd() - .5) * .3, out[2] + (rnd() - .5) * .5]);
       const S = 10, Li = L * (.8 + rnd() * .3), ds = Li / S, pts = [p.slice()], dirs = [dir.slice()], wph = rnd() * 6;
