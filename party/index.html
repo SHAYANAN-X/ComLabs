@@ -787,19 +787,19 @@ function drawFace2(g, k, girl, blink, eyeC) {
     const path = () => { g.beginPath(); g.moveTo(...topC[0]); g.bezierCurveTo(...topC[1], ...topC[2], ...topC[3]); g.bezierCurveTo(...botC[1], ...botC[2], ...botC[3]); g.closePath(); };
     g.save(); path(); g.clip(); g.fillStyle = '#B9B6CC'; g.fillRect(x - 20, top - 6, 40, 20);
     const ir = g.createLinearGradient(0, top, 0, bot + 1); ir.addColorStop(0, '#07060D'); ir.addColorStop(.62, mixc(col, '#07060D', .82)); ir.addColorStop(.88, mixc(col, '#07060D', .3)); ir.addColorStop(1, mixc(col, '#FFFFFF', .45));
-    g.fillStyle = ir; g.beginPath(); g.ellipse(X(-1), EY + 1.8, 9.2, 10.5, 0, 0, 7); g.fill();
-    g.fillStyle = 'rgba(4,3,8,.8)'; g.fillRect(X(-1) - .45, EY - 3.5, .9, 8);
+    g.fillStyle = ir; g.beginPath(); g.ellipse(X(1.6), EY + 1.8, 8.8, 10.5, 0, 0, 7); g.fill();
+    g.fillStyle = 'rgba(4,3,8,.8)'; g.fillRect(X(1.6) - .45, EY - 3.5, .9, 8);
     g.restore();
     // ขอบตาบนแถบดำหนา (ติดกับขอบตา)
     g.fillStyle = ink; g.beginPath(); g.moveTo(...topC[0]); g.bezierCurveTo(...topC[1], ...topC[2], ...topC[3]); g.lineTo(X(w + 4.2), EY - 1.6); g.bezierCurveTo(X(w * .4), top - 4.6, X(-w - .6), top - 3.2, X(-w - .8), EY + 1.5); g.closePath(); g.fill();
     
-    g.fillStyle = '#FFFFFF'; g.beginPath(); g.arc(X(1.6), top + 3, 1.4, 0, 7); g.fill(); g.globalAlpha = .85; g.beginPath(); g.arc(X(-3.6), bot - 2.6, .9, 0, 7); g.fill(); g.globalAlpha = 1; };
+    g.fillStyle = '#FFFFFF'; g.beginPath(); g.arc(X(3.4), top + 3.4, 1.4, 0, 7); g.fill(); g.globalAlpha = .85; g.beginPath(); g.arc(X(-2), bot - 2.6, .9, 0, 7); g.fill(); g.globalAlpha = 1; };
   const glossy = (x, s, col) => gemEye(x, s, col);
   const deadpan = (x, s, col) => { // ตาง่วงเฉย ๆ แบบรูปตัวอย่าง: เปลือกตาหนาแบน ตาดำครึ่งวง
     g.save(); rr(x - 12, EY - 6, 24, 18, 8); g.clip(); g.fillStyle = '#FFFFFF'; g.fillRect(x - 13, EY - 7, 26, 20); g.fillStyle = col; g.beginPath(); g.arc(x + s * 1, EY + 2, 7.5, 0, 7); g.fill(); g.fillStyle = ink; g.beginPath(); g.arc(x + s * 1, EY + 2, 4, 0, 7); g.fill(); g.fillStyle = '#FFFFFF'; g.beginPath(); g.arc(x + s * 1 - 2.5, EY - 1, 1.8, 0, 7); g.fill(); g.restore();
     g.strokeStyle = ink; g.lineCap = 'round'; g.lineWidth = 5; g.beginPath(); g.moveTo(x - 14, EY - 5); g.lineTo(x + 14, EY - 6 - (s > 0 ? 1 : 0)); g.stroke(); g.lineWidth = 2; g.beginPath(); g.moveTo(x - 9, EY + 13); g.quadraticCurveTo(x, EY + 15, x + 9, EY + 13); g.stroke(); };
   const shut = (x, s, smile) => { g.strokeStyle = ink; g.lineCap = 'round'; g.lineWidth = 2.8; g.beginPath(); if (smile) { g.moveTo(x - 12, EY + 4); g.quadraticCurveTo(x, EY - 9, x + 12, EY + 4); } else { g.moveTo(x - 12, EY + 1); g.quadraticCurveTo(x, EY + 9, x + 12, EY + 1); } g.stroke(); if (girl) { g.lineWidth = 2.4; g.beginPath(); g.moveTo(x + s * 12, EY + (smile ? 4 : 1)); g.lineTo(x + s * 18, EY - 2); g.stroke(); } };
-  const brow = (dy = 0, tilt = 0) => { g.save(); g.translate(0, -2); brow0(dy, tilt); g.restore(); };
+  const brow = () => {}, browX = (dy = 0, tilt = 0) => { g.save(); g.translate(0, -2); brow0(dy, tilt); g.restore(); };
   const brow0 = (dy = 0, tilt = 0) => { g.strokeStyle = 'rgba(58,40,52,.85)'; g.lineCap = 'round'; g.lineWidth = 2.6; EX.forEach((x, i) => { const s = i ? 1 : -1; g.beginPath(); g.moveTo(x - s * 9, EY - 30 + dy + tilt * 4); g.quadraticCurveTo(x, EY - 34 + dy, x + s * 9, EY - 31 + dy - tilt * 2); g.stroke(); }); };
   const mouth0 = t => { g.strokeStyle = '#6E2A38'; g.fillStyle = '#6E2A38'; g.lineCap = 'round'; g.lineWidth = 2.4; g.beginPath();
     if (t === 'smile') g.arc(64, 90, 4.5, .15 * Math.PI, .85 * Math.PI); else if (t === 'o') { g.ellipse(64, 93, 2.6, 3.2, 0, 0, 7); g.fill(); return; } else if (t === 'flat') { g.moveTo(61, 93); g.lineTo(67, 93); } else if (t === 'cat') { g.moveTo(58, 90); g.quadraticCurveTo(61, 94, 64, 91); g.quadraticCurveTo(67, 94, 70, 90); } else if (t === 'pout') g.arc(64, 96, 4, 1.15 * Math.PI, 1.85 * Math.PI); else if (t === 'open') { g.moveTo(59, 90); g.quadraticCurveTo(64, 98, 69, 90); g.closePath(); g.fill(); return; } g.stroke(); };
@@ -815,7 +815,7 @@ function drawFace2(g, k, girl, blink, eyeC) {
   const nose0 = () => { g.strokeStyle = 'rgba(150,90,70,.45)'; g.lineWidth = 1.6; g.lineCap = 'round'; g.beginPath(); g.moveTo(62, 80); g.quadraticCurveTo(64, 83, 66, 80); g.stroke(); };
   const shift = (fn, dy) => (...a) => { g.save(); g.translate(0, dy); fn(...a); g.restore(); };
   const lips = () => {}, nose = () => {};
-  const thinBrow = w2 => { g.save(); g.translate(0, 0); thinBrow0(w2); g.restore(); };
+  const thinBrow = w2 => {}, thinBrowX = w2 => { g.save(); g.translate(0, 0); thinBrow0(w2); g.restore(); };
   const thinBrow0 = (worry) => { g.strokeStyle = 'rgba(70,46,40,.8)'; g.lineWidth = 2.2; g.lineCap = 'round'; EX.forEach((x, i) => { const s = i ? 1 : -1; g.beginPath(); if (worry) { g.moveTo(x - s * 10, EY - 25); g.quadraticCurveTo(x, EY - 31, x + s * 11, EY - 24); } else { g.moveTo(x - s * 11, EY - 22); g.quadraticCurveTo(x + s * 3, EY - 31, x + s * 13, EY - 23); } g.stroke(); }); };
   if (k === 'gloomy') { eyes((x, s) => blink ? shut(x, s, 0) : gemEye(x, s, eyeC || '#8E88C0', .6)); blush(.45); return; }
   if (k === 'laugh' || k === 'xd') { eyes((x, s) => { g.strokeStyle = ink; g.lineWidth = 4.6; g.lineCap = 'round'; g.lineJoin = 'round'; g.beginPath(); if (k === 'xd') { g.moveTo(x - s * 10, EY - 8); g.lineTo(x + s * 6, EY + 1); g.lineTo(x - s * 10, EY + 10); } else { g.moveTo(x - 12, EY + 5); g.quadraticCurveTo(x, EY - 10, x + 12, EY + 5); } g.stroke(); });
@@ -831,7 +831,7 @@ function drawFace2(g, k, girl, blink, eyeC) {
   else if (k === 'cute' || k === 'round' || k === 'frown' || k === 'goldeye' || k === 'catfang') eyes((x, s) => glossy(x, s, col));
   else if (k === 'sparkle') eyes((x, s) => { glossy(x, s, col); g.fillStyle = '#FFF6A8'; g.beginPath(); for (let j = 0; j < 8; j++) { const a = j * Math.PI / 4, r = j % 2 ? 1.8 : 5; g.lineTo(x + s * 3 + Math.cos(a) * r, EY + 4 + Math.sin(a) * r); } g.fill(); });
   else if (k === 'wink') eyes((x, s, i) => i ? shut(x, s, 1) : glossy(x, s, col));
-  else if (k === 'cool' || k === 'bored') eyes((x, s) => deadpan(x, s, col));
+  else if (k === 'cool' || k === 'bored') eyes((x, s) => gemEye(x, s, col, 1));
   else if (k === 'sleepy') eyes((x, s) => shut(x, s, 0));
   else if (k === 'happy') eyes((x, s) => shut(x, s, 1));
   brow(k === 'frown' ? 4 : k === 'bored' || k === 'cool' ? 6 : 0, k === 'frown' ? 1 : 0);
