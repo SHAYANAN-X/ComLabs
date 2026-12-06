@@ -319,12 +319,19 @@ const scene = new T.Scene(); scene.background = new T.Color('#8FD3FF'); scene.fo
 const cam = new T.PerspectiveCamera(55, 1, .1, 300);
 const hemi = new T.HemisphereLight('#EAF6FF', '#5E8C3A', .75); scene.add(hemi);
 const sun = new T.DirectionalLight('#FFFFFF', .85); sun.position.set(20, 35, 14); sun.castShadow = true;
-sun.shadow.mapSize.set(1024, 1024); Object.assign(sun.shadow.camera, { left: -40, right: 40, top: 40, bottom: -40, near: 1, far: 100 }); scene.add(sun, sun.target);
+sun.color && sun.color.set('#FFF2DC'); sun.shadow.mapSize.set(innerWidth > 900 ? 2048 : 1024, innerWidth > 900 ? 2048 : 1024); sun.shadow.bias = -.0006; Object.assign(sun.shadow.camera, { left: -40, right: 40, top: 40, bottom: -40, near: 1, far: 100 }); scene.add(sun, sun.target);
 
 // ---------- textures ----------
 const tex = (w, h, draw, rep) => { const c = document.createElement('canvas'); c.width = w; c.height = h; draw(c.getContext('2d'), w, h); const t = new T.CanvasTexture(c); t.magFilter = T.NearestFilter; if (rep) { t.wrapS = t.wrapT = T.RepeatWrapping; t.repeat.set(rep, rep); } return t; };
-const grassT = tex(64, 64, (g) => { const P = ['#6CC24A', '#64B843', '#73CB50', '#5FB23F']; for (let i = 0; i < 8; i++) for (let j = 0; j < 8; j++) { g.fillStyle = P[(i * 7 + j * 3 + (i * j) % 3) % 4]; g.fillRect(i * 8, j * 8, 8, 8); } }, 84);
-const stoneT = tex(64, 64, (g) => { g.fillStyle = '#E4DCC6'; g.fillRect(0, 0, 64, 64); g.strokeStyle = '#C9BFA3'; g.lineWidth = 2; for (let i = 0; i <= 64; i += 16) { g.beginPath(); g.moveTo(i, 0); g.lineTo(i, 64); g.moveTo(0, i); g.lineTo(64, i); g.stroke(); } }, 10);
+// พื้นหญ้า/หินแบบละเอียด (สุ่มลายจริง ไม่เป็นบล็อก)
+const texL = (w, h, draw, rep) => { const t = tex(w, h, draw, rep); t.magFilter = T.LinearFilter; if (T.LinearMipmapLinearFilter) t.minFilter = T.LinearMipmapLinearFilter; try { t.anisotropy = Math.min(8, renderer.capabilities.getMaxAnisotropy()); } catch (e) {} return t; };
+const nz2 = (() => { const P = []; for (let i = 0; i < 512; i++) P.push(Math.random()); return (x, y) => { const xi = Math.floor(x), yi = Math.floor(y), xf = x - xi, yf = y - yi, h = (a, b) => P[((a & 15) * 31 + (b & 15) * 17) & 511], s2 = t => t * t * (3 - 2 * t), a = h(xi, yi), b = h(xi + 1, yi), c = h(xi, yi + 1), d = h(xi + 1, yi + 1); return a + (b - a) * s2(xf) + (c - a) * s2(yf) + (a - b - c + d) * s2(xf) * s2(yf); }; })();
+const grassT = texL(256, 256, (g) => { const im = g.createImageData(256, 256), D = im.data; for (let y = 0; y < 256; y++) for (let x = 0; x < 256; x++) { const n = nz2(x / 32, y / 32) * .6 + nz2(x / 8, y / 8) * .3 + Math.random() * .1, k = (y * 256 + x) * 4; D[k] = 78 + n * 50; D[k + 1] = 150 + n * 60; D[k + 2] = 52 + n * 30; D[k + 3] = 255; } g.putImageData(im, 0, 0);
+  for (let i = 0; i < 2600; i++) { const x = Math.random() * 256, y = Math.random() * 256, l = 3 + Math.random() * 5, a = -Math.PI / 2 + (Math.random() - .5) * .9; g.strokeStyle = Math.random() < .5 ? `rgba(40,110,40,${.25 + Math.random() * .3})` : `rgba(170,225,110,${.2 + Math.random() * .3})`; g.lineWidth = 1; g.beginPath(); g.moveTo(x, y); g.lineTo(x + Math.cos(a) * l, y + Math.sin(a) * l); g.stroke(); }
+  for (let i = 0; i < 40; i++) { g.fillStyle = ['#FFFFFF', '#FFE45C', '#FF9EC7'][i % 3]; g.beginPath(); g.arc(Math.random() * 256, Math.random() * 256, 1.2, 0, 7); g.fill(); } }, 70);
+const stoneT = texL(256, 256, (g) => { g.fillStyle = '#A99F88'; g.fillRect(0, 0, 256, 256); const S = 32; for (let j = 0; j < 8; j++) for (let i = 0; i < 9; i++) { const ox = (j % 2) * S / 2, x = i * S - ox + 2, y = j * S + 2, w = S - 4 + (Math.random() - .5) * 3, h = S - 4, v = Math.random() * 26 - 13;
+    const gr = g.createLinearGradient(x, y, x + w, y + h); gr.addColorStop(0, `rgb(${238 + v},${230 + v},${210 + v})`); gr.addColorStop(1, `rgb(${214 + v},${204 + v},${182 + v})`); g.fillStyle = gr; g.beginPath(); const r = 6; g.moveTo(x + r, y); g.arcTo(x + w, y, x + w, y + h, r); g.arcTo(x + w, y + h, x, y + h, r); g.arcTo(x, y + h, x, y, r); g.arcTo(x, y, x + w, y, r); g.fill();
+    g.strokeStyle = 'rgba(255,255,255,.35)'; g.lineWidth = 1.5; g.beginPath(); g.moveTo(x + 4, y + 2); g.lineTo(x + w - 4, y + 2); g.stroke(); for (let k = 0; k < 10; k++) { g.fillStyle = `rgba(120,105,80,${Math.random() * .18})`; g.fillRect(x + Math.random() * w, y + Math.random() * h, 2, 2); } } }, 5);
 const winT = tex(64, 64, (g) => { g.fillStyle = '#F4F1E8'; g.fillRect(0, 0, 64, 64); g.fillStyle = '#5FA8E8'; g.fillRect(12, 14, 40, 30); g.fillStyle = '#FFFFFF'; g.fillRect(31, 14, 2, 30); g.fillStyle = '#D9D3C2'; g.fillRect(0, 56, 64, 8); });
 winT.wrapS = T.RepeatWrapping; winT.repeat.set(8, 2);
 const M = c => new T.MeshLambertMaterial({ color: c });
@@ -332,7 +339,7 @@ const trees = [];
 const SEA_T = (() => { const c = document.createElement('canvas'); c.width = c.height = 128; const g = c.getContext('2d'); g.fillStyle = '#FFFFFF'; g.fillRect(0, 0, 128, 128); g.strokeStyle = 'rgba(255,255,255,.0)';
   for (let i = 0; i < 26; i++) { g.fillStyle = `rgba(255,255,255,${.25 + (i % 3) * .1})`; const x = (i * 47) % 128, y = (i * 29) % 128; g.fillRect(x, y, 10 + (i % 4) * 4, 2); } g.globalCompositeOperation = 'multiply'; g.fillStyle = '#E9E6FF'; g.fillRect(0, 0, 128, 128);
   const t = new T.CanvasTexture(c); t.wrapS = t.wrapT = T.RepeatWrapping; t.repeat.set(24, 24); return t; })();
-const SEA_M = new T.MeshLambertMaterial({ color: '#7C6CF0', map: SEA_T });
+const SEA_M = new (T.MeshPhongMaterial || T.MeshLambertMaterial)({ color: '#7C6CF0', map: SEA_T, shininess: 80, specular: '#FFFFFF' });
 
 // ---------- world ----------
 const ground = new T.Mesh(new T.PlaneGeometry(500, 500), new T.MeshLambertMaterial({ map: grassT })); ground.rotation.x = -Math.PI / 2; ground.receiveShadow = true; scene.add(ground);
@@ -358,7 +365,26 @@ for (let i = 0; i < 26; i++) {
   trees.push([x, z, .9]);
 }
 // ดอกไม้
-for (let i = 0; i < 40; i++) { const a = rnd() * 6.28, r = 14 + rnd() * 30; box(.3, .3, .3, M(['#FF6B8B', '#FFD23D', '#FFFFFF', '#B55CFF'][i % 4]), Math.cos(a) * r, .2, Math.sin(a) * r, false); }
+const AMB = []; const okSpot = (x, z) => !(z < -26 && Math.abs(x) < 30) && !(Math.abs(x) < 5.5 && z < -8) && Math.hypot(x, z) > 15.5 && ![-70, -35, 0, 35, 70].some(d => { const a = d * Math.PI / 180; return Math.hypot(x - Math.sin(a) * 23, z + Math.cos(a) * 23) < 6.5; });
+{ const stemM = M('#3E8E3A'), petal = ['#FF6B8B', '#FFD23D', '#FFFFFF', '#B55CFF', '#FF9A3D'].map(c => M(c)), cG = new T.SphereGeometry(.13, 8, 6), sG = new T.CylinderGeometry(.025, .03, .42, 4), tG = new T.ConeGeometry(.09, .55, 4), bG = new T.SphereGeometry(1, 12, 9), rG = new (T.DodecahedronGeometry || T.SphereGeometry)(1, 0);
+  // ดอกไม้เป็นกอ ๆ
+  for (let i = 0; i < 34; i++) { const a = rnd() * 6.28, r = 16 + rnd() * 26, cx = Math.cos(a) * r, cz = Math.sin(a) * r; if (!okSpot(cx, cz)) continue; const pm = petal[i % petal.length];
+    for (let k = 0; k < 7; k++) { const x = cx + (rnd() - .5) * 1.6, z = cz + (rnd() - .5) * 1.6, h = .3 + rnd() * .25, st = new T.Mesh(sG, stemM); st.position.set(x, h / 2, z); scene.add(st); const f = new T.Mesh(cG, pm); f.position.set(x, h + .05, z); f.scale.set(1.3, .7, 1.3); scene.add(f); const c = new T.Mesh(cG, petal[1]); c.scale.setScalar(.45); c.position.set(x, h + .11, z); scene.add(c); } }
+  // พุ่มไม้
+  const bushM = [M('#3A9A45'), M('#4DB255'), M('#2E8A3E')]; for (let i = 0; i < 30; i++) { const a = rnd() * 6.28, r = 16 + rnd() * 30, x = Math.cos(a) * r, z = Math.sin(a) * r; if (!okSpot(x, z)) continue; const s0 = .6 + rnd() * .5;
+    for (let k = 0; k < 4; k++) { const b = new T.Mesh(bG, bushM[(i + k) % 3]); b.scale.set(s0 * (1 - k * .12), s0 * .8 * (1 - k * .1), s0 * (1 - k * .12)); b.position.set(x + (k % 2 ? .5 : -.4) * s0, s0 * .55, z + (k > 1 ? .4 : -.3) * s0); b.castShadow = true; b.receiveShadow = true; scene.add(b); } trees.push([x, z, s0 * .8]); }
+  // หิน
+  const rkM = [M('#9C9A94'), M('#B3AFA6'), M('#86847E')]; for (let i = 0; i < 22; i++) { const a = rnd() * 6.28, r = 17 + rnd() * 30, x = Math.cos(a) * r, z = Math.sin(a) * r; if (!okSpot(x, z)) continue; const s0 = .35 + rnd() * .7, m = new T.Mesh(rG, rkM[i % 3]); m.scale.set(s0 * 1.3, s0 * .8, s0); m.rotation.set(rnd(), rnd() * 6, rnd()); m.position.set(x, s0 * .35, z); m.castShadow = true; scene.add(m); }
+  // กอหญ้าสูง
+  const tuftM = [M('#5BAE45'), M('#74C255'), M('#4A9A3A')]; for (let i = 0; i < 90; i++) { const a = rnd() * 6.28, r = 14 + rnd() * 34, x = Math.cos(a) * r, z = Math.sin(a) * r; if (!okSpot(x, z)) continue; for (let k = 0; k < 3; k++) { const m = new T.Mesh(tG, tuftM[(i + k) % 3]); m.position.set(x + (k - 1) * .12, .25, z + (k % 2) * .1); m.rotation.set((k - 1) * .3, 0, (k - 1) * .35); scene.add(m); } }
+  // ต้นสน
+  const pineM = [M('#2F7A4A'), M('#3A8C55')]; for (let i = 0; i < 16; i++) { const a = rnd() * 6.28, r = 32 + rnd() * 22, x = Math.cos(a) * r, z = Math.sin(a) * r; if (!okSpot(x, z)) continue; const h = 1.2 + rnd() * .6, tk = new T.Mesh(new T.CylinderGeometry(.22, .3, h * 2, 7), trunkM); tk.position.set(x, h, z); tk.castShadow = true; scene.add(tk);
+    [[2.1, 2.6, 0], [1.6, 2.2, 1.5], [1.1, 1.8, 2.8]].forEach(([rr, hh, y], k) => { const c = new T.Mesh(new T.ConeGeometry(rr, hh, 9), pineM[k % 2]); c.position.set(x, h * 2 + y, z); c.castShadow = true; scene.add(c); }); trees.push([x, z, 1.2]); }
+  // ม้านั่งรอบลาน
+  const wd = M('#B07A4A'), ir = M('#3A3F55'); [[-11.2, 6.5, .9], [11.2, 6.5, -.9], [-15.5, -4, 1.4], [15.5, -4, -1.4]].forEach(([x, z, ry]) => { const g = new T.Group(); g.position.set(x, 0, z); g.rotation.y = ry; scene.add(g); [[0, .55, 0, 2.2, .1, .5], [0, 1, -.26, 2.2, .45, .08]].forEach(([a, b, c, w, h, d]) => { const m = new T.Mesh(new T.BoxGeometry(w, h, d), wd); m.position.set(a, b, c); m.castShadow = true; g.add(m); }); [-.9, .9].forEach(a => { const l = new T.Mesh(new T.BoxGeometry(.1, .55, .5), ir); l.position.set(a, .27, 0); g.add(l); }); trees.push([x, z, 1.1]); });
+  // ผีเสื้อบินวน
+  const wingG = new T.CircleGeometry(.22, 10); for (let i = 0; i < 7; i++) { const g = new T.Group(); scene.add(g); const wm = new T.MeshLambertMaterial({ color: ['#FF9EC7', '#FFD23D', '#7FD0FF', '#FFFFFF'][i % 4], side: T.DoubleSide }); const L = new T.Mesh(wingG, wm), R2 = new T.Mesh(wingG, wm); L.position.x = -.2; R2.position.x = .2; g.add(L, R2);
+    const cx = (rnd() - .5) * 50, cz = (rnd() - .5) * 40 + 8, rr = 2 + rnd() * 3, sp = .4 + rnd() * .5, ph = rnd() * 6; AMB.push((dt, t) => { const a = t * sp + ph; g.position.set(cx + Math.cos(a) * rr, 1.2 + Math.sin(t * 2 + ph) * .4, cz + Math.sin(a) * rr); g.rotation.y = -a; const f = Math.sin(t * 18 + ph) * .9; L.rotation.y = f; R2.rotation.y = -f; }); } }
 
 // ---------- labels ----------
 function calign(g, t, x) { const a = g.textAlign, w = g.measureText(t).width; return a === 'center' ? x - w / 2 : a === 'right' || a === 'end' ? x - w : x; }
@@ -3153,7 +3179,10 @@ const NX = 1500, NZ = { obby: -1500, hammer: -1200, sweep: -900, coins: -600, bo
 const NG = {};
 const ngHash = k => { const x = Math.sin(k * 127.1 + 311.7) * 43758.5453; return x - Math.floor(x); };
 const ngL = () => [me.position.x - NX, me.position.z - NZ[MG.type]];
-function ngPlat(W, p, col, glow) { const m = add3(W, new T.BoxGeometry(p.w, .6, p.d), glow ? gl3(col, .35) : Mc(col), p.x, p.y - .3, p.z); const tr = new T.Mesh(new T.BoxGeometry(p.w + .3, .25, p.d + .3), Mc('#1A2350')); tr.position.y = -.38; m.add(tr); p.mesh = m; return m; }
+const DET_T = texL(128, 128, g => { g.fillStyle = '#FFFFFF'; g.fillRect(0, 0, 128, 128); for (let i = 0; i < 900; i++) { g.fillStyle = `rgba(0,0,0,${Math.random() * .05})`; g.fillRect(Math.random() * 128, Math.random() * 128, 3, 3); } g.strokeStyle = 'rgba(0,0,0,.16)'; g.lineWidth = 3; g.strokeRect(1.5, 1.5, 125, 125); g.strokeStyle = 'rgba(255,255,255,.5)'; g.lineWidth = 2; g.beginPath(); g.moveTo(4, 4); g.lineTo(124, 4); g.moveTo(4, 4); g.lineTo(4, 124); g.stroke(); }, 1);
+const DETC = {}; function ngMat(col, glow, w, d) { const kk = col + '|' + (glow ? 1 : 0) + '|' + Math.round(w / 3) + 'x' + Math.round(d / 3); if (DETC[kk]) return DETC[kk]; let t = DET_T; if (DET_T.clone) { t = DET_T.clone(); t.needsUpdate = true; if (t.repeat) t.repeat.set(Math.max(1, Math.round(w / 3)), Math.max(1, Math.round(d / 3))); }
+  return DETC[kk] = new T.MeshLambertMaterial({ color: col, map: t, emissive: glow ? col : '#000000', emissiveIntensity: glow ? .3 : 0 }); }
+function ngPlat(W, p, col, glow) { const m = add3(W, new T.BoxGeometry(p.w, .6, p.d), ngMat(col, glow, p.w, p.d), p.x, p.y - .3, p.z); m.receiveShadow = true; const tr = new T.Mesh(new T.BoxGeometry(p.w + .3, .25, p.d + .3), Mc('#1A2350')); tr.position.y = -.38; m.add(tr); p.mesh = m; return m; }
 function ngOn(L, x, z, y, exact) { let best = null; for (const p of L) { if (p.off && p.off()) continue; const ox = p.dx ? p.dx() : 0; if (Math.abs(x - p.x - ox) <= p.w / 2 + .25 && Math.abs(z - p.z) <= p.d / 2 + .25 && p.y <= y + .6 && (exact ? Math.abs(y - p.y) < .06 : true) && (!best || p.y > best.y)) best = p; } return best; }
 const ngGround = (L, x, z, y) => { const p = ngOn(L, x, z, y); return p ? p.y : null; };
 function ngPush(B, o, r) { for (const b of B) { const cx = Math.max(b[0], Math.min(b[1], o.x)), cz = Math.max(b[2], Math.min(b[3], o.z)), dx = o.x - cx, dz = o.z - cz, d = Math.hypot(dx, dz);
@@ -3680,7 +3709,8 @@ function frame(now) {
   const t = now / 1000; for (const m of MODES) { m.sw.rotation.z = t * 2; for (const p of m.parts) { const k = (t * .6 + p.userData.o) % 3; p.position.set(Math.cos(p.userData.a + t) * 2.3, .3 + k * 1.6, Math.sin(p.userData.a + t) * 1.2); p.rotation.set(t, t * 1.3, 0); } }
   flag.rotation.y = Math.sin(t * 2) * .12;
   netTick(dt);
-  if (MG) mgTick(dt); else { queueTick(dt); garTick(); if (HUB_TICK) HUB_TICK(dt, now / 1000); }
+  if (MG) mgTick(dt); else { queueTick(dt); garTick(); if (HUB_TICK) HUB_TICK(dt, now / 1000); if (typeof AMB !== 'undefined') AMB.forEach(f => f(dt, now / 1000)); }
+  if (SEA_T.offset) { SEA_T.offset.x = (now / 1000 * .012) % 1; SEA_T.offset.y = (now / 1000 * .007) % 1; }
   $('enter').classList.toggle('on', !shopOn() && Math.hypot(me.position.x - STALL.x, me.position.z - STALL.z) < 4.6);
   STALL.keeper.rotation.y = Math.atan2(me.position.x - STALL.x, me.position.z - STALL.z) - STALL.keeper.parent.rotation.y; animate(STALL.keeper, 0, dt);
   pvFrame(dt);
