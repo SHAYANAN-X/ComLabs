@@ -1643,7 +1643,7 @@ function startMG(m) {
   players.forEach((p, k) => { const [x, z] = startSpot(p.g, n); p.av.position.set(x, 0, z); p.av.rotation.y = Math.PI; Object.assign(p.av.userData, { y: 0, vy: 0, fall: 0 }); });
   MG = { m, qs: [], players, r: 0, ph: 'vote', t: 9, camDist: 20 }; arena.visible = true; document.body.classList.add('ingame'); yaw = 0; pitch = .5; MG.camAt = () => new T.Vector3(me.position.x, me.position.y + 3, me.position.z - 3);
   tiles.forEach((t, i) => { t.position.y = 0; drawTile(i, '', ''); }); drawBoard2('ยืนให้ถูกช่อง', 'โหวตเลือกระดับคำถามกันก่อน!');
-  startVote(k => { MG.qs = pickQs(k, 10); MG.ph = 'intro'; MG.t = 3; drawBoard2(`ยืนให้ถูกช่อง · คำถาม ${LEVELS[k]}`, 'อ่านคำถามบนจอนี้ แล้ววิ่งไปยืนช่องคำตอบที่ถูก!', 3); mgHud(); }); }
+  startVote(k => { MG.qs = pickQs(k, 20); MG.ph = 'intro'; MG.t = 3; drawBoard2(`ยืนให้ถูกช่อง · คำถาม ${LEVELS[k]}`, 'อ่านคำถามบนจอนี้ แล้ววิ่งไปยืนช่องคำตอบที่ถูก!', 3); mgHud(); }); }
 function mgHud() { const M = MG, q = M.qs[M.r], me0 = M.players[0];
   $('mgTop').textContent = M.ph === 'intro' ? `${M.m.name} · ยืนให้ถูกช่อง · คำถาม ${M.lv}` : `${M.lv} · ${q.topic} · ข้อ ${M.r + 1}/${M.qs.length} · คะแนน ${me0.pts}`;
   $('mgQ').textContent = M.ph === 'intro' ? 'อ่านคำถาม แล้ววิ่งไปยืนบนช่องคำตอบที่ถูก ช่องผิดจะถล่ม!' : q.q;
@@ -1859,7 +1859,7 @@ function startLight(m) { setRun(false); document.body.classList.add('lightmode')
   MG.clamp = pp => { pp.x = Math.min(LX + 16.5, Math.max(LX - 16.5, pp.x)); pp.z = Math.min(LZ + LLEN / 2 - 2, Math.max(LZ - LLEN / 2 + 2, pp.z)); };
   MG.frozen = () => MG.ph !== 'run' || MG.players[0].caught || MG.players[0].fin;
   MG.tick = lightTick;
-  startVote(k => { MG.qs = pickQs(k, 12); MG.ph = 'intro'; MG.t = 3; $('mg').classList.add('on', 'race'); setLight(MG.light || 'red'); toast('ไฟเขียววิ่ง ไฟแดงหยุดนิ่ง! โดนจับต้องตอบให้ถูก'); $('toast').style.background = '#FFD23D'; }); }
+  startVote(k => { MG.qs = pickQs(k, 20); MG.ph = 'intro'; MG.t = 3; $('mg').classList.add('on', 'race'); setLight(MG.light || 'red'); toast('ไฟเขียววิ่ง ไฟแดงหยุดนิ่ง! โดนจับต้องตอบให้ถูก'); $('toast').style.background = '#FFD23D'; }); }
 const lRank = () => MG.players.slice().sort((a, b) => (a.fin && b.fin) ? a.fin - b.fin : a.fin ? -1 : b.fin ? 1 : a.av.position.z - b.av.position.z);
 function lightHud() { const M = MG, P = M.players[0]; if (!M.lv) return;
   $('mgTop').textContent = `${M.lv} · ไฟแดงไฟเขียว · ${P.fin ? 'ถึงเส้นชัยแล้ว' : 'อีก ' + Math.max(0, Math.round(me.position.z - LZ - LFIN)) + ' ก้าว'} · อันดับ ${lRank().indexOf(P) + 1}/${M.players.length}`;
@@ -1942,7 +1942,7 @@ function tugHud(pop) { const M = MG; $('tsA').textContent = M.sA; $('tsB').textC
 function tugAsk() { const M = MG, P = M.players[0]; if (M.ph !== 'run' || PQ) return; const q = nextQ();
   pqShow(q, 0, 'ตอบถูก = กระชากเชือก!', right => { qRecord(q, right); if (right) { P.ok++; P.pts += 40; P.cq = (P.cq || 0) + 3; if (M.ph === 'run') { tugPull(P.team, tugAmt(P.team), 'คุณ'); if (M.mid) netAll({ t: 'pull', mid: M.mid, team: P.team }, true); } setTimeout(tugAsk, 120); } else { toast('ผิด! พักดึง 1 วินาที · ' + q.ex); $('toast').style.background = '#FF9A62'; setTimeout(tugAsk, 900); } }); }
 function tugTick(dt) { const M = MG; M.t -= dt; M.el += dt; tugPlace(dt);
-  if (M.ph === 'intro') { tugHud(); if (M.t <= 0) { M.ph = 'run'; M.t = 90; tugAsk(); } return; }
+  if (M.ph === 'intro') { tugHud(); if (M.t <= 0) { M.ph = 'run'; M.t = 150; tugAsk(); } return; }
   if (M.ph === 'won') { M.players.forEach(p => { const U = p.av.userData; if (U.fall) { U.vy -= 40 * dt; U.y += U.vy * dt; p.av.position.y = U.y; p.av.position.x += (p.team === 'A' ? -4 : 4) * dt; p.av.rotation.z += dt * 3; } }); if (M.t <= 0) tugEnd(); return; }
   M.players.forEach(p => { if (p.me || p.net) return; p.next -= dt; if (p.next <= 0) { p.next = 3.2 + Math.random() * 3; if (Math.random() < p.iq) { p.ok++; tugPull(p.team, .6); } } });
   if (M.el % .25 < dt) tugHud();
@@ -2149,7 +2149,7 @@ function lavaHud() { const M = MG, P = M.players[0], alive = M.players.filter(p 
   $('mgTop').textContent = M.ph === 'intro' ? `${M.m.name} · ลาวาขึ้น · คำถาม ${M.lv}` : `${M.lv} · ลาวาสูง ${Math.max(0, lavaY(M.el)).toFixed(1)} ม. · คุณสูง ${Math.max(0, me.position.y).toFixed(1)} ม. · รอด ${alive}/${M.players.length}`;
   $('mgQ').textContent = M.ph === 'intro' ? 'ปีนขึ้นที่สูง ลาวาจะขึ้นเร็วขึ้นเรื่อย ๆ' : M.boost > 0 ? `พลังกระโดดสูงเหลือ ${Math.ceil(M.boost)} วินาที` : 'ตอบคำถามที่เด้งขึ้นมาให้ถูกเพื่อรับพลังกระโดดสูง'; }
 function lavaTick(dt) { const M = MG; M.t -= dt;
-  if (M.ph === 'intro') return w3Intro(dt, 150);
+  if (M.ph === 'intro') return w3Intro(dt, 240);
   M.el += dt; w3Timer(); pqTick(dt); const ly = lavaY(M.el), P = M.players[0];
   if (M.lava) { const L = M.lava, t = M.el; L.position.y = ly - .05; L.material.emissiveIntensity = .85 + Math.sin(t * 3) * .12; M.lavaL.position.y = ly + 2; M.lavaL.intensity = 1.1 + Math.sin(t * 5) * .3;
     const [lt, ct] = M.lavaT; if (lt.offset) { lt.offset.x = t * .035; lt.offset.y = Math.sin(t * .3) * .05; ct.offset.x = -t * .02; ct.offset.y = t * .012; }
@@ -2166,7 +2166,7 @@ function lavaEnd() { const M = MG, rank = lavaRank(); pqHide(); rank.forEach((p,
   showResult(rank, p => p.dead ? 'ตกลาวา' : 'รอด!', `ตอบถูก ${P.ok} ข้อ`, 6 + (P.cq || 0)); }
 
 // ---------- 3) บล็อกสี ----------
-const CBX = 300, CBZ = 300, CBN = 12, CBS = 2.5, CB_ROUNDS = 15;
+const CBX = 300, CBZ = 300, CBN = 12, CBS = 2.5, CB_ROUNDS = 24;
 function startColor(m) { const W = w3('color', CBX, CBZ);
   arenaStart('color', m, W, { pre: () => { MG.sharedCh = 1; $('mg').classList.add('cb'); }, camDist: 17, pitch: .62, spawn: (g, n) => [Math.cos(g * 1.1) * 4, Math.sin(g * 1.1) * 4], intro: 'อ่านคำถาม แล้วรีบไปยืนบนบล็อกสีของคำตอบที่ถูก! สีอื่นจะหายไป',
     clamp: p => { const h = CBN * CBS / 2 + 3; p.x = Math.min(CBX + h, Math.max(CBX - h, p.x)); p.z = Math.min(CBZ + h, Math.max(CBZ - h, p.z)); },
@@ -2534,7 +2534,7 @@ function motoEnd() { const M = MG, P = M.players[0]; pqHide(); if (!P.fin) P.pts
   showResult(rank, p => p.fin ? p.fin.toFixed(1) + ' วิ' : 'ไม่ถึง', `${M.V.n} · ตอบถูก ${M.ok} ประตู${M.fin ? ` · เวลา ${M.fin.toFixed(1)} วินาที` : ''}`, 6 + (P.cq || 0), M.fin ? 'ถึงเส้นชัย!' : 'จบการแข่ง'); }
 
 // ---------- 2) ยกกล่องคู่หู ----------
-const CAX = 0, CAZ = 900, CA_ROUNDS = 8;
+const CAX = 0, CAZ = 900, CA_ROUNDS = 12;
 const CA_RECT = [[-9, 12, 9, 4], [-2.5, 4, 2.5, -8], [-2.5, -8, 12, -12.5], [7.5, -12.5, 12, -24], [-12, -20, 12, -24.5], [-12, -24.5, -7.5, -34], [-16, -34, 16, -46]]; // x0,z0,x1,z1 พื้นที่เดินได้
 const CA_BINS = [-11, -4, 3.5, 11];
 function carryGround(x, z) { for (const [x0, z0, x1, z1] of CA_RECT) if (x >= Math.min(x0, x1) - .3 && x <= Math.max(x0, x1) + .3 && z <= Math.max(z0, z1) + .3 && z >= Math.min(z0, z1) - .3) return 0; return null; }
@@ -3098,7 +3098,7 @@ const GINFO = {
   carry: { n: 'ยกกล่องคู่หู', d: 'เกมพิเศษ 2 คน ช่วยกันแบกกล่องข้ามสะพาน ส่งลงถังคำตอบที่ถูก', p: 'คู่หู 2 คน', c: '#C8955A' },
   tower: { n: 'ปีนหอคอย', d: 'กระโดดขึ้นแท่น 72 ขั้นถึงยอด ตอบถูกที่เช็กพอยต์เพื่อเซฟจุดเกิด', p: '1–8 คน', c: '#B55CFF' },
   lava: { n: 'ลาวาขึ้น', d: 'ลาวาไหลขึ้นเร็วขึ้นเรื่อย ๆ ปีน 40 แท่นหนีให้รอด ตอบถูกกระโดดสูง', p: '1–8 คน', c: '#FF6A1F' },
-  color: { n: 'บล็อกสี', d: 'ยืนบนสีของคำตอบที่ถูก สีอื่นหายไป 15 รอบ เร็วขึ้นทุกรอบ', p: '1–8 คน', c: '#FFC21A' },
+  color: { n: 'บล็อกสี', d: 'ยืนบนสีของคำตอบที่ถูก สีอื่นหายไป 24 รอบ เร็วขึ้นทุกรอบ', p: '1–8 คน', c: '#FFC21A' },
   floor: { n: 'พื้นถล่ม', d: 'เหยียบตรงไหนพื้นร่วง 3 ชั้น อย่าหยุดเดิน คนสุดท้ายชนะ', p: '1–8 คน', c: '#3DC9F5' },
   meteor: { n: 'หลบหินลาวา', d: 'หินลาวาตกทั่วเกาะ 8 คลื่น เกาะหดเล็กลงเรื่อย ๆ เดินหนีวงแดง', p: '1–8 คน', c: '#FF4D6D' } };
 const GART = {
@@ -3166,7 +3166,7 @@ function ngBar(W, len, h, col, both) { const g = new T.Group(); W.add(g); add3(g
 function ngBarHit(lx, lz, cx, cz, a, len, both) { const x = lx - cx, z = lz - cz, al = x * Math.cos(a) - z * Math.sin(a), pe = x * Math.sin(a) + z * Math.cos(a); return (both ? Math.abs(al) < len : al > -.3 && al < len) && Math.abs(pe) < .75 ? [Math.sin(a) * Math.sign(pe || 1), Math.cos(a) * Math.sign(pe || 1)] : null; }
 function ngSign(W, lines, x, y, z, bg) { const l = label(lines, { w: 4.6, bg: bg || 'rgba(26,35,80,.92)' }); l.position.set(x, y, z); W.add(l); return l; }
 function ngShield() { const M = MG; if (!M.shM) { M.shM = new T.Mesh(new T.SphereGeometry(1.6, 18, 12), new T.MeshLambertMaterial({ color: '#7FE7FF', emissive: '#7FE7FF', emissiveIntensity: .5, transparent: true, opacity: .28, depthWrite: false })); M.world.add(M.shM); } M.shM.visible = M.shield > 0; if (M.shield > 0) M.shM.position.set(me.position.x - NX, me.userData.y + 1.4, me.position.z - NZ[M.type]); }
-function ngStart(k, m) { const o = NG[k], W = w3(k, NX, NZ[k]);
+function ngStart(k, m) { const o = NG[k], W = w3(k, NX, NZ[k]); o.len = Math.max(o.len0 || (o.len0 = o.len), o.race ? 300 : 180);
   arenaStart(k, m, W, { camDist: o.cam || 14, pitch: o.pitch || .45, spawn: o.spawn, spawnY: o.spawnY || 0, intro: o.intro,
     clamp: p => { if (!MG || MG.ph === 'vote') return; const q = { x: p.x - NX, z: p.z - NZ[k] }; o.clamp && o.clamp(q); if (MG.boxes) ngPush(MG.boxes, q, .55); const uy = me.userData.y; if (MG.solids) ngPush(MG.solids.filter(b => uy < b[4] - .35), q, .5); if (MG.circ) MG.circ.forEach(c => { if (uy >= c.top - .35) return; const dx = q.x - c.x, dz = q.z - c.z, d = Math.hypot(dx, dz); if (d < c.r && d > 0) { q.x = c.x + dx / d * c.r; q.z = c.z + dz / d * c.r; } }); p.x = NX + q.x; p.z = NZ[k] + q.z; },
     ground: (x, z, y) => { const q = { x: x - NX, z: z - NZ[k] }; o.clamp && o.clamp(q); return o.ground(q.x, q.z, y); }, build: s => { o.build(s); }, hud: () => ngHud(o), tick: dt => ngTick(dt, o), extra: { askT: o.ask || 18, kb: null, inv: 0, shield: 0, boost: 0, dbl: 0, mag: 0, frz: 0, falls: 0, hits: 0, ...(o.extra || {}) } }); }
@@ -3219,16 +3219,16 @@ NG.hammer = { name: 'ค้อนยักษ์', len: 240, race: 1, cam: 13, p
   score: p => p.row, val: p => p.fin ? p.fin.toFixed(1) + ' วิ' : (p.row || 0) + ' ม.', detail: (M, P) => `ไปได้ ${P.row} เมตร · โดนชน ${M.hits} ครั้ง · ตก ${M.falls} ครั้ง` };
 
 // ---------- 3) กระโดดหลบคานหมุน ----------
-NG.sweep = { name: 'คานหมุน', len: 90, cam: 15, pitch: .55, spawn: g => [Math.cos(g * 1.1) * 7, Math.sin(g * 1.1) * 7], intro: 'คานหมุนกวาดพื้น! กระโดดข้ามให้ทัน ยิ่งนานยิ่งเร็ว อยู่รอดได้แต้มทุกวินาที', tip: 'คานที่ 2 มาที่ 30 วินาที คานที่ 3 มาที่ 60 วินาที', askTop: 'ตอบถูก = โล่กันชน 6 วินาที', ask: 16, onRight: ngShieldQ,
+NG.sweep = { name: 'คานหมุน', len: 90, cam: 15, pitch: .55, spawn: g => [Math.cos(g * 1.1) * 7, Math.sin(g * 1.1) * 7], intro: 'คานหมุนกวาดพื้น! กระโดดข้ามให้ทัน ยิ่งนานยิ่งเร็ว อยู่รอดได้แต้มทุกวินาที', tip: 'คานที่ 2 มาที่ 40 วินาที คานที่ 3 มาที่ 80 วินาที', askTop: 'ตอบถูก = โล่กันชน 6 วินาที', ask: 16, onRight: ngShieldQ,
   build() { const W = W3.sweep, M = MG; w3Clear(W); seaPlane(W, 200, 200, 0); add3(W, new T.CylinderGeometry(12, 12.4, 1, 40), Mc('#FFE9C7'), 0, -.5, 0); add3(W, new T.TorusGeometry(12, .25, 6, 40), Mc('#FF4D8D'), 0, 0, 0).rotation.x = Math.PI / 2; rockUnder(W, 0, 0, 22, 22);
     M.bars = [ngBar(W, 11.5, .5, '#FF4D6D'), ngBar(W, 11.5, .5, '#3D7BFF'), ngBar(W, 11.5, .5, '#2FCB7A')]; M.bars.forEach((b, i) => { b.visible = !i; }); },
   ground: (x, z) => Math.hypot(x, z) < 12 ? 0 : null,
-  tick(dt, lx, lz, P, U) { const M = MG, w = 1.1 + M.el * .022; M.bars.forEach((b, i) => { const on = M.el >= i * 30; b.visible = on; if (!on) return; const a = M.el * w * (i === 1 ? -1 : 1) + i * 2.1; b.rotation.y = a; const hit = U.y < .9 && ngBarHit(lx, lz, 0, 0, a, 11.5); if (hit) ngKnock(hit[0], hit[1], 10, 8, 'โดนคานกวาด!', 15); });
+  tick(dt, lx, lz, P, U) { const M = MG, w = Math.min(2.9, 1.1 + M.el * .016); M.bars.forEach((b, i) => { const on = M.el >= i * 40; b.visible = on; if (!on) return; const a = M.el * w * (i === 1 ? -1 : 1) + i * 2.1; b.rotation.y = a; const hit = U.y < .9 && ngBarHit(lx, lz, 0, 0, a, 11.5); if (hit) ngKnock(hit[0], hit[1], 10, 8, 'โดนคานกวาด!', 15); });
     P.pts += dt * 2; if (U.y < -10) { ngSpawn(0, 0, 0, 'ตกขอบ! −10'); P.pts = Math.max(0, P.pts - 10); } },
-  top: (M, P) => `${M.lv} · ${Math.round(P.pts)} แต้ม · คาน ${Math.min(3, 1 + Math.floor(M.el / 30))} อัน${M.shield > 0 ? ' · มีโล่!' : ''}`, ...ngSurv };
+  top: (M, P) => `${M.lv} · ${Math.round(P.pts)} แต้ม · คาน ${Math.min(3, 1 + Math.floor(M.el / 40))} อัน${M.shield > 0 ? ' · มีโล่!' : ''}`, ...ngSurv };
 
 // ---------- 4) ล่าเหรียญทอง ----------
-NG.coins = { name: 'ล่าเหรียญ', len: 90, cam: 15, pitch: .55, spawn: g => [Math.cos(g * 1.1) * 3, Math.sin(g * 1.1) * 3], intro: 'เก็บเหรียญให้ได้มากที่สุดใน 90 วินาที! เหรียญใหญ่บนแท่นสูงได้ 5 แต้ม', tip: 'กระโดดขึ้นแท่นเพื่อเก็บเหรียญใหญ่', askTop: 'ตอบถูก = แม่เหล็กดูดเหรียญ 8 วินาที', ask: 18,
+NG.coins = { name: 'ล่าเหรียญ', len: 90, cam: 15, pitch: .55, spawn: g => [Math.cos(g * 1.1) * 3, Math.sin(g * 1.1) * 3], intro: 'เก็บเหรียญให้ได้มากที่สุดใน 3 นาที! เหรียญใหญ่บนแท่นสูงได้ 5 แต้ม', tip: 'กระโดดขึ้นแท่นเพื่อเก็บเหรียญใหญ่', askTop: 'ตอบถูก = แม่เหล็กดูดเหรียญ 8 วินาที', ask: 18,
   onRight: M => { M.mag = 8; toast('ถูกต้อง! แม่เหล็กดูดเหรียญ 8 วินาที'); $('toast').style.background = '#2FCB7A'; },
   build(seed) { const W = W3.coins, M = MG, R = mulberry(seed); w3Clear(W); seaPlane(W, 200, 200, 0); const fl = { x: 0, z: 0, y: 0, w: 38, d: 38 }; ngPlat(W, fl, '#CFE8B8'); rockUnder(W, 0, 0, 36, 36);
     const L = [fl]; for (let i = 0; i < 9; i++) { const a = i / 9 * 6.28 + .3, r = 7 + (i % 3) * 4.5, h = i % 3 === 2 ? 2.8 : 1.5, p = { x: Math.cos(a) * r, z: Math.sin(a) * r, y: h, w: 3.4, d: 3.4 }; L.push(p); const m = add3(W, new T.BoxGeometry(3.4, h, 3.4), Mc(RAIN[i % 7]), p.x, h / 2, p.z); m.receiveShadow = true; }
@@ -3326,14 +3326,14 @@ NG.zombie = { name: 'หนีซอมบี้', len: 100, cam: 16, pitch: .7,
     M.zs = []; const sk = Mc('#7FBF5A'), cl = Mc('#4A3F6B'); for (let i = 0; i < 12; i++) { const g = new T.Group(); W.add(g); add3(g, new T.BoxGeometry(.9, 1.1, .6), cl, 0, 1.25, 0); add3(g, new T.BoxGeometry(.75, .75, .75), sk, 0, 2.2, 0); [-1, 1].forEach(s => { add3(g, new T.BoxGeometry(.25, .25, 1.0), sk, s * .55, 1.6, .45); add3(g, new T.BoxGeometry(.3, .7, .3), Mc('#2A2440'), s * .22, .35, 0); add3(g, new T.BoxGeometry(.12, .12, .05), gl3('#FF3D3D', .9), s * .17, 2.3, .38); });
       const e = 20 + R() * 2, a = R() * 6.28; M.zs.push({ g, x: Math.cos(a) * e, z: Math.sin(a) * e, sp: .92 + R() * .2, st: 0 }); g.visible = false; } },
   ground: (x, z) => Math.abs(x) < 24 && Math.abs(z) < 24 ? 0 : null, clamp: q => { q.x = Math.max(-23.4, Math.min(23.4, q.x)); q.z = Math.max(-23.4, Math.min(23.4, q.z)); },
-  tick(dt, lx, lz, P, U) { const M = MG, n = Math.min(12, 3 + Math.floor(M.el / 10)), sp = Math.min(8.2, 5.2 + M.el * .03);
+  tick(dt, lx, lz, P, U) { const M = MG, n = Math.min(12, 3 + Math.floor(M.el / 15)), sp = Math.min(8, 5.2 + M.el * .02);
     M.zs.forEach((z, i) => { z.g.visible = i < n; if (i >= n) return; z.g.children.forEach(c => c.material && c.material.emissive && 0); if (M.frz > 0 || z.st > 0) { z.st = Math.max(0, z.st - dt); } else { const dx = lx - z.x, dz = lz - z.z, d = Math.hypot(dx, dz) || 1; z.x += dx / d * sp * z.sp * dt; z.z += dz / d * sp * z.sp * dt;
         M.zs.forEach((o, j) => { if (j === i || j >= n) return; const ex = z.x - o.x, ez = z.z - o.z, ed = Math.hypot(ex, ez); if (ed < 1.1 && ed > 0) { z.x += ex / ed * (1.1 - ed) * .5; z.z += ez / ed * (1.1 - ed) * .5; } }); const q = { x: z.x, z: z.z }; ngPush(M.boxes, q, .5); z.x = Math.max(-23, Math.min(23, q.x)); z.z = Math.max(-23, Math.min(23, q.z)); z.g.rotation.y = Math.atan2(dx, dz); }
       z.g.position.set(z.x, M.frz > 0 ? 0 : Math.abs(Math.sin(M.el * 9 + i)) * .12, z.z); z.g.scale.y = M.frz > 0 ? .92 : 1;
       if (Math.hypot(lx - z.x, lz - z.z) < 1.15 && M.frz <= 0 && ngKnock(lx - z.x, lz - z.z, 14, 7, 'โดนซอมบี้จับ!', 20)) { z.st = 1.2; M.inv = 2; } });
     if (!M.frzC && M.frz > 0) { M.frzC = 1; M.zs.forEach(z => z.g.children[1].material = Mc('#9FDCFF')); } else if (M.frzC && M.frz <= 0) { M.frzC = 0; M.zs.forEach(z => z.g.children[1].material = Mc('#7FBF5A')); }
     P.pts += dt * 2; },
-  top: (M, P) => `${M.lv} · ${Math.round(P.pts)} แต้ม · ซอมบี้ ${Math.min(12, 3 + Math.floor(M.el / 10))} ตัว${M.frz > 0 ? ' · แช่แข็ง!' : ''}`, ...ngSurv };
+  top: (M, P) => `${M.lv} · ${Math.round(P.pts)} แต้ม · ซอมบี้ ${Math.min(12, 3 + Math.floor(M.el / 15))} ตัว${M.frz > 0 ? ' · แช่แข็ง!' : ''}`, ...ngSurv };
 
 // ---------- 10) ราชาแห่งเนิน ----------
 const HL = [0, 1, 2].map(i => { const a = i / 3 * 6.283 + .5; return { x: Math.cos(a) * 10, z: Math.sin(a) * 10 }; });
@@ -3355,7 +3355,7 @@ const NG_INFO = {
   obby: ['ออบบี้กระโดดข้ามแท่น', 'กระโดดข้ามแท่นลอยฟ้า 56 แท่น มีแท่นเลื่อน แท่นกะพริบ และเช็กพอยต์', '#FF7A3D', 'speed', 'tower', '🧗'],
   hammer: ['วิ่งฝ่าค้อนยักษ์', 'วิ่งฝ่าค้อนแกว่งและคานหมุนบนสะพานแคบ ไปให้ถึงเส้นชัย', '#FF4D6D', 'speed', 'race', '🔨'],
   sweep: ['กระโดดหลบคานหมุน', 'คานหมุนกวาดพื้นเร็วขึ้นเรื่อย ๆ กระโดดข้ามให้ทัน', '#B55CFF', 'live', 'color', '🌀'],
-  coins: ['ล่าเหรียญทอง', 'แข่งเก็บเหรียญให้ได้มากที่สุดใน 90 วินาที ตอบถูกได้แม่เหล็ก', '#FFB800', 'fun', 'light', '🪙'],
+  coins: ['ล่าเหรียญทอง', 'แข่งเก็บเหรียญให้ได้มากที่สุดใน 3 นาที ตอบถูกได้แม่เหล็ก', '#FFB800', 'fun', 'light', '🪙'],
   boulder: ['วิ่งหนีหินกลิ้ง', 'วิ่งขึ้นเนินหลบหินยักษ์ที่กลิ้งลงมาไม่หยุด', '#C8955A', 'speed', 'light', '🪨'],
   maze: ['เขาวงกตล่าสมบัติ', 'เดินในเขาวงกต เก็บอัญมณี 4 เม็ดแล้วหาทางออก', '#2FCB7A', 'speed', 'race', '💎'],
   dodge: ['หลบลูกบอลยักษ์', 'ปืนใหญ่ 4 ทิศยิงลูกบอล วิ่งหลบให้รอด', '#3D7BFF', 'live', 'meteor', '⚽'],
@@ -3487,18 +3487,18 @@ NG.snowball = { name: 'ปาหิมะ', len: 90, cam: 16, pitch: .6, spawn: 
   top: ngSurvTop(), ...ngSurv };
 
 // ---------- 9) หลบเลเซอร์ ----------
-NG.laser = { name: 'เลเซอร์', len: 90, cam: 16, pitch: .62, spawn: g => [(g % 4 - 1.5) * 2, 0], intro: 'เลเซอร์กวาดพื้น! กระโดดข้ามเส้นแดงที่ต่ำ ส่วนเส้นม่วงที่สูงห้ามกระโดดใส่', tip: 'เลเซอร์เพิ่มทุก 20 วินาที', askTop: 'ตอบถูก = โล่กันเลเซอร์ 6 วินาที', ask: 16, onRight: ngShieldQ,
+NG.laser = { name: 'เลเซอร์', len: 90, cam: 16, pitch: .62, spawn: g => [(g % 4 - 1.5) * 2, 0], intro: 'เลเซอร์กวาดพื้น! กระโดดข้ามเส้นแดงที่ต่ำ ส่วนเส้นม่วงที่สูงห้ามกระโดดใส่', tip: 'เลเซอร์เพิ่มทุก 35 วินาที', askTop: 'ตอบถูก = โล่กันเลเซอร์ 6 วินาที', ask: 16, onRight: ngShieldQ,
   build() { const W = W3.laser, M = MG; w3Clear(W); seaPlane(W, 200, 200, 0); ngFloorSq(W, 30, '#2A2F44'); for (let i = -14; i <= 14; i += 4) { add3(W, new T.BoxGeometry(.05, .02, 30), Mc('#3D4566'), i, .01, 0); add3(W, new T.BoxGeometry(30, .02, .05), Mc('#3D4566'), 0, .01, i); }
     const beam = (len, col) => { const g = new T.Group(); W.add(g); add3(g, new T.BoxGeometry(len, .14, .14), new T.MeshBasicMaterial({ color: col }), 0, 0, 0); add3(g, new T.BoxGeometry(len, .4, .4), new T.MeshBasicMaterial({ color: col, transparent: true, opacity: .25, depthWrite: false }), 0, 0, 0); return g; };
     M.lz = [beam(30, '#FF3D3D'), beam(30, '#FF3D3D'), beam(30, '#FF3D3D'), beam(30, '#B55CFF')]; M.lz[1].rotation.y = Math.PI / 2; },
   ground: (x, z) => Math.abs(x) < 15 && Math.abs(z) < 15 ? 0 : null, clamp: q => sq(q, 14.5),
-  tick(dt, lx, lz, P, U) { const M = MG, L = M.lz, on = i => M.el >= i * 20, hit = t => ngKnock((ngHash(M.el) - .5) || .3, ngHash(M.el + 2) - .5, 7, 9, t, 10);
+  tick(dt, lx, lz, P, U) { const M = MG, L = M.lz, on = i => M.el >= i * 35, hit = t => ngKnock((ngHash(M.el) - .5) || .3, ngHash(M.el + 2) - .5, 7, 9, t, 10);
     L.forEach((b, i) => b.visible = on(i)); const z0 = Math.sin(M.el * .8) * 13.5; L[0].position.set(0, .5, z0); if (Math.abs(lz - z0) < .45 && U.y < .75) hit('โดนเลเซอร์!');
     if (on(1)) { const x0 = Math.sin(M.el * 1.05 + 1) * 13.5; L[1].position.set(x0, .5, 0); if (Math.abs(lx - x0) < .45 && U.y < .75) hit('โดนเลเซอร์!'); }
     if (on(2)) { const a = M.el * 1.2; L[2].position.set(0, .5, 0); L[2].rotation.y = a; if (U.y < .75 && ngBarHit(lx, lz, 0, 0, a, 15, 1)) hit('โดนเลเซอร์หมุน!'); }
     if (on(3)) { const a = -M.el * .9 + 1; L[3].position.set(0, 1.9, 0); L[3].rotation.y = a; if (U.y > 1 && U.y < 2.6 && ngBarHit(lx, lz, 0, 0, a, 15, 1)) hit('กระโดดชนเลเซอร์สูง!'); }
     P.pts += dt * 2; },
-  top: ngSurvTop(M => ` · เลเซอร์ ${Math.min(4, 1 + Math.floor(M.el / 20))} เส้น`), ...ngSurv };
+  top: ngSurvTop(M => ` · เลเซอร์ ${Math.min(4, 1 + Math.floor(M.el / 35))} เส้น`), ...ngSurv };
 
 // ---------- 10) สายพานวุ่นวาย ----------
 NG.conveyor = { name: 'สายพาน', len: 180, cam: 13, pitch: .42, spawn: g => [(g % 4 - 1.5) * 1.8, 1], intro: 'สายพานพาคุณถอยหลังและไหลไปด้านข้าง! วิ่งสวนให้ถึงเส้นชัย', tip: 'ดูลูกศรบนสายพานว่าไหลไปทางไหน', askTop: 'ตอบถูก = กระโดดสูงขึ้น 8 วินาที', ask: 20, onRight: ngBoostQ, ...ngRaceRes(16),
@@ -3605,7 +3605,7 @@ NG.paint = { name: 'ระบายสีพื้น', len: 90, cam: 16, pitch:
   ground: (x, z) => Math.abs(x) < PT_N * PT_S / 2 && Math.abs(z) < PT_N * PT_S / 2 ? 0 : null, clamp: q => sq(q, PT_N * PT_S / 2 - .4),
   tick(dt, lx, lz, P, U) { const M = MG, H = PT_N * PT_S / 2, cell = (x, z) => [Math.floor((x + H) / PT_S), Math.floor((z + H) / PT_S)];
     if (U.y < .6) { const [i, j] = cell(lx, lz); ngPaintSet(M, i, j, 1); }
-    M.bots.forEach((b, k) => { b.a += (ngHash(Math.floor(M.el * 1.3) + k * 50) - .5) * dt * 4; const sp = 5.5 + M.el * .02; b.x += Math.sin(b.a) * sp * dt; b.z += Math.cos(b.a) * sp * dt; if (Math.abs(b.x) > H - 1) { b.a = -b.a; b.x = Math.sign(b.x) * (H - 1); } if (Math.abs(b.z) > H - 1) { b.a = Math.PI - b.a; b.z = Math.sign(b.z) * (H - 1); } b.g.position.set(b.x, 0, b.z); b.g.rotation.y = b.a; const [i, j] = cell(b.x, b.z); ngPaintSet(M, i, j, 2); });
+    M.bots.forEach((b, k) => { b.a += (ngHash(Math.floor(M.el * 1.3) + k * 50) - .5) * dt * 4; const sp = Math.min(6.5, 4.2 + M.el * .015); b.x += Math.sin(b.a) * sp * dt; b.z += Math.cos(b.a) * sp * dt; if (Math.abs(b.x) > H - 1) { b.a = -b.a; b.x = Math.sign(b.x) * (H - 1); } if (Math.abs(b.z) > H - 1) { b.a = Math.PI - b.a; b.z = Math.sign(b.z) * (H - 1); } b.g.position.set(b.x, 0, b.z); b.g.rotation.y = b.a; const [i, j] = cell(b.x, b.z); ngPaintSet(M, i, j, 2); });
     P.pts = M.own.filter(o => o === 1).length; P.row = P.pts; M.their = M.own.filter(o => o === 2).length; },
   top: (M, P) => `${M.lv} · สีฟ้า ${P.pts} ช่อง · หุ่นยนต์ ${M.their || 0} ช่อง`, score: p => p.pts, val: p => Math.round(p.pts) + ' ช่อง', detail: (M, P) => `ระบายได้ ${P.pts} ช่อง (หุ่นยนต์ ${M.their || 0} ช่อง)` };
 function ngPaintSet(M, i, j, o) { if (i < 0 || j < 0 || i >= PT_N || j >= PT_N) return; const k = i * PT_N + j; if (M.own[k] === o) return; M.own[k] = o; M.tm[k].material = M.mats[o]; }
@@ -3620,7 +3620,7 @@ NG.soccer = { name: 'ยิงประตู', len: 120, cam: 16, pitch: .62, s
   ground: (x, z) => Math.abs(x) < 13 && Math.abs(z) < 20 ? 0 : null, clamp: q => { q.x = Math.max(-12, Math.min(12, q.x)); q.z = Math.max(-18.5, Math.min(19, q.z)); },
   tick(dt, lx, lz, P, U) { const M = MG, B = M.b; const dx = B.x - lx, dz = B.z - lz, d = Math.hypot(dx, dz); if (d < 1.3 && U.y < 1.5) { const sp = Math.hypot(lx - (M.lpx || lx), lz - (M.lpz || lz)) / Math.max(dt, .001), pw = Math.min(22, 9 + sp * .8); B.vx = dx / (d || 1) * pw; B.vz = dz / (d || 1) * pw; B.x = lx + dx / (d || 1) * 1.31; B.z = lz + dz / (d || 1) * 1.31; sfx('bump'); } M.lpx = lx; M.lpz = lz;
     B.x += B.vx * dt; B.z += B.vz * dt; const fr = Math.pow(.45, dt); B.vx *= fr; B.vz *= fr; if (Math.abs(B.x) > 11.6) { B.x = Math.sign(B.x) * 11.6; B.vx *= -.7; } if (B.z > 18.6) { B.z = 18.6; B.vz *= -.7; }
-    const K = M.kp; if (M.frz <= 0) { const tx = Math.max(-3, Math.min(3, B.x)); K.x += Math.sign(tx - K.x) * Math.min(Math.abs(tx - K.x), (4 + M.el * .02) * dt); } K.g.position.set(K.x, 0, -17.6); K.g.rotation.z = M.frz > 0 ? .4 : 0; if (M.frz <= 0 && Math.hypot(B.x - K.x, B.z + 17.6) < 1.5 && B.vz < 0) { B.vz = Math.abs(B.vz) * .8 + 4; B.vx += (B.x - K.x) * 3; sfx('bounce'); toast('ผู้รักษาประตูรับได้!'); $('toast').style.background = '#FF9A62'; }
+    const K = M.kp; if (M.frz <= 0) { const tx = Math.max(-3, Math.min(3, B.x)); K.x += Math.sign(tx - K.x) * Math.min(Math.abs(tx - K.x), Math.min(6, 4 + M.el * .015) * dt); } K.g.position.set(K.x, 0, -17.6); K.g.rotation.z = M.frz > 0 ? .4 : 0; if (M.frz <= 0 && Math.hypot(B.x - K.x, B.z + 17.6) < 1.5 && B.vz < 0) { B.vz = Math.abs(B.vz) * .8 + 4; B.vx += (B.x - K.x) * 3; sfx('bounce'); toast('ผู้รักษาประตูรับได้!'); $('toast').style.background = '#FF9A62'; }
     if (B.z < -18.6) { if (Math.abs(B.x) < 3.4) { P.pts += 50; P.row = (P.row || 0) + 1; sfx('win'); toast(`โกล! ยิงได้ ${P.row} ลูก`); $('toast').style.background = '#2FCB7A'; Object.assign(B, { x: 0, z: 4, vx: 0, vz: 0 }); } else { B.z = -18.6; B.vz *= -.7; } }
     M.ball.position.set(B.x, .7, B.z); M.ball.rotation.x -= B.vz * dt; M.ball.rotation.z += B.vx * dt; },
   top: (M, P) => `${M.lv} · ยิงได้ ${P.row || 0} ลูก${M.frz > 0 ? ' · ผู้รักษาประตูหลับ!' : ''}`, score: p => p.pts, val: p => (p.row || 0) + ' ลูก', detail: (M, P) => `ยิงเข้า ${P.row || 0} ลูก · ${Math.round(P.pts)} แต้ม` };
