@@ -5499,9 +5499,87 @@ body:has(.modal-bg) .neo-k-fab,body:has(.m-sheet-bg) .neo-k-fab{display:none}
 .neo-stu-l button{display:flex;align-items:center;gap:10px;border:0;border-radius:12px;padding:10px 12px;background:rgba(124,108,240,.06);cursor:pointer;text-align:left;font:inherit;color:inherit;min-height:46px}
 .neo-stu-l button .kt{flex:1;min-width:0}
 @media (prefers-reduced-motion:reduce){.content>*,.neo-k,.neo-k-bg{animation:none!important}.btn.primary::after{display:none}.card{transition:none}}
+
+/* =====================================================================
+   NEO 2050 · ดีไซน์ใหม่ทั้งระบบ (สลับกลับแบบคลาสสิกได้จากค้นหาด่วน Ctrl+K)
+   แนวคิด: แผงกระจกลอยในอวกาศแสง · ไล่สีโฮโลแกรมคราม-ฟ้า · มุมโค้งใหญ่ · มิติลึกแต่สงบตา
+   ===================================================================== */
+html[data-neo]{--n-bg:#ECEFFA;--n-ink:#0E1330;--n-mut:#5B6385;--n-line:rgba(91,99,160,.16);--n-glass:rgba(255,255,255,.64);--n-glass2:rgba(255,255,255,.82);--n-edge:rgba(255,255,255,.95);
+  --n-a:#5B5BF7;--n-b:#19C3E6;--n-c:#FF5C8A;--n-ok:#12B886;--n-warn:#F59F00;--n-bad:#F03E5E;--n-holo:linear-gradient(120deg,#5B5BF7 0%,#4A7BFF 45%,#19C3E6 100%);
+  --n-sh:0 1px 0 rgba(255,255,255,.9) inset,0 18px 44px -24px rgba(40,40,120,.35),0 2px 6px -2px rgba(40,40,120,.08);
+  --ink:var(--n-ink);--muted:var(--n-mut);--line:var(--n-line);--primary:#5B5BF7;--primary-soft:rgba(91,91,247,.1);background:var(--n-bg)}
+html[data-neo][data-theme=dark]{--n-bg:#070A18;--n-ink:#EEF1FF;--n-mut:#99A2C9;--n-line:rgba(160,170,255,.14);--n-glass:rgba(22,28,58,.58);--n-glass2:rgba(28,35,72,.82);--n-edge:rgba(170,180,255,.16);
+  --n-sh:0 1px 0 rgba(255,255,255,.08) inset,0 24px 50px -24px rgba(0,0,0,.8),0 0 0 1px rgba(140,150,255,.08);--primary-soft:rgba(120,130,255,.16)}
+html[data-neo] body{background:transparent!important;color:var(--n-ink)}
+/* พื้นหลัง: ออโรราเคลื่อนช้า + ตารางจุดแบบพิมพ์เขียว */
+html[data-neo] body::before{content:"";position:fixed;inset:-20vmax;z-index:-2;pointer-events:none;
+  background:radial-gradient(38vmax 30vmax at 12% 18%,rgba(91,91,247,.22),transparent 70%),radial-gradient(34vmax 28vmax at 88% 12%,rgba(25,195,230,.2),transparent 70%),radial-gradient(36vmax 30vmax at 70% 92%,rgba(255,92,138,.14),transparent 70%),radial-gradient(30vmax 26vmax at 20% 88%,rgba(18,184,134,.14),transparent 70%);
+  animation:neo-aur 28s ease-in-out infinite alternate}
+html[data-neo] body::after{content:"";position:fixed;inset:0;z-index:-1;pointer-events:none;background-image:radial-gradient(rgba(70,80,160,.13) 1px,transparent 1.2px);background-size:26px 26px;-webkit-mask:linear-gradient(180deg,#000,transparent 75%);mask:linear-gradient(180deg,#000,transparent 75%)}
+html[data-neo][data-theme=dark] body::before{opacity:.85}
+html[data-neo][data-theme=dark] body::after{background-image:radial-gradient(rgba(150,160,255,.12) 1px,transparent 1.2px)}
+@keyframes neo-aur{to{transform:translate(4vmax,-3vmax) rotate(8deg) scale(1.06)}}
+html[data-neo] .shell,html[data-neo] .main,html[data-neo] .content,html[data-neo] .m-shell{background:transparent!important}
+/* ---------- แถบข้าง: แผงกระจกลอย ---------- */
+html[data-neo] .side{margin:14px 0 14px 14px;height:calc(100vh - 28px);border-radius:30px;background:var(--n-glass)!important;-webkit-backdrop-filter:blur(28px) saturate(180%);backdrop-filter:blur(28px) saturate(180%);box-shadow:var(--n-sh);border:1px solid var(--n-edge)!important;color:var(--n-ink)}
+html[data-neo] .side .brand b{color:var(--n-ink);font-weight:700;letter-spacing:-.01em}
+html[data-neo] .side .brand small,html[data-neo] .side-foot{color:var(--n-mut)!important}
+html[data-neo] .brand-mark{border-radius:16px;box-shadow:0 10px 24px -10px rgba(91,91,247,.8),0 0 0 2px rgba(255,255,255,.7)}
+html[data-neo] .nav-item,html[data-neo] .nav-sec-h{color:var(--n-ink)!important;border-radius:14px!important;min-height:42px;transition:background .2s,transform .15s}
+html[data-neo] .nav-item svg,html[data-neo] .nav-sec-h svg{opacity:.75}
+@media (hover:hover){html[data-neo] .nav-item:hover,html[data-neo] .nav-sec-h:hover{background:rgba(91,91,247,.09)!important}}
+html[data-neo] .nav-item.active{background:var(--n-holo)!important;color:#fff!important;box-shadow:0 10px 22px -10px rgba(74,123,255,.9),inset 0 1px 0 rgba(255,255,255,.35)}
+html[data-neo] .nav-item.active svg{opacity:1;color:#fff}
+html[data-neo] .nav-sec.has>.nav-sec-h{color:var(--n-a)!important;font-weight:700}
+html[data-neo] .nav-badge,html[data-neo] .tab-badge{background:linear-gradient(135deg,#FF5C8A,#F03E5E)!important;color:#fff!important;box-shadow:0 4px 10px -4px rgba(240,62,94,.8)}
+/* ---------- แถบบน ---------- */
+html[data-neo] .top{margin:14px 14px 0;border-radius:22px;background:var(--n-glass)!important;-webkit-backdrop-filter:blur(28px) saturate(180%);backdrop-filter:blur(28px) saturate(180%);box-shadow:var(--n-sh);border:1px solid var(--n-edge)!important}
+html[data-neo] .an-tile{border-radius:12px!important;background:var(--n-holo)!important;color:#fff!important;box-shadow:0 8px 18px -8px rgba(74,123,255,.9)}
+/* ---------- หัวหน้า ---------- */
+html[data-neo] .page-head h2{font-weight:700;letter-spacing:-.02em;background:linear-gradient(100deg,var(--n-ink) 30%,#5B5BF7 75%,#19C3E6);-webkit-background-clip:text;background-clip:text;color:transparent!important}
+html[data-neo] .page-head .sub{color:var(--n-mut)}
+/* ---------- การ์ด / แผง: กระจกขอบแสง ---------- */
+html[data-neo] :is(.card,.stat,.asg-card,.auth-card,.pending-card,.sc-panel,.hall){background:var(--n-glass)!important;-webkit-backdrop-filter:blur(24px) saturate(170%);backdrop-filter:blur(24px) saturate(170%);border:1px solid var(--n-edge)!important;border-radius:26px!important;box-shadow:var(--n-sh)!important;color:var(--n-ink)}
+html[data-neo] .stat b,html[data-neo] .stat .num,html[data-neo] .stat strong{font-variant-numeric:tabular-nums;letter-spacing:-.02em}
+@media (hover:hover){html[data-neo] :is(.asg-card,.stat):hover{transform:translateY(-3px);box-shadow:0 1px 0 rgba(255,255,255,.9) inset,0 26px 50px -26px rgba(60,60,200,.45),0 0 0 1px rgba(91,91,247,.28)!important}}
+/* ---------- ปุ่ม ---------- */
+html[data-neo] .btn{border-radius:14px!important;font-weight:600;letter-spacing:-.005em}
+html[data-neo] .btn:not(.primary):not(.danger):not(.ghost){background:var(--n-glass2)!important;border:1px solid var(--n-edge)!important;box-shadow:0 1px 0 rgba(255,255,255,.9) inset,0 6px 14px -10px rgba(40,40,120,.35)!important;color:var(--n-ink)}
+html[data-neo] .btn.primary{background:var(--n-holo)!important;color:#fff!important;border:0!important;box-shadow:0 10px 24px -12px rgba(74,123,255,.95),inset 0 1px 0 rgba(255,255,255,.35)!important}
+html[data-neo] .btn.danger{border-radius:14px!important}
+/* ---------- ช่องกรอก ---------- */
+html[data-neo] :is(.input,select.input,textarea.input,input.input){border-radius:14px!important;background:var(--n-glass2)!important;border:1px solid var(--n-line)!important;color:var(--n-ink);transition:box-shadow .2s,border-color .2s}
+html[data-neo] :is(.input,select.input,textarea.input):focus{border-color:rgba(91,91,247,.6)!important;box-shadow:0 0 0 4px rgba(91,91,247,.14)!important;outline:none}
+/* ---------- ตาราง ---------- */
+html[data-neo] :is(.tbl,.tbl-wrap table) th{font-size:12.5px;font-weight:700;color:var(--n-mut)!important;background:transparent}
+html[data-neo] :is(.tbl,.tbl-wrap table) td{border-color:var(--n-line)!important}
+/* ---------- ชิป / แท็บย่อย ---------- */
+html[data-neo] :is(.seg,.tabs,.chips) button.on,html[data-neo] :is(.seg,.tabs) .on{background:var(--n-holo)!important;color:#fff!important;border-color:transparent!important}
+/* ---------- หน้าต่าง ---------- */
+html[data-neo] .modal{border-radius:32px!important;background:var(--n-glass2)!important;-webkit-backdrop-filter:blur(36px) saturate(190%);backdrop-filter:blur(36px) saturate(190%);border:1px solid var(--n-edge)!important;box-shadow:0 50px 110px -40px rgba(20,20,80,.6),0 0 0 1px rgba(91,91,247,.12)!important}
+html[data-neo] .modal::before{content:"";display:block;height:4px;margin:0 28px;border-radius:0 0 6px 6px;background:var(--n-holo);opacity:.85}
+html[data-neo] .modal-bg{background:rgba(12,16,40,.32)!important}
+/* ---------- มือถือ ---------- */
+html[data-neo] .m-top{background:var(--n-glass)!important;-webkit-backdrop-filter:blur(26px) saturate(180%);backdrop-filter:blur(26px) saturate(180%);border-bottom:1px solid var(--n-edge)!important}
+html[data-neo] .m-tabs{left:12px!important;right:12px!important;bottom:calc(10px + env(safe-area-inset-bottom))!important;border-radius:26px!important;background:var(--n-glass2)!important;-webkit-backdrop-filter:blur(30px) saturate(190%);backdrop-filter:blur(30px) saturate(190%);border:1px solid var(--n-edge)!important;box-shadow:0 20px 44px -18px rgba(30,30,110,.5)!important}
+html[data-neo] .m-tabs>.on{color:#fff!important;position:relative}
+html[data-neo] .m-tabs>.on::before{content:"";position:absolute;inset:4px 6px;border-radius:18px;background:var(--n-holo);z-index:-1;box-shadow:0 8px 18px -8px rgba(74,123,255,.9)}
+html[data-neo] .m-tabs>*{position:relative;z-index:0}
+html[data-neo] .m-sheet{border-radius:30px 30px 0 0!important;background:var(--n-glass2)!important;-webkit-backdrop-filter:blur(30px);backdrop-filter:blur(30px)}
+/* ---------- ล็อกอิน ---------- */
+html[data-neo] .role-card{border-radius:22px!important}
+html[data-neo] .auth-art h1 .hl{background:var(--n-holo);-webkit-background-clip:text;background-clip:text;color:transparent}
+/* ---------- อื่น ๆ ---------- */
+html[data-neo] .credit{color:var(--n-mut)}
+[data-device=pc] .neo-k-fab{left:28px;bottom:28px;width:230px;justify-content:flex-start}
+[data-device=pc] .neo-k-fab kbd{margin-left:auto}
+html[data-neo] .side-foot{padding-bottom:70px}
+html[data-neo] .empty{color:var(--n-mut)}
+@media (prefers-reduced-motion:reduce){html[data-neo] body::before{animation:none}}
 </style>
 </head>
 <body>
+<script>try{if(localStorage.getItem('neo-off')!=='1')document.documentElement.dataset.neo='1'}catch(e){document.documentElement.dataset.neo='1'}</script>
 <div id="app"><div class="splash" role="status" aria-live="polite" aria-label="กำลังโหลด">
   <div class="sp-bg" aria-hidden="true"><i></i><i></i><i></i></div>
   <div class="sp-card">
@@ -27448,6 +27526,7 @@ function neoSources() { const out = [], icon = { dashboard: '🏠', assignments:
   try { navItems().filter(n => !n.group && TITLES[n.id]).forEach(n => out.push({ g: 'ไปที่หน้า', ic: icon[n.id] || '➜', t: TITLES[n.id], s: 'เมนู', go: () => { location.hash = n.id; } })); } catch (e) {}
   const act = (t, s, ic, name) => ACT[name] && out.push({ g: 'คำสั่งด่วน', ic, t, s, go: () => ACT[name](document.createElement('button')) });
   act('สร้างงานใหม่', 'สั่งงานให้นักเรียนส่งไฟล์', '➕', 'asg-new'); act('สร้างข้อสอบใหม่', 'ข้อสอบออนไลน์ ตรวจอัตโนมัติ', '🆕', 'ex-new'); act('เปิดเช็คชื่อ', 'สร้าง QR ให้นักเรียนสแกน', '📲', 'att-new');
+  out.push({ g: 'คำสั่งด่วน', ic: '✨', t: document.documentElement.dataset.neo ? 'กลับไปใช้ดีไซน์คลาสสิก' : 'เปิดดีไซน์ Neo 2050', s: 'สลับหน้าตาทั้งเว็บ', go: () => { const on = !document.documentElement.dataset.neo; if (on) document.documentElement.dataset.neo = '1'; else delete document.documentElement.dataset.neo; try { localStorage.setItem('neo-off', on ? '0' : '1'); } catch (e) {} toast(on ? 'เปิดดีไซน์ Neo 2050 แล้ว' : 'กลับไปใช้ดีไซน์คลาสสิกแล้ว'); } });
   out.push({ g: 'คำสั่งด่วน', ic: '🌗', t: 'สลับธีมสว่าง / มืด', s: 'ปรับสีหน้าจอ', go: () => ACT.theme && ACT.theme(document.createElement('button')) });
   const sj = id => (store.subjects || []).find(x => x.id === id);
   (store.assignments || []).slice().sort((a, b) => String(b.created_at).localeCompare(String(a.created_at))).forEach(a => { const n = (store.submissions || []).filter(x => x.assignment_id === a.id && x.status === 'submitted').length;
