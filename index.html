@@ -12064,7 +12064,7 @@ async function parentLinkModal(sid, renew) {
   const st = db.get('students', sid); if (!st) return;
   let tok;
   try { tok = await q(sb.rpc('teacher_parent_link', { p_student: sid, p_new: !!renew })); }
-  catch (e) { return toast(/teacher_parent_link|function/i.test(e.message || '') ? 'ยังไม่ได้รัน phase18.sql' : e.message, true); }
+  catch (e) { const m = e.message || ''; return toast(/gen_random_bytes/i.test(m) ? 'ต้องรันไฟล์ fix-parent-link.sql ใน Supabase ก่อน (แก้ระบบสร้างลิงก์ผู้ปกครอง)' : /teacher_parent_link.*(does not exist|not find)|Could not find the function/i.test(m) ? 'ยังไม่ได้รัน phase18.sql' : m, true); }
   const url = parentUrl(tok);
   openModal({
     title: `👪 ลิงก์ผู้ปกครอง · ${Q.fullName(st)}`,
