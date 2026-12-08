@@ -27658,11 +27658,11 @@ function notifyCardHTML() {
 function ntfGuideHTML() {
   return `<ol class="ntf-guide">
     <li><b>รัน SQL</b> — Supabase → SQL Editor → วางไฟล์ <code>notify.sql</code> → Run</li>
-    <li><b>สร้างตัวส่ง "notify"</b> — Supabase → Edge Functions → Deploy a new function → Via Editor → ตั้งชื่อ <code>notify</code> → วางโค้ด <code>notify/index.ts</code> → Deploy → แท็บ Details ปิด <b>Verify JWT</b></li>
+    <li><b>สร้างตัวส่ง "notify"</b> — Supabase → Edge Functions → Deploy a new function → Via Editor → ตั้งชื่อ <code>notify</code> → วางโค้ดจากไฟล์ <code>notify.ts</code> → Deploy → แท็บ Details ปิด <b>Verify JWT</b></li>
     <li><b>สร้าง LINE OA</b> (ฟรี) ที่ manager.line.biz → Settings → Messaging API → Enable</li>
     <li><b>เอากุญแจ LINE</b> จาก developers.line.biz → Channel ของ OA → คัดลอก <b>Channel secret</b> (แท็บ Basic settings) และกด Issue <b>Channel access token</b> (แท็บ Messaging API)</li>
     <li><b>เก็บกุญแจใน Supabase</b> — Edge Functions → Secrets → เพิ่ม <code>LINE_CHANNEL_SECRET</code> และ <code>LINE_CHANNEL_ACCESS_TOKEN</code> (ห้ามใส่ในหน้าเว็บ)</li>
-    <li><b>สร้างบอต "line-webhook"</b> แบบเดียวกับข้อ 2 ด้วยโค้ด <code>line-webhook/index.ts</code> และปิด Verify JWT</li>
+    <li><b>สร้างบอต "line-webhook"</b> แบบเดียวกับข้อ 2 ด้วยโค้ดจากไฟล์ <code>line-webhook.ts</code> และปิด Verify JWT</li>
     <li><b>ต่อ LINE เข้ากับบอต</b> — developers.line.biz → Messaging API → Webhook URL:<br><code>${SUPABASE_URL}/functions/v1/line-webhook</code><br>กด Verify → เปิด Use webhook → ใน LINE OA Manager ปิด "ข้อความตอบกลับอัตโนมัติ"</li>
     <li><b>ใส่ไอดี LINE OA</b> (เช่น @123abcde) ในหน้าตั้งค่านี้ → บันทึก</li></ol>`;
 }
