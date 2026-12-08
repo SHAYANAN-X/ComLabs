@@ -5609,6 +5609,16 @@ html[data-theme=dark] .ntf-state.on{color:#5ee59a}
 .ntf-guide{margin:8px 0 0;padding-left:22px;line-height:1.75}.ntf-guide li{margin-bottom:6px}
 .ntf-guide code{word-break:break-all}
 .ntf-det summary{cursor:pointer;font-weight:600}
+.chip.ntf-b{padding:2px 7px;font-size:12px}.chip.ntf-b.line{background:rgba(6,199,85,.14);color:#05893c}
+.ntf-qrcard{border:3px solid #06C755;border-radius:24px;padding:20px;display:flex;flex-direction:column;gap:16px;background:#fff;color:#14213d}
+.ntf-qrcard-h{display:flex;gap:12px;align-items:center}.ntf-qrcard-h>span{font-size:40px}
+.ntf-qrcard-h b{display:block;font-size:22px}.ntf-qrcard-h small{color:#5b6475}
+.ntf-qrcard-b{display:flex;gap:24px;align-items:center;flex-wrap:wrap}
+.ntf-qrcard-qr{display:flex;flex-direction:column;align-items:center;gap:6px}
+.ntf-qrcard-qr svg{width:220px;height:220px}.ntf-qrcard-qr b{font-size:20px;color:#06C755}
+.ntf-qrcard ol{flex:1;min-width:220px;margin:0;padding-left:24px;font-size:17px;line-height:1.9}
+.ntf-qrcard.big{max-width:900px;padding:40px;gap:28px}.ntf-qrcard.big .ntf-qrcard-h b{font-size:40px}.ntf-qrcard.big .ntf-qrcard-h small{font-size:22px}
+.ntf-qrcard.big .ntf-qrcard-h>span{font-size:72px}.ntf-qrcard.big .ntf-qrcard-qr svg{width:380px;height:380px}.ntf-qrcard.big .ntf-qrcard-qr b{font-size:32px}.ntf-qrcard.big ol{font-size:26px}
 </style>
 </head>
 <body>
@@ -6715,12 +6725,13 @@ function classPanel(c) {
   const others = Q.classrooms().filter(x => x.id !== c.id);
   const adm = ME.admin(); const ed = adm && ui.tableEdit;
   return `<div class="card" style="min-width:0">
-    <div class="card-h"><div><h3>${esc(c.name)}</h3><div class="small muted">ครูที่ปรึกษา: ${esc(c.homeroom_teacher || '—')} · ${thaiNum(list.length)} คน</div></div><span class="spacer"></span>
+    <div class="card-h"><div><h3>${esc(c.name)}</h3><div class="small muted">ครูที่ปรึกษา: ${esc(c.homeroom_teacher || '—')} · ${thaiNum(list.length)} คน${typeof ntfClassSum === 'function' ? ntfClassSum(list) : ''}</div></div><span class="spacer"></span>
       ${adm ? `<button class="btn ghost sm" data-act="class-edit" data-id="${c.id}">${ic('edit')}แก้ไขห้อง</button>
       <button class="btn ghost icon" data-act="class-del" data-id="${c.id}" aria-label="ลบห้อง" style="color:var(--danger)">${ic('trash')}</button>` : ''}</div>
     <div class="toolbar">
       <div class="search">${ic('search')}<input class="input" placeholder="ค้นหา เลขที่ / ชื่อ${adm ? ' / เลขประจำตัว' : ''}" value="${esc(ui.q)}" data-inp="search" aria-label="ค้นหานักเรียน"></div>
       <span class="spacer"></span>
+      <button class="btn sm" data-act="ntf-qr" data-id="${c.id}" title="QR ให้นักเรียนแอดไลน์และเชื่อมบัญชี">💚 QR แอดไลน์</button>
       <button class="btn sm" data-act="pl-class" data-id="${c.id}" title="สร้างลิงก์ผู้ปกครองของทุกคนในห้อง (Excel)">👪 ลิงก์ผู้ปกครอง</button>
       ${adm ? `<button class="btn sm ${ed ? 'primary' : ''}" data-act="toggle-edit">${ic('table')}${ed ? 'เสร็จสิ้นการแก้ไข' : 'แก้ไขแบบตาราง'}</button>
       <button class="btn sm" data-act="student-new">${ic('plus')}เพิ่มนักเรียน</button>` : ''}
@@ -6740,7 +6751,7 @@ function classPanel(c) {
         <td><input class="input" value="${esc(s.first_name)}" data-chg="cell" data-id="${s.id}" data-f="first_name"></td>
         <td><input class="input" value="${esc(s.last_name)}" data-chg="cell" data-id="${s.id}" data-f="last_name"></td>`
         : `<td class="num">${s.number}</td>${adm ? `<td class="code-mask">${esc(s.student_code) || '<span class="chip warn">ไม่มี</span>'}</td>` : ''}<td>${esc(s.prefix)}</td><td>${esc(s.first_name)}</td><td>${esc(s.last_name)}</td>`}
-        <td>${s.active === false ? '<span class="chip">ย้าย/ลาออก</span>' : '<span class="chip ok">กำลังเรียน</span>'}${s.self_registered ? ' <span class="chip self-reg" title="นักเรียนสมัครเองด้วยรหัสลับ ตรวจสอบความถูกต้อง">✍️ สมัครเอง</span>' : ''}</td>
+        <td>${s.active === false ? '<span class="chip">ย้าย/ลาออก</span>' : '<span class="chip ok">กำลังเรียน</span>'}${typeof ntfBadges === 'function' ? ntfBadges(s.id) : ''}${s.self_registered ? ' <span class="chip self-reg" title="นักเรียนสมัครเองด้วยรหัสลับ ตรวจสอบความถูกต้อง">✍️ สมัครเอง</span>' : ''}</td>
         ${!adm ? `<td class="act"><button class="btn ghost icon" data-act="pl-open" data-id="${s.id}" title="ลิงก์ผู้ปกครอง" aria-label="ลิงก์ผู้ปกครอง">👪</button></td>` : ''}${adm ? `<td class="act"><button class="btn ghost icon" data-act="pl-open" data-id="${s.id}" title="ลิงก์ผู้ปกครอง" aria-label="ลิงก์ผู้ปกครอง">👪</button>${(store.customPass || []).includes(s.id) ? '<span class="pw-chip" title="นักเรียนตั้งรหัสผ่านเองแล้ว">🔐</span>' : ''}<button class="btn ghost icon" data-act="stu-pw-reset" data-id="${s.id}" aria-label="รีเซ็ตรหัสผ่าน" title="รีเซ็ตรหัสผ่านเป็นเลขประจำตัว">🔑</button><button class="btn ghost icon" data-act="student-edit" data-id="${s.id}" aria-label="แก้ไข">${ic('edit')}</button><button class="btn ghost icon" data-act="student-del" data-id="${s.id}" aria-label="ลบ" style="color:var(--danger)">${ic('trash')}</button></td>` : ''}
       </tr>`).join('')}</tbody></table></div>
       <datalist id="prefixes">${PREFIX_OPTS.map(p => `<option value="${p}">`).join('')}</datalist>`
@@ -27682,7 +27693,8 @@ async function ntfAdminModal() {
       <label class="field"><span>ไอดี LINE OA ของห้องเรียน</span><input class="input" name="line_oa_id" value="${esc(c.line_oa_id || '')}" placeholder="@123abcde" autocomplete="off"></label>
       <section class="ntf-sec"><h4>📱 แจ้งเตือนเด้งบนเว็บ <span class="chip ok">ฟรีไม่จำกัด</span></h4>
         ${sw('push_new', 'มีงานใหม่', 'เด้งหานักเรียนห้องที่ได้รับงานภายใน 30 นาทีหลังสร้างงาน')}
-        ${sw('push_remind', 'ใกล้ครบกำหนด', 'เด้งเฉพาะคนที่ยังไม่ส่ง')}</section>
+        ${sw('push_remind', 'ใกล้ครบกำหนด', 'เด้งเฉพาะคนที่ยังไม่ส่ง')}
+        ${sw('push_graded', 'ครูตรวจแล้ว / ส่งคืนให้แก้', 'เด้งบอกคะแนน หรือบอกให้แก้งานพร้อมความเห็นครู')}</section>
       <section class="ntf-sec"><h4>💬 LINE <span class="chip">ใช้โควตาข้อความ</span></h4>
         ${sw('line_remind', 'เตือนคนที่ยังไม่ส่งทาง LINE', 'รวมทุกงานที่ใกล้ครบกำหนดเป็นข้อความเดียวต่อคน · การตอบคำว่า "งาน" ไม่เสียโควตา')}
         <div class="ntf-row2">
@@ -27699,7 +27711,7 @@ async function ntfAdminModal() {
         const oa = mval('line_oa_id');
         if (oa && !/^@?[a-z0-9._-]{3,40}$/i.test(oa)) return toast('ไอดี LINE OA ไม่ถูกต้อง (เช่น @123abcde)', true);
         try {
-          await q(sb.rpc('teacher_notify_set', { p: { line_oa_id: oa, push_new: f('push_new').checked, push_remind: f('push_remind').checked, line_remind: f('line_remind').checked, remind_hours: +mval('remind_hours') || 24, line_month_cap: +mval('line_month_cap') || 0 } }));
+          await q(sb.rpc('teacher_notify_set', { p: { line_oa_id: oa, push_new: f('push_new').checked, push_remind: f('push_remind').checked, push_graded: f('push_graded').checked, line_remind: f('line_remind').checked, remind_hours: +mval('remind_hours') || 24, line_month_cap: +mval('line_month_cap') || 0 } }));
           if (!c.vapid_ready) ntfFn({ action: 'vapid' }).catch(() => toast('บันทึกแล้ว แต่ยังเรียกตัวส่ง "notify" ไม่ได้ ตรวจขั้นตอนที่ 2', true));
           closeModal(); toast('บันทึกการตั้งค่าแจ้งเตือนแล้ว'); NTF.cfg = null; if (ui.route === 'settings') render();
         } catch (e) { toast('บันทึกไม่สำเร็จ: ' + (e.message || e), true); }
@@ -27710,6 +27722,37 @@ Object.assign(ACT, {
   'ntf-admin': () => ntfAdminModal(),
   'ntf-guide': () => openModal({ title: '🔔 ติดตั้งระบบแจ้งเตือน', body: ntfGuideHTML(), actions: [{ label: 'ปิด', onClick: closeModal }], wide: true }),
 });
+
+// ---------- ป้ายในหน้าห้องเรียน + การ์ด QR แอดไลน์ ----------
+const NTFS = { data: null, loading: false, t: 0 };
+async function ntfStuLoad() { if (NTFS.loading || (NTFS.data && Date.now() - NTFS.t < 60000)) return; NTFS.loading = true;
+  try { const r = await q(sb.rpc('teacher_notify_students')); NTFS.data = { line: new Set(r.line || []), push: new Set(r.push || []), oa: r.oa || '' }; }
+  catch (e) { NTFS.data = { line: new Set(), push: new Set(), oa: '', err: true }; }
+  NTFS.t = Date.now(); NTFS.loading = false; if (ui.route === 'classes') render(); }
+function ntfBadges(sid) { const d = NTFS.data; if (!d || d.err) return '';
+  return (d.line.has(sid) ? ' <span class="chip ntf-b line" title="เชื่อม LINE แล้ว">💚 LINE</span>' : '') + (d.push.has(sid) ? ' <span class="chip ntf-b" title="เปิดแจ้งเตือนเด้งแล้ว">🔔</span>' : ''); }
+function ntfClassSum(list) { if (!NTFS.data) { ntfStuLoad(); return ''; } const d = NTFS.data; if (d.err) return '';
+  const act = list.filter(s => s.active !== false), l = act.filter(s => d.line.has(s.id)).length, p = act.filter(s => d.push.has(s.id)).length;
+  return ` · 💚 ${thaiNum(l)}/${thaiNum(act.length)} เชื่อม LINE · 🔔 ${thaiNum(p)} เปิดแจ้งเตือน`; }
+function ntfQrHTML(oa, cname, big) {
+  const url = 'https://line.me/R/ti/p/' + encodeURIComponent(oa);
+  return `<div class="ntf-qrcard${big ? ' big' : ''}">
+    <div class="ntf-qrcard-h"><span>💚</span><div><b>แอดไลน์ห้องเรียนครูปลื้ม</b><small>${cname ? esc(cname) + ' · ' : ''}รับแจ้งเตือนงาน ดูงานค้าง ดูคะแนน</small></div></div>
+    <div class="ntf-qrcard-b"><div class="ntf-qrcard-qr">${qrSVG(url, 8) || ''}<b>${esc(oa)}</b></div>
+    <ol><li>สแกน QR แล้วกด <b>เพิ่มเพื่อน</b></li><li>เข้าเว็บห้องเรียน กด <b>🔔</b> แล้วกด <b>เชื่อม LINE</b></li><li>ส่งรหัส 6 หลักที่ได้ในแชท เช่น <b>ผูก 123456</b></li><li>เสร็จแล้ว! กดเมนูด้านล่างแชทเพื่อดูงานค้างและคะแนน</li></ol></div></div>`;
+}
+function ntfQrModal(cid) {
+  const oa = NTFS.data?.oa || NTF.cfg?.line_oa_id; const c = (store.classrooms || []).find(x => x.id === cid);
+  if (!oa) return toast('ยังไม่ได้ใส่ไอดี LINE OA (ตั้งค่า → แจ้งเตือนนักเรียน)', true);
+  openModal({ title: '💚 QR แอดไลน์ห้องเรียน', wide: true, body: ntfQrHTML(oa, c?.name, false),
+    actions: [{ label: 'ปิด', onClick: closeModal }, { label: '🖨️ พิมพ์ / ฉายเต็มจอ', kind: 'primary', onClick: () => {
+      const w = window.open('', '_blank'); if (!w) return toast('เบราว์เซอร์บล็อกหน้าต่างใหม่', true);
+      const css = [...document.querySelectorAll('style')].map(s => s.textContent).join('\n').match(/\/\* ===== ระบบแจ้งเตือน ===== \*\/[\s\S]*?(?=<\/style>|$)/)?.[0] || '';
+      w.document.write(`<!doctype html><html lang="th"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><title>แอดไลน์ห้องเรียน ${esc(c?.name || '')}</title><link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Anuphan:wght@400;600;700&display=swap"><style>body{margin:0;font-family:Anuphan,sans-serif;display:flex;align-items:center;justify-content:center;min-height:100vh;background:#fff;--muted:#5b6475;--line:#dde3ee}${css}@page{size:A4;margin:12mm}</style></head><body>${ntfQrHTML(oa, c?.name, true)}<script>setTimeout(()=>print(),600)<\/script></body></html>`);
+      w.document.close();
+    } }] });
+}
+Object.assign(ACT, { 'ntf-qr': el => ntfQrModal(el.dataset.id) });
 
 const NEOK = { open: false, q: '', i: 0, items: [] };
 const neoNorm = t => String(t || '').toLowerCase().replace(/\s+/g, ' ').trim();
