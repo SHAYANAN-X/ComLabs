@@ -5581,6 +5581,34 @@ html[data-neo] .credit{color:var(--n-mut)}
 html[data-neo] .side-foot{padding-bottom:70px}
 html[data-neo] .empty{color:var(--n-mut)}
 @media (prefers-reduced-motion:reduce){html[data-neo] body::before{animation:none}}
+/* ===== ระบบแจ้งเตือน ===== */
+.ntf .ntf-sec{border:1px solid var(--line);border-radius:14px;padding:14px;display:flex;flex-direction:column;gap:10px}
+.ntf .ntf-sec h4{margin:0;font-size:15px;display:flex;align-items:center;gap:8px;flex-wrap:wrap}
+.ntf-big{min-height:48px;font-size:16px;justify-content:center;width:100%}
+.btn.ntf-line,html[data-neo] .btn.ntf-line{background:#06C755!important;background-image:none!important;border-color:#06C755!important;color:#fff!important;text-decoration:none;box-shadow:0 6px 18px rgba(6,199,85,.3)!important}
+.ntf .ntf-sec p{margin:0}
+.ntf-state{padding:10px 12px;border-radius:10px;background:var(--soft,rgba(0,0,0,.04));font-weight:600}
+.ntf-state.on{background:rgba(6,199,85,.12);color:#05893c}
+html[data-theme=dark] .ntf-state.on{color:#5ee59a}
+.ntf-code{display:flex;flex-direction:column;align-items:center;gap:2px;padding:12px;border-radius:12px;border:2px dashed #06C755}
+.ntf-code b{font:800 34px/1.1 var(--f-head);letter-spacing:.08em}
+.ntf-qr{display:flex;flex-direction:column;align-items:center;gap:4px}
+.ntf-qr svg{width:150px;height:150px;background:#fff;padding:6px;border-radius:8px}
+@media (pointer:coarse){.ntf-qr{display:none}}
+.ntf-ios{padding:12px;border-radius:12px;background:rgba(10,108,240,.08)}
+.ntf-ios ol{margin:6px 0 0;padding-left:20px;line-height:1.8}
+.ntf-k{display:inline-block;padding:0 6px;border-radius:6px;background:var(--card,#fff);border:1px solid var(--line)}
+.ntf-stats{display:grid;grid-template-columns:repeat(auto-fit,minmax(120px,1fr));gap:8px}
+.ntf-stats>div{padding:10px 12px;border-radius:12px;background:var(--soft,rgba(0,0,0,.04));display:flex;flex-direction:column}
+.ntf-stats b{font:800 24px/1.2 var(--f-head)}.ntf-stats b i{font-style:normal;font-size:14px;opacity:.6}
+.ntf-stats small{color:var(--muted);font-size:12px}
+.ntf-sw{display:flex;gap:12px;align-items:flex-start;cursor:pointer}
+.ntf-sw>span:last-child{display:flex;flex-direction:column}.ntf-sw small{color:var(--muted)}
+.ntf-row2{display:grid;grid-template-columns:1fr 1fr;gap:10px}
+@media (max-width:560px){.ntf-row2{grid-template-columns:1fr}}
+.ntf-guide{margin:8px 0 0;padding-left:22px;line-height:1.75}.ntf-guide li{margin-bottom:6px}
+.ntf-guide code{word-break:break-all}
+.ntf-det summary{cursor:pointer;font-weight:600}
 </style>
 </head>
 <body>
@@ -6916,6 +6944,7 @@ function viewSettings() {
         </tbody></table></div>
       ${typeof dataCardHTML === 'function' ? dataCardHTML() : ''}
       ${typeof signupCardHTML === 'function' ? signupCardHTML() : ''}
+      ${typeof notifyCardHTML === 'function' ? notifyCardHTML() : ''}
     </div>
     <div class="stack">
       <div class="card"><div class="card-h"><h3>ข้อมูลครู</h3></div><div class="card-b stack">
@@ -7757,7 +7786,7 @@ function studentHome(v) {
   groups.todo.sort(byDue); groups.wait.sort(byDue);
   const sec = (key, title) => groups[key].length ? `<div class="sec-title">${title} <span class="chip">${groups[key].length}</span></div>${groups[key].map(studentAsgCard).join('')}` : '';
   return `<div class="stu-wrap">
-    <div class="stu-banner">${ART.desk(sceneHour())}<div class="stu-clock">${clockHTML()}</div><div class="acts"><button class="btn icon sm" data-act="stu-reload" aria-label="โหลดใหม่" title="โหลดใหม่">${ic('refresh')}</button><button class="btn icon sm" data-act="stu-pass" aria-label="เปลี่ยนรหัสผ่าน" title="เปลี่ยนรหัสผ่าน">🔑</button><button class="btn sm" data-act="stu-out">ออก</button></div>
+    <div class="stu-banner">${ART.desk(sceneHour())}<div class="stu-clock">${clockHTML()}</div><div class="acts"><button class="btn icon sm" data-act="stu-reload" aria-label="โหลดใหม่" title="โหลดใหม่">${ic('refresh')}</button><button class="btn icon sm" data-act="ntf-stu" aria-label="รับการแจ้งเตือน" title="รับการแจ้งเตือนงาน (LINE / เด้งบนมือถือ)">🔔</button><button class="btn icon sm" data-act="stu-pass" aria-label="เปลี่ยนรหัสผ่าน" title="เปลี่ยนรหัสผ่าน">🔑</button><button class="btn sm" data-act="stu-out">ออก</button></div>
       <div class="row" style="gap:14px;position:relative;z-index:1">${stuAvaHTML()}<div style="min-width:0"><h2 class="hello"><span class="hello-t"><span class="hello-s">สวัสดี</span> ${esc(first)}!</span> <span class="wave">👋</span></h2>
         <div class="pills"><span class="pill">🏫 ${esc(v.classroom_name)}</span><span class="pill">เลขที่ ${v.number}</span></div>${gameChipHTML()}</div></div></div>
     ${studentAnnHTML()}
@@ -27524,6 +27553,164 @@ function isMobile() { return window.matchMedia('(max-width: 760px)').matches; }
 /* =====================================================================
    ค้นหาด่วน (⌘K / Ctrl+K / ปุ่มลอย): ไปหน้าไหนก็ได้ งาน ข้อสอบ นักเรียน คำสั่ง
    ===================================================================== */
+// ===================== ระบบแจ้งเตือน (LINE OA + แจ้งเตือนเด้งบนเว็บ) =====================
+const NTF_FN = SUPABASE_URL + '/functions/v1/notify';
+const NTF = { cfg: null, loading: false };
+const ntfNeedSql = e => /function|schema cache|PGRST202|does not exist/i.test(String(e?.message || e));
+const ntfIOS = () => /iPad|iPhone|iPod/.test(navigator.userAgent) || (navigator.platform === 'MacIntel' && navigator.maxTouchPoints > 1);
+const ntfStandalone = () => matchMedia('(display-mode: standalone)').matches || navigator.standalone === true;
+const ntfPushOK = () => 'serviceWorker' in navigator && 'PushManager' in window && 'Notification' in window && window.isSecureContext;
+function ntfB64(s) { const p = '='.repeat((4 - s.length % 4) % 4), b = atob((s + p).replace(/-/g, '+').replace(/_/g, '/')); return Uint8Array.from(b, c => c.charCodeAt(0)); }
+async function ntfFn(body) {
+  const r = await fetch(NTF_FN, { method: 'POST', headers: { 'Content-Type': 'application/json', apikey: SUPABASE_ANON_KEY, Authorization: 'Bearer ' + SUPABASE_ANON_KEY }, body: JSON.stringify(body) });
+  const j = await r.json().catch(() => ({})); if (!r.ok) throw new Error(j.error || ('HTTP ' + r.status)); return j;
+}
+async function ntfMySub() { if (!ntfPushOK()) return null; try { const reg = await navigator.serviceWorker.getRegistration(); return reg ? await reg.pushManager.getSubscription() : null; } catch (e) { return null; } }
+
+// ---------- ฝั่งนักเรียน ----------
+async function stuNotifyModal(extra = {}) {
+  const v = stuState.verified; if (!v) return;
+  let st = null, err = '';
+  try { st = await q(sb.rpc('student_notify_status', { p_student_id: v.student_id, p_code: v.code })); }
+  catch (e) { err = ntfNeedSql(e) ? 'ครูยังไม่ได้เปิดระบบแจ้งเตือน' : (e.message || 'โหลดไม่สำเร็จ'); }
+  const sub = await ntfMySub(), perm = 'Notification' in window ? Notification.permission : 'unsupported';
+  const pushOn = !!sub && perm === 'granted';
+  let push;
+  if (!ntfPushOK()) push = ntfIOS() && !ntfStandalone()
+    ? `<div class="ntf-ios"><b>บน iPhone / iPad ต้องติดตั้งเป็นแอปก่อน</b><ol><li>เปิดเว็บนี้ใน <b>Safari</b></li><li>กดปุ่มแชร์ <span class="ntf-k">⬆️</span></li><li>เลือก <b>เพิ่มไปยังหน้าจอโฮม</b></li><li>เปิดจากไอคอน "ครูปลื้ม" แล้วกด 🔔 อีกครั้ง</li></ol></div>`
+    : `<p class="small muted">เบราว์เซอร์นี้ไม่รองรับการแจ้งเตือนเด้ง ลองใช้ Chrome, Edge หรือ Safari รุ่นใหม่</p>`;
+  else if (perm === 'denied') push = `<div class="hint warn">เครื่องนี้ปิดสิทธิ์แจ้งเตือนของเว็บไว้ ไปที่การตั้งค่าเบราว์เซอร์ → การแจ้งเตือน → อนุญาตเว็บนี้ แล้วกลับมากดอีกครั้ง</div>`;
+  else push = pushOn
+    ? `<div class="ntf-state on">✅ เครื่องนี้เปิดรับแจ้งเตือนแล้ว</div><div class="row" style="gap:8px;flex-wrap:wrap"><button class="btn sm" data-act="ntf-test">ส่งทดสอบ</button><button class="btn sm ghost" data-act="ntf-push-off">ปิดบนเครื่องนี้</button></div>`
+    : `<button class="btn primary ntf-big" data-act="ntf-push-on" ${err ? 'disabled' : ''}>🔔 เปิดแจ้งเตือนบนเครื่องนี้</button>`;
+  const oa = st?.line_oa_id;
+  let line;
+  if (err) line = '';
+  else if (!oa) line = `<p class="small muted">ครูยังไม่ได้ตั้งค่า LINE ของห้องเรียน</p>`;
+  else if (st.line_linked) line = `<div class="ntf-state on">✅ เชื่อม LINE แล้ว${st.line_name ? ` · ${esc(st.line_name)}` : ''}</div><p class="small muted" style="margin:0">พิมพ์ <b>งาน</b> ในแชท LINE เพื่อดูงานค้างได้ทุกเมื่อ</p><div><button class="btn sm ghost" data-act="ntf-line-off">ยกเลิกการเชื่อม</button></div>`;
+  else if (extra.code) {
+    const msg = 'https://line.me/R/oaMessage/' + encodeURIComponent(oa) + '/?' + encodeURIComponent('ผูก ' + extra.code);
+    const qr = typeof qrSVG === 'function' ? qrSVG(msg, 4) : '';
+    line = `<div class="ntf-code"><small>รหัสเชื่อม (ใช้ได้ 30 นาที)</small><b>${extra.code.replace(/(\d{3})(\d{3})/, '$1 $2')}</b></div>
+      <a class="btn primary ntf-big ntf-line" href="${msg}" target="_blank" rel="noopener">💚 เปิด LINE แล้วส่งรหัส</a>
+      ${qr ? `<div class="ntf-qr">${qr}<small>ใช้คอมอยู่? สแกนด้วยมือถือ</small></div>` : ''}
+      <p class="small muted" style="margin:0">ถ้ายังไม่ได้เพิ่มเพื่อน ให้<a href="https://line.me/R/ti/p/${encodeURIComponent(oa)}" target="_blank" rel="noopener">เพิ่มเพื่อน ${esc(oa)}</a> ก่อน แล้วพิมพ์ <b>ผูก ${extra.code}</b> ส่งในแชท</p>
+      <button class="btn sm" data-act="ntf-refresh">ส่งแล้ว ตรวจสถานะ</button>`;
+  } else line = `<p class="small muted" style="margin:0">เชื่อม LINE ไว้ ระบบจะทักเตือนเมื่องานใกล้หมดเวลาแต่ยังไม่ส่ง</p><button class="btn primary ntf-big ntf-line" data-act="ntf-line-code">💚 เชื่อม LINE</button>`;
+  openModal({
+    title: '🔔 รับการแจ้งเตือนงาน',
+    body: `<div class="stack ntf">${err ? `<div class="hint warn">${esc(err)}</div>` : ''}
+      <section class="ntf-sec"><h4>📱 แจ้งเตือนเด้งบนเครื่องนี้ <span class="chip ok">ฟรี</span></h4><p class="small muted" style="margin:0">เด้งเมื่อมีงานใหม่ และเตือนก่อนครบกำหนดถ้ายังไม่ส่ง · เปิดแยกทีละเครื่อง</p>${push}</section>
+      ${line ? `<section class="ntf-sec"><h4>💬 LINE</h4>${line}</section>` : ''}</div>`,
+    actions: [{ label: 'ปิด', onClick: closeModal }],
+  });
+}
+async function ntfPushOn() {
+  const v = stuState.verified; if (!v) return;
+  try {
+    const perm = await Notification.requestPermission();
+    if (perm !== 'granted') { toast('ยังไม่ได้อนุญาตการแจ้งเตือน', true); return stuNotifyModal(); }
+    const reg = await navigator.serviceWorker.register('sw.js'); await navigator.serviceWorker.ready;
+    let key = (await q(sb.rpc('public_notify_info')))?.vapid_public;
+    if (!key) key = (await ntfFn({ action: 'vapid' })).key;
+    if (!key) throw new Error('ระบบยังไม่พร้อม');
+    let sub = await reg.pushManager.getSubscription();
+    if (sub) { try { await sub.unsubscribe(); } catch (e) {} }
+    sub = await reg.pushManager.subscribe({ userVisibleOnly: true, applicationServerKey: ntfB64(key) });
+    const j = sub.toJSON();
+    await q(sb.rpc('student_push_sub', { p_student_id: v.student_id, p_code: v.code, p_endpoint: j.endpoint, p_p256dh: j.keys.p256dh, p_auth: j.keys.auth, p_ua: navigator.userAgent }));
+    toast('เปิดแจ้งเตือนแล้ว 🔔'); stuNotifyModal();
+  } catch (e) { console.error(e); toast(/Failed to fetch|HTTP 404/.test(e.message) ? 'ครูยังไม่ได้ติดตั้งตัวส่งแจ้งเตือน' : 'เปิดแจ้งเตือนไม่สำเร็จ: ' + (e.message || e), true); }
+}
+Object.assign(ACT, {
+  'ntf-stu': () => stuNotifyModal(),
+  'ntf-refresh': () => stuNotifyModal(),
+  'ntf-push-on': el => { el.disabled = true; el.textContent = 'กำลังเปิด…'; ntfPushOn(); },
+  'ntf-push-off': async () => { const v = stuState.verified, sub = await ntfMySub(); try { if (sub) { await q(sb.rpc('student_push_unsub', { p_student_id: v.student_id, p_code: v.code, p_endpoint: sub.endpoint })).catch(() => {}); await sub.unsubscribe(); } toast('ปิดแจ้งเตือนบนเครื่องนี้แล้ว'); } catch (e) { toast('ปิดไม่สำเร็จ', true); } stuNotifyModal(); },
+  'ntf-test': async el => { const v = stuState.verified, sub = await ntfMySub(); if (!sub) return stuNotifyModal(); el.disabled = true; el.textContent = 'กำลังส่ง…';
+    try { const r = await ntfFn({ action: 'test', student_id: v.student_id, code: v.code, endpoint: sub.endpoint }); toast(r.ok ? 'ส่งแล้ว รอเด้งสักครู่ 🔔' : 'ส่งไม่สำเร็จ ลองปิดแล้วเปิดใหม่', !r.ok); }
+    catch (e) { toast(e.message === 'NO_SUB' ? 'ลองกดปิดแล้วเปิดแจ้งเตือนใหม่' : 'ส่งทดสอบไม่สำเร็จ', true); } el.disabled = false; el.textContent = 'ส่งทดสอบ'; },
+  'ntf-line-code': async el => { const v = stuState.verified; el.disabled = true;
+    try { const code = await q(sb.rpc('student_line_code', { p_student_id: v.student_id, p_code: v.code })); stuNotifyModal({ code: String(code) }); }
+    catch (e) { el.disabled = false; toast('ขอรหัสไม่สำเร็จ', true); } },
+  'ntf-line-off': async () => { const v = stuState.verified; if (!confirm('ยกเลิกการเชื่อม LINE? จะไม่ได้รับข้อความเตือนทาง LINE อีก')) return;
+    try { await q(sb.rpc('student_line_unlink', { p_student_id: v.student_id, p_code: v.code })); toast('ยกเลิกการเชื่อมแล้ว'); } catch (e) { toast('ไม่สำเร็จ', true); } stuNotifyModal(); },
+});
+
+// ---------- ฝั่งครู (ผู้ดูแลระบบ) ----------
+async function ntfLoad() { if (NTF.loading) return; NTF.loading = true;
+  try { NTF.cfg = await q(sb.rpc('teacher_notify_get')); } catch (e) { NTF.cfg = { err: ntfNeedSql(e) ? 'need-sql' : (e.message || 'โหลดไม่สำเร็จ') }; }
+  NTF.loading = false; if (ui.route === 'settings') render(); }
+function notifyCardHTML() {
+  if (!ME.admin()) return '';
+  if (!NTF.cfg) ntfLoad();
+  const c = NTF.cfg;
+  return `<div class="card ntf-card"><div class="card-h"><h3>🔔 แจ้งเตือนนักเรียน</h3><span class="spacer"></span>${c && !c.err ? `<button class="btn sm primary" data-act="ntf-admin">ตั้งค่า</button>` : ''}</div><div class="card-b stack">
+    ${!c ? '<div class="muted small">กำลังโหลด…</div>' : c.err === 'need-sql' ? '<div class="hint warn">⚠️ ยังไม่ได้รันไฟล์ <b>notify.sql</b> ใน Supabase</div><button class="btn sm" data-act="ntf-guide">ดูขั้นตอนติดตั้ง</button>' : c.err ? `<div class="hint warn">${esc(c.err)}</div>` : `
+      <div class="ntf-stats">
+        <div><b>${thaiNum(c.push_students || 0)}</b><small>คนเปิดแจ้งเตือนเด้ง</small></div>
+        <div><b>${thaiNum(c.line_linked || 0)}</b><small>คนเชื่อม LINE</small></div>
+        <div><b>${thaiNum(c.line_used_month || 0)}<i>/${thaiNum(c.line_month_cap)}</i></b><small>ข้อความ LINE เดือนนี้</small></div>
+      </div>
+      <div class="small muted">${c.line_oa_id ? `LINE OA <b>${esc(c.line_oa_id)}</b>` : 'ยังไม่ได้ใส่ LINE OA'} · เตือนก่อนส่ง ${thaiNum(c.remind_hours)} ชม. · ${c.cron_on ? 'ตรวจอัตโนมัติทุก 30 นาที' : '⚠️ ยังไม่ได้ตั้งเวลาอัตโนมัติ'}${c.last_run ? ` · ส่งล่าสุด ${new Date(c.last_run).toLocaleString('th-TH', { dateStyle: 'short', timeStyle: 'short' })}` : ''}</div>`}
+  </div></div>`;
+}
+function ntfGuideHTML() {
+  return `<ol class="ntf-guide">
+    <li><b>รัน SQL</b> — Supabase → SQL Editor → วางไฟล์ <code>notify.sql</code> → Run</li>
+    <li><b>สร้างตัวส่ง "notify"</b> — Supabase → Edge Functions → Deploy a new function → Via Editor → ตั้งชื่อ <code>notify</code> → วางโค้ด <code>notify/index.ts</code> → Deploy → แท็บ Details ปิด <b>Verify JWT</b></li>
+    <li><b>สร้าง LINE OA</b> (ฟรี) ที่ manager.line.biz → Settings → Messaging API → Enable</li>
+    <li><b>เอากุญแจ LINE</b> จาก developers.line.biz → Channel ของ OA → คัดลอก <b>Channel secret</b> (แท็บ Basic settings) และกด Issue <b>Channel access token</b> (แท็บ Messaging API)</li>
+    <li><b>เก็บกุญแจใน Supabase</b> — Edge Functions → Secrets → เพิ่ม <code>LINE_CHANNEL_SECRET</code> และ <code>LINE_CHANNEL_ACCESS_TOKEN</code> (ห้ามใส่ในหน้าเว็บ)</li>
+    <li><b>สร้างบอต "line-webhook"</b> แบบเดียวกับข้อ 2 ด้วยโค้ด <code>line-webhook/index.ts</code> และปิด Verify JWT</li>
+    <li><b>ต่อ LINE เข้ากับบอต</b> — developers.line.biz → Messaging API → Webhook URL:<br><code>${SUPABASE_URL}/functions/v1/line-webhook</code><br>กด Verify → เปิด Use webhook → ใน LINE OA Manager ปิด "ข้อความตอบกลับอัตโนมัติ"</li>
+    <li><b>ใส่ไอดี LINE OA</b> (เช่น @123abcde) ในหน้าตั้งค่านี้ → บันทึก</li></ol>`;
+}
+async function ntfAdminModal() {
+  await ntfLoad(); const c = NTF.cfg || {};
+  if (c.err) return openModal({ title: '🔔 ติดตั้งระบบแจ้งเตือน', body: (c.err === 'need-sql' ? '' : `<div class="hint warn">${esc(c.err)}</div>`) + ntfGuideHTML(), actions: [{ label: 'ปิด', onClick: closeModal }], wide: true });
+  const sw = (k, t, d) => `<label class="ntf-sw"><span class="switch"><input type="checkbox" name="${k}" ${c[k] ? 'checked' : ''}><span></span></span><span><b>${t}</b><small>${d}</small></span></label>`;
+  openModal({
+    title: '🔔 ตั้งค่าแจ้งเตือนนักเรียน', wide: true,
+    body: `<div class="stack ntf">
+      <div class="ntf-stats">
+        <div><b>${thaiNum(c.push_students || 0)}</b><small>คนเปิดแจ้งเตือนเด้ง (${thaiNum(c.push_devices || 0)} เครื่อง)</small></div>
+        <div><b>${thaiNum(c.line_linked || 0)}</b><small>คนเชื่อม LINE</small></div>
+        <div><b>${thaiNum(c.line_used_month || 0)}<i>/${thaiNum(c.line_month_cap)}</i></b><small>ข้อความ LINE เดือนนี้</small></div>
+        <div><b>${thaiNum(c.push_sent_month || 0)}</b><small>แจ้งเตือนเด้งเดือนนี้ (ฟรี)</small></div>
+      </div>
+      <label class="field"><span>ไอดี LINE OA ของห้องเรียน</span><input class="input" name="line_oa_id" value="${esc(c.line_oa_id || '')}" placeholder="@123abcde" autocomplete="off"></label>
+      <section class="ntf-sec"><h4>📱 แจ้งเตือนเด้งบนเว็บ <span class="chip ok">ฟรีไม่จำกัด</span></h4>
+        ${sw('push_new', 'มีงานใหม่', 'เด้งหานักเรียนห้องที่ได้รับงานภายใน 30 นาทีหลังสร้างงาน')}
+        ${sw('push_remind', 'ใกล้ครบกำหนด', 'เด้งเฉพาะคนที่ยังไม่ส่ง')}</section>
+      <section class="ntf-sec"><h4>💬 LINE <span class="chip">ใช้โควตาข้อความ</span></h4>
+        ${sw('line_remind', 'เตือนคนที่ยังไม่ส่งทาง LINE', 'รวมทุกงานที่ใกล้ครบกำหนดเป็นข้อความเดียวต่อคน · การตอบคำว่า "งาน" ไม่เสียโควตา')}
+        <div class="ntf-row2">
+          <label class="field"><span>เตือนก่อนครบกำหนด (ชั่วโมง)</span><input class="input" type="number" name="remind_hours" min="1" max="168" value="${c.remind_hours ?? 24}"></label>
+          <label class="field"><span>เพดานข้อความ LINE ต่อเดือน</span><input class="input" type="number" name="line_month_cap" min="0" value="${c.line_month_cap ?? 250}"></label>
+        </div>
+        <small class="muted">แพ็กเกจฟรีของ LINE OA ได้ 300 ข้อความต่อเดือน ตั้งเพดานไว้ต่ำกว่านั้นเผื่อครูส่งประกาศเอง · ครบเพดานแล้วระบบจะหยุดส่ง LINE แต่แจ้งเตือนเด้งยังทำงานต่อ</small></section>
+      <details class="ntf-det"><summary>ขั้นตอนติดตั้ง / ตั้งค่า LINE</summary>${ntfGuideHTML()}</details>
+    </div>`,
+    actions: [{ label: 'ปิด', onClick: closeModal },
+      { label: 'ส่งตอนนี้', onClick: async () => { try { await q(sb.rpc('teacher_notify_run')); toast('สั่งตรวจและส่งแล้ว ผลจะขึ้นในไม่กี่วินาที'); setTimeout(() => { NTF.cfg = null; ntfLoad(); }, 6000); } catch (e) { toast('สั่งไม่สำเร็จ: ' + (e.message || e), true); } } },
+      { label: 'บันทึก', kind: 'primary', onClick: async () => {
+        const f = n => $(`#modal-root [name="${n}"]`);
+        const oa = mval('line_oa_id');
+        if (oa && !/^@?[a-z0-9._-]{3,40}$/i.test(oa)) return toast('ไอดี LINE OA ไม่ถูกต้อง (เช่น @123abcde)', true);
+        try {
+          await q(sb.rpc('teacher_notify_set', { p: { line_oa_id: oa, push_new: f('push_new').checked, push_remind: f('push_remind').checked, line_remind: f('line_remind').checked, remind_hours: +mval('remind_hours') || 24, line_month_cap: +mval('line_month_cap') || 0 } }));
+          if (!c.vapid_ready) ntfFn({ action: 'vapid' }).catch(() => toast('บันทึกแล้ว แต่ยังเรียกตัวส่ง "notify" ไม่ได้ ตรวจขั้นตอนที่ 2', true));
+          closeModal(); toast('บันทึกการตั้งค่าแจ้งเตือนแล้ว'); NTF.cfg = null; if (ui.route === 'settings') render();
+        } catch (e) { toast('บันทึกไม่สำเร็จ: ' + (e.message || e), true); }
+      } }],
+  });
+}
+Object.assign(ACT, {
+  'ntf-admin': () => ntfAdminModal(),
+  'ntf-guide': () => openModal({ title: '🔔 ติดตั้งระบบแจ้งเตือน', body: ntfGuideHTML(), actions: [{ label: 'ปิด', onClick: closeModal }], wide: true }),
+});
+
 const NEOK = { open: false, q: '', i: 0, items: [] };
 const neoNorm = t => String(t || '').toLowerCase().replace(/\s+/g, ' ').trim();
 const neoMark = (t, q) => { const e = esc(t); if (!q) return e; const i = neoNorm(t).indexOf(q); return i < 0 ? e : esc(t.slice(0, i)) + '<mark>' + esc(t.slice(i, i + q.length)) + '</mark>' + esc(t.slice(i + q.length)); };
@@ -27532,6 +27719,7 @@ function neoSources() { const out = [], icon = { dashboard: '🏠', assignments:
   const act = (t, s, ic, name) => ACT[name] && out.push({ g: 'คำสั่งด่วน', ic, t, s, go: () => ACT[name](document.createElement('button')) });
   act('สร้างงานใหม่', 'สั่งงานให้นักเรียนส่งไฟล์', '➕', 'asg-new'); act('สร้างข้อสอบใหม่', 'ข้อสอบออนไลน์ ตรวจอัตโนมัติ', '🆕', 'ex-new'); act('เปิดเช็คชื่อ', 'สร้าง QR ให้นักเรียนสแกน', '📲', 'att-new');
   out.push({ g: 'คำสั่งด่วน', ic: '✨', t: document.documentElement.dataset.neo ? 'กลับไปใช้ดีไซน์คลาสสิก' : 'เปิดดีไซน์ Neo 2050', s: 'สลับหน้าตาทั้งเว็บ', go: () => { const on = !document.documentElement.dataset.neo; if (on) document.documentElement.dataset.neo = '1'; else delete document.documentElement.dataset.neo; try { localStorage.setItem('neo-off', on ? '0' : '1'); } catch (e) {} toast(on ? 'เปิดดีไซน์ Neo 2050 แล้ว' : 'กลับไปใช้ดีไซน์คลาสสิกแล้ว'); } });
+  if (ME.admin()) out.push({ g: 'คำสั่งด่วน', ic: '🔔', t: 'ตั้งค่าแจ้งเตือนนักเรียน', s: 'LINE OA · แจ้งเตือนเด้งบนมือถือ', k: 'line notify แจ้งเตือน', go: () => ntfAdminModal() });
   out.push({ g: 'คำสั่งด่วน', ic: '🌗', t: 'สลับธีมสว่าง / มืด', s: 'ปรับสีหน้าจอ', go: () => ACT.theme && ACT.theme(document.createElement('button')) });
   const sj = id => (store.subjects || []).find(x => x.id === id);
   (store.assignments || []).slice().sort((a, b) => String(b.created_at).localeCompare(String(a.created_at))).forEach(a => { const n = (store.submissions || []).filter(x => x.assignment_id === a.id && x.status === 'submitted').length;
