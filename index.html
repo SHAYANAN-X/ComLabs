@@ -5539,7 +5539,7 @@ html[data-neo] .an-tile{border-radius:12px!important;background:var(--n-holo)!im
 html[data-neo] .page-head h2{font-weight:700;letter-spacing:-.02em;background:linear-gradient(100deg,var(--n-ink) 30%,#5B5BF7 75%,#19C3E6);-webkit-background-clip:text;background-clip:text;color:transparent!important}
 html[data-neo] .page-head .sub{color:var(--n-mut)}
 /* ---------- การ์ด / แผง: กระจกขอบแสง ---------- */
-html[data-neo] :is(.card,.stat,.asg-card,.auth-card,.pending-card,.sc-panel,.hall){background:var(--n-glass)!important;-webkit-backdrop-filter:blur(24px) saturate(170%);backdrop-filter:blur(24px) saturate(170%);border:1px solid var(--n-edge)!important;border-radius:26px!important;box-shadow:var(--n-sh)!important;color:var(--n-ink)}
+html[data-neo] :is(.card,.stat,.asg-card,.pending-card,.sc-panel,.hall){background:var(--n-glass)!important;-webkit-backdrop-filter:blur(24px) saturate(170%);backdrop-filter:blur(24px) saturate(170%);border:1px solid var(--n-edge)!important;border-radius:26px!important;box-shadow:var(--n-sh)!important;color:var(--n-ink)}
 html[data-neo] .stat b,html[data-neo] .stat .num,html[data-neo] .stat strong{font-variant-numeric:tabular-nums;letter-spacing:-.02em}
 @media (hover:hover){html[data-neo] :is(.asg-card,.stat):hover{transform:translateY(-3px);box-shadow:0 1px 0 rgba(255,255,255,.9) inset,0 26px 50px -26px rgba(60,60,200,.45),0 0 0 1px rgba(91,91,247,.28)!important}}
 /* ---------- ปุ่ม ---------- */
@@ -5568,6 +5568,11 @@ html[data-neo] .m-tabs>*{position:relative;z-index:0}
 html[data-neo] .m-sheet{border-radius:30px 30px 0 0!important;background:var(--n-glass2)!important;-webkit-backdrop-filter:blur(30px);backdrop-filter:blur(30px)}
 /* ---------- ล็อกอิน ---------- */
 html[data-neo] .role-card{border-radius:22px!important}
+/* iPad/Safari: กระจกซ้อนกระจกทำให้การ์ดเลือกบทบาทวาดทับกัน → ปิดเบลอซ้อน + แยกชั้นวาด */
+.role-pick{isolation:isolate}.role-pick .role-card{-webkit-backdrop-filter:none!important;backdrop-filter:none!important;transform:translateZ(0);flex:none}
+.role-pick .role-card.rc-tch{background:linear-gradient(160deg,rgba(255,255,255,.96),rgba(245,247,255,.9))!important}
+[data-theme=dark] .role-pick .role-card.rc-tch{background:linear-gradient(160deg,#2A3656,#1E2844)!important}
+.role-pick .role-card:hover{transform:translateY(-3px) translateZ(0)}
 html[data-neo] .auth-art h1 .hl{background:var(--n-holo);-webkit-background-clip:text;background-clip:text;color:transparent}
 /* ---------- อื่น ๆ ---------- */
 html[data-neo] .credit{color:var(--n-mut)}
