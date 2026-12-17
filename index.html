@@ -7084,7 +7084,7 @@ const ACT = {
     if (n) return toast(`ภาคเรียนนี้มี ${n} วิชา ย้ายหรือลบวิชาก่อน`, true);
     confirmBox('ลบภาคเรียน', `ลบภาคเรียน ${Q.termLabel(t)}?`, 'ลบ', async () => { await db.removeIds('terms', [t.id]); render(); }); },
   'pw-open': pwModal,
-  'stu-out': () => { if (stuState.uploading) return; try { Object.keys(sessionStorage).filter(k => k.startsWith('lg-shown:')).forEach(k => sessionStorage.removeItem(k)); } catch (e) {} stuState.verified = null; stuState.asg = null; stuState.scores = null; stuState.tab = 'work'; stuState.open = null; stuState.staged = {}; try { sessionStorage.removeItem('cr-student'); localStorage.removeItem('cr-student-keep'); } catch (e) {} render(); },
+  'stu-out': () => { if (stuState.uploading) return; LG_DONE = false; stuState.verified = null; stuState.asg = null; stuState.scores = null; stuState.tab = 'work'; stuState.open = null; stuState.staged = {}; try { sessionStorage.removeItem('cr-student'); localStorage.removeItem('cr-student-keep'); } catch (e) {} render(); },
 };
 const CHG = {
   'cls-select': el => { ui.cid = el.value || null; ui.sel.clear(); ui.q = ''; render(); },
@@ -27758,10 +27758,10 @@ function ntfQrModal(cid) {
 }
 Object.assign(ACT, { 'ntf-qr': el => ntfQrModal(el.dataset.id) });
 
-// ---------- ชวนนักเรียนเชื่อม LINE OA ของห้องเรียน (ทุกครั้งที่เข้าสู่ระบบ จนกว่าจะเชื่อมแล้ว) ----------
+// ---------- ชวนนักเรียนเชื่อม LINE OA ของห้องเรียน (เด้งทุกครั้งที่เปิดใช้งาน จนกว่าจะเชื่อมแล้ว) ----------
+let LG_DONE = false, LG_HID = 0;
 async function lgMaybe() {
-  const v = stuState.verified; if (!v || v.pub) return;
-  const k = 'lg-shown:' + v.student_id; try { if (sessionStorage.getItem(k)) return; sessionStorage.setItem(k, '1'); } catch (e) {}
+  const v = stuState.verified; if (!v || v.pub || LG_DONE) return; LG_DONE = true;
   let st; try { st = await q(sb.rpc('student_notify_status', { p_student_id: v.student_id, p_code: v.code })); } catch (e) { return; }
   if (!st || !st.line_oa_id || st.line_linked || !stuState.verified || $('#modal-root .modal')) return;
   openModal({ title: '💚 เชื่อม LINE ห้องเรียนครูปลื้ม',
@@ -27770,6 +27770,8 @@ async function lgMaybe() {
       <button class="btn primary ntf-big ntf-line" data-act="lg-go">💚 เชื่อม LINE เลย</button></div>`,
     actions: [{ label: 'ไว้ทีหลัง', onClick: closeModal }] });
 }
+// กลับมาเปิดแอปอีกครั้งหลังพักไว้เกิน 5 นาที = เข้าใช้งานใหม่ → เด้งอีกครั้ง
+document.addEventListener('visibilitychange', () => { if (document.hidden) LG_HID = Date.now(); else if (LG_HID && Date.now() - LG_HID > 300000 && isStudentRoute()) { LG_DONE = false; lgMaybe(); } });
 Object.assign(ACT, { 'lg-go': async el => { const v = stuState.verified; if (!v) return; el.disabled = true; el.textContent = 'กำลังขอรหัส…';
   try { const code = await q(sb.rpc('student_line_code', { p_student_id: v.student_id, p_code: v.code })); closeModal(); stuNotifyModal({ code: String(code) }); }
   catch (e) { el.disabled = false; el.textContent = '💚 เชื่อม LINE เลย'; toast('ขอรหัสไม่สำเร็จ ลองใหม่อีกครั้ง', true); } } });
