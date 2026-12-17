@@ -5609,7 +5609,7 @@ html[data-theme=dark] .ntf-state.on{color:#5ee59a}
 .ntf-guide{margin:8px 0 0;padding-left:22px;line-height:1.75}.ntf-guide li{margin-bottom:6px}
 .ntf-guide code{word-break:break-all}
 .ntf-det summary{cursor:pointer;font-weight:600}
-.lg-pop{display:flex;flex-direction:column;align-items:center;text-align:center;gap:10px}.lg-pop .lg-ic{font-size:46px;line-height:1}.lg-pop b{font-size:19px}.lg-pop p{margin:0;color:var(--muted)}.lg-pop p b{font-size:inherit;color:#06C755}
+.lg-pop{display:flex;flex-direction:column;align-items:center;text-align:center;gap:10px;padding-bottom:max(14px,env(safe-area-inset-bottom))}.lg-pop .lg-ic{font-size:46px;line-height:1}.lg-pop b{font-size:19px}.lg-pop p{margin:0;color:var(--muted)}.lg-pop p b{font-size:inherit;color:#06C755}
 .g-oth{display:grid;gap:8px}.g-oth>div{display:flex;gap:12px;align-items:center;padding:10px 12px;border-radius:12px;background:var(--soft,rgba(0,0,0,.04))}.g-oth b{flex:1}.g-oth small{opacity:.6}
 .chip.ntf-b{padding:2px 7px;font-size:12px}.chip.ntf-b.line{background:rgba(6,199,85,.14);color:#05893c}
 .ntf-qrcard{border:3px solid #06C755;border-radius:24px;padding:20px;display:flex;flex-direction:column;gap:16px;background:#fff;color:#14213d}
@@ -27768,7 +27768,7 @@ async function lgMaybe() {
     body: `<div class="lg-pop"><div class="lg-ic">🔔</div><b>รับแจ้งเตือนงานทาง LINE</b>
       <p>เชื่อมครั้งเดียว แล้ว LINE <b>${esc(st.line_oa_id)}</b> จะเตือนเมื่องานใกล้หมดเวลา และพิมพ์ "งาน" ดูงานค้าง ดูคะแนนได้ทุกเมื่อ</p>
       <button class="btn primary ntf-big ntf-line" data-act="lg-go">💚 เชื่อม LINE เลย</button></div>`,
-    actions: [{ label: 'ไว้ทีหลัง', onClick: closeModal }] });
+    actions: [] });
 }
 // กลับมาเปิดแอปอีกครั้งหลังพักไว้เกิน 5 นาที = เข้าใช้งานใหม่ → เด้งอีกครั้ง
 document.addEventListener('visibilitychange', () => { if (document.hidden) LG_HID = Date.now(); else if (LG_HID && Date.now() - LG_HID > 300000 && isStudentRoute()) { LG_DONE = false; lgMaybe(); } });
