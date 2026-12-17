@@ -5609,6 +5609,7 @@ html[data-theme=dark] .ntf-state.on{color:#5ee59a}
 .ntf-guide{margin:8px 0 0;padding-left:22px;line-height:1.75}.ntf-guide li{margin-bottom:6px}
 .ntf-guide code{word-break:break-all}
 .ntf-det summary{cursor:pointer;font-weight:600}
+.g-oth{display:grid;gap:8px}.g-oth>div{display:flex;gap:12px;align-items:center;padding:10px 12px;border-radius:12px;background:var(--soft,rgba(0,0,0,.04))}.g-oth b{flex:1}.g-oth small{opacity:.6}
 .chip.ntf-b{padding:2px 7px;font-size:12px}.chip.ntf-b.line{background:rgba(6,199,85,.14);color:#05893c}
 .ntf-qrcard{border:3px solid #06C755;border-radius:24px;padding:20px;display:flex;flex-direction:column;gap:16px;background:#fff;color:#14213d}
 .ntf-qrcard-h{display:flex;gap:12px;align-items:center}.ntf-qrcard-h>span{font-size:40px}
@@ -10680,6 +10681,7 @@ function studentRankHTML(v) {
   return `${myGameCard(v, g)}
     ${typeof questsHTML === 'function' ? questsHTML() : ''}
     ${g.parts ? `<div class="card gparts">${part('📤', 'งาน', P.sub)}${part('🧪', 'ข้อสอบ', P.exam)}${part('🖼', 'ผลงาน', P.gallery)}${part('📋', 'เช็คชื่อ', P.att)}${part('🎁', 'ครูให้', P.bonus)}</div>` : ''}
+    ${(g.others || []).length ? `<div class="card g-others"><div class="card-h"><h3>🏅 อันดับในวิชาของครูท่านอื่น</h3></div><div class="card-b g-oth">${g.others.map(o => `<div><b>${esc(o.teacher)}</b><span>อันดับ ${o.rank}<small>/${o.in_level}</small></span><span>${(o.xp || 0).toLocaleString()} XP</span></div>`).join('')}</div></div>` : ''}
     <div class="card hall stu-hall"><div class="hall-h"><div><h3>🏆 ทำเนียบคนเก่ง ${esc(g.level)}</h3><small>5 อันดับแรกขึ้นป้ายเกียรติยศ · อันดับ 1–3 ได้มงกุฎหน้าชื่อ${g.season ? ` · ฤดูกาล ${esc(g.season.name)}` : ''}</small></div></div>
       ${podiumHTML(g.top, g.titles)}</div>
     ${typeof badgesHTML === 'function' ? badgesHTML() : ''}
@@ -26615,7 +26617,7 @@ function viewRanking() {
   const inLv = all.filter(r => r.level === RK.lv);
   const rooms = [...new Map(inLv.map(r => [r.classroom_id, r.classroom])).entries()].sort((a, b) => a[1].localeCompare(b[1], 'th', { numeric: true }));
   if (RK.cls && RK.cls !== '*' && !rooms.some(([id]) => id === RK.cls)) RK.cls = '';
-  const allRows = rkRows(), can = rkCan();
+  const allRows = rkRows(), can = rkCan(), gm = RK.t.gm !== false;
   const pages = Math.max(1, Math.ceil(allRows.length / RK_PER)); if (RK.page >= pages) RK.page = pages - 1;
   const rows = allRows.slice(RK.page * RK_PER, RK.page * RK_PER + RK_PER);
   const top = inLv.filter(r => SX(r) > 0).slice(0, 10);
@@ -26625,16 +26627,17 @@ function viewRanking() {
   const roomCard = ([id, n]) => { const rs = inLv.filter(r => r.classroom_id === id), sum = rs.reduce((a, r) => a + r.xp, 0), lead = rs.reduce((m, r) => r.xp > (m?.xp ?? -1) ? r : m, null);
     return `<button class="rk-room ${RK.cls === id ? 'on' : ''}" data-act="rk-room" data-id="${id}"><b>${esc(n)}</b><small>${rs.length} คน · เฉลี่ย ${(rs.length ? Math.round(sum / rs.length) : 0).toLocaleString()} XP</small>${lead && lead.xp ? `<span class="rk-room-top">${RANKS[rankIdx(lead.xp)].ic} ${esc(lead.name.split(' ')[0])} · ${lead.xp.toLocaleString()}</span>` : ''}</button>`; };
   return `${head}<div class="row" style="gap:6px;flex-wrap:wrap">
-      ${can ? `<button class="btn" data-act="rk-rules">⚙️ กติกาแต้ม</button><button class="btn" data-act="rk-history">📜 ประวัติการให้แต้ม</button>` : ''}
+      ${can ? `${gm ? '<button class="btn" data-act="rk-rules">⚙️ กติกาแต้ม</button>' : ''}<button class="btn" data-act="rk-history">📜 ประวัติการให้แต้ม</button>` : ''}
       <button class="btn ghost" data-act="rk-xlsx">${ic('download')}Excel</button><button class="btn ghost icon" data-act="rk-reload" title="คำนวณใหม่" aria-label="คำนวณใหม่">${ic('refresh')}</button></div></div>
     ${can ? '' : `<div class="card rk-note">👀 ดูได้อย่างเดียว · การให้แต้มและมอบฉายาต้องได้สิทธิ์ "จัดการ Ranking" จากผู้ดูแล</div>`}
-    ${seasonBarHTML(RK.t, can)}
+    ${gm ? '' : '<div class="card rk-note">🔒 อันดับนี้เป็นของคุณเอง คิดจากงาน ข้อสอบ ผลงาน และเช็คชื่อในวิชาของคุณ กับแต้มที่คุณให้เท่านั้น ไม่ปนกับครูท่านอื่น · ร้านฉายา ฤดูกาล และกติกาแต้มเป็นของผู้ดูแลระบบ</div>'}
+    ${gm ? seasonBarHTML(RK.t, can) : ''}
     <div class="rk-bar">
       ${levels.length ? `<div class="seg">${levels.map(l => `<button class="${l === RK.lv ? 'on' : ''}" data-act="rk-lv" data-l="${esc(l)}">${esc(l)}</button>`).join('')}</div>` : ''}
       <span class="spacer"></span>
       <div class="rk-stats"><span>👥 <b>${inLv.length}</b> คน</span><span>⭐ เฉลี่ย <b>${avg.toLocaleString()}</b> XP</span>${best && best.xp ? `<span>${RANKS[rankIdx(best.xp)].ic} สูงสุด <b>${best.xp.toLocaleString()}</b></span>` : ''}</div>
     </div>
-    <div class="card hall rk-hall"><div class="hall-h"><div><h3>ทำเนียบ ${esc(RK.lv || '')}</h3><small>ป้ายนี้แสดงในหน้าแดชบอร์ด หน้านักเรียน และหน้าก่อนเริ่มสอบ</small></div><span class="spacer"></span><button class="btn sm ghost" data-act="rk-help">วิธีคิดแต้ม</button></div>${podiumHTML(top, titles)}</div>
+    ${gm ? `<div class="card hall rk-hall"><div class="hall-h"><div><h3>ทำเนียบ ${esc(RK.lv || '')}</h3><small>ป้ายนี้แสดงในหน้าแดชบอร์ด หน้านักเรียน และหน้าก่อนเริ่มสอบ</small></div><span class="spacer"></span><button class="btn sm ghost" data-act="rk-help">วิธีคิดแต้ม</button></div>${podiumHTML(top, titles)}</div>` : ''}
     <div class="card rk-pick"><div class="card-h"><h3>เลือกห้องเพื่อจัดการแต้ม</h3><span class="spacer"></span>
         <input class="input rk-q" data-inp="rk-q" placeholder="🔍 ค้นหาชื่อทั้ง ${esc(RK.lv || '')}" value="${esc(RK.q)}"></div>
       <div class="rk-rooms">${rooms.map(roomCard).join('')}<button class="rk-room all ${RK.cls === '*' ? 'on' : ''}" data-act="rk-room" data-id="*"><b>ทั้งสายชั้น</b><small>เรียงตามอันดับ · หน้าละ ${RK_PER} คน</small></button></div></div>
@@ -26713,7 +26716,7 @@ function rkStuModal(id) {
           <h4 style="margin-top:16px">ประวัติแต้มพิเศษ</h4>
           ${hist.length ? `<div class="rk-hist">${hist.slice(0, 30).map(a => `<div class="hr-row"><span class="${a.xp < 0 || a.coins < 0 ? 'neg' : 'pos'}">${a.xp ? `${a.xp > 0 ? '+' : ''}${a.xp} XP` : ''} ${a.coins ? `${a.coins > 0 ? '+' : ''}${a.coins}🪙` : ''}</span><span class="small">${esc(a.reason || '—')}</span><span class="spacer"></span><small class="muted">${fmtDate(a.created_at)}</small><button class="btn icon sm ghost" data-act="rk-undo" data-id="${a.id}" data-s="${id}" title="ยกเลิกรายการนี้" aria-label="ยกเลิก">${ic('trash')}</button></div>`).join('')}</div>` : '<p class="small muted">ยังไม่มี</p>'}
         </div>
-        <div><h4>ฉายา</h4>
+        <div ${RK.t.gm === false ? 'hidden' : ''}><h4>ฉายา</h4>
           ${owned.size ? [...owned].map(tid => { const t = titleOf(tid, titles); return t ? `<div class="hr-row"><span class="ttl ${t.rarity}">${esc(t.name)}</span>${r.title_id === tid ? '<small>✅ ใช้อยู่</small>' : ''}<span class="spacer"></span><button class="btn sm ghost" data-act="rk-revoke" data-id="${id}" data-t="${tid}">ถอน</button></div>` : ''; }).join('') : '<p class="small muted">ยังไม่มีฉายา</p>'}
           <label class="field" style="margin-top:10px"><span>มอบฉายาฟรี (เป็นรางวัลพิเศษ)</span><select class="input" name="title">${Object.keys(RARITY).map(rr => `<optgroup label="${RARITY[rr]}">${titles.filter(t => t.rarity === rr && !owned.has(t.id)).map(t => `<option value="${t.id}">${esc(t.name)}</option>`).join('')}</optgroup>`).join('')}</select></label>
           <button class="btn sm" data-act="rk-grant" data-id="${id}" style="margin-top:6px">🎖 มอบและใส่ให้เลย</button>
